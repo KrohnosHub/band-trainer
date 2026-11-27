@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-igjFKWfhrz1sBLTIGMo2/H6+LmiPwQOwGshR2f52k9k='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-4OIEYEnq+9jjZ+mOUZqcNVtzY/SnsTy+QP0aYEOrIf0='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#121416">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -110,7 +110,7 @@ body{margin:0;background:var(--bg);color:var(--fg);
 #side .song.re .icon{min-width:34px;min-height:34px;width:34px}
 .sbfoot{flex:none;display:flex;gap:6px;margin:0 -12px;padding:8px 12px 4px;border-top:1px solid var(--border);background:inherit}
 .sbfoot button{flex:1;min-height:38px;padding:0 10px;font-size:.88rem;white-space:nowrap}
-.sbfoot button[data-act=theme]{flex:0 0 auto}
+.sbfoot button[data-act=theme],.sbfoot button.wakebtn{flex:0 0 auto}
 .verline{flex:none;font-size:.72rem;color:var(--muted);text-align:center;padding:2px 0 calc(8px + env(safe-area-inset-bottom))}
 .sideclose,.sidebtn{display:none}
 .sidetop h1{font-size:1.15rem;white-space:nowrap}
@@ -518,7 +518,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.14.0';
+const APP_VERSION = '1.15.0';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -2538,19 +2538,20 @@ const App = {
     document.body.classList.remove('side-open');
     if (!$('#songList')) UI.list();
     Drums.stop();
-    if (location.hash === '#/akkorde') { Viewer.close(); Bass.stop(); Metro.stop(); Player.unload(); this.songId = null; this.stage = false; document.body.classList.remove('stage-on'); document.body.classList.add('has-main'); UI.lexicon(); UI.listItems(); window.scrollTo(0, 0); return; }
+    if (location.hash === '#/akkorde') { Viewer.close(); Bass.stop(); Metro.stop(); Player.unload(); this.songId = null; this.stage = false; document.body.classList.remove('stage-on'); document.body.classList.add('has-main'); UI.lexicon(); UI.listItems(); window.scrollTo(0, 0); this.wakeSync(); return; }
     const m = location.hash.match(/^#\/(song|stage)\/(.+)$/); const id = m ? decodeURIComponent(m[2]) : null;
     const wasStage = this.stage;
     Viewer.close(); Bass.stop(); Metro.stop();
     this.stage = !!(m && m[1] === 'stage' && id && Store.get(id));
     document.body.classList.toggle('stage-on', this.stage);
-    if (this.stage) { Player.unload(); this.songId = id; UI.stage(); this.setWake(true); }
+    if (this.stage) { Player.unload(); this.songId = id; UI.stage(); this.wakeSync(); }
     else {
-      if (wasStage) { this.setWake(false); try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {} }
+      if (wasStage) { try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {} }
       if (id && Store.get(id)) { this.songId = id; this.embedUrl = null; UI.song(); Player.load(Store.get(id)); }
-      else { Player.unload(); this.songId = null; this.setWake(false); document.title = 'Band-Trainer'; UI.empty(); }
+      else { Player.unload(); this.songId = null; document.title = 'Band-Trainer'; UI.empty(); }
     }
     document.body.classList.toggle('has-main', !!(this.stage || this.songId));
+    if (!this.stage) this.wakeSync();
     UI.listItems();   // aktuellen Song in der Seitenleiste markieren
     window.scrollTo(0, 0);
   },
@@ -2569,9 +2570,21 @@ const App = {
     try {
       if (on && 'wakeLock' in navigator) { if (!this.wake) { this.wake = await navigator.wakeLock.request('screen'); this.wake.addEventListener && this.wake.addEventListener('release', () => { this.wake = null; }); } }
       else if (!on && this.wake) { const w = this.wake; this.wake = null; await w.release(); }
-      else if (on && !this.stage) toast('Wachhalten wird von diesem Browser nicht unterstützt.');
     } catch (e) { this.wake = null; }
-    const b = $('#bWake'); if (b) b.classList.toggle('on', !!this.wake);
+    this.wakeUI();
+  },
+  // Bildschirm wach halten (v1.15.0): Einstellung pro Gerät, Standard an auf Handy/Tablet (Touch als Hauptbedienung), aus am PC.
+  // Im Auftrittsmodus immer an.
+  wakePref() { const v = LS.get('wake'); if (v === '1' || v === '0') return v === '1'; try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } },
+  wakeSync() { return this.setWake(this.wakePref() || this.stage); },
+  wakeUI() {
+    const p = this.wakePref();
+    document.querySelectorAll('[data-act=wake]').forEach(b => { b.classList.toggle('on', p); b.setAttribute('aria-pressed', p); b.title = 'Bildschirm wach halten: ' + (p ? 'an' : 'aus') + (this.stage && !p ? ' (im Auftrittsmodus trotzdem an)' : '') + ' – antippen zum Umschalten'; });
+  },
+  async toggleWake() {
+    const on = !this.wakePref(); LS.set('wake', on ? '1' : '0'); await this.wakeSync();
+    if (on && !('wakeLock' in navigator)) toast('Wachhalten wird von diesem Browser nicht unterstützt.');
+    else toast(on ? 'Bildschirm bleibt an (auf diesem Gerät).' : 'Bildschirm darf wieder ausgehen' + (this.stage ? ' – ausser im Auftrittsmodus.' : '.'));
   },
   /* ----- Auftrittsmodus ----- */
   stageList() { const sl = Store.setlist(), cur = this.current(); return cur && !sl.includes(cur) ? [cur] : sl; },
@@ -2810,7 +2823,7 @@ const App = {
       case 'tr': song.transpose = Math.max(-11, Math.min(11, (song.transpose || 0) + Number(el.dataset.d))); Store.touch(song); this.trChanged(song); break;
       case 'trReset': song.transpose = 0; song.flats = null; Store.touch(song); this.trChanged(song); break;
       case 'trFlats': song.flats = !useFlats(song, song.transpose || 0); Store.touch(song); this.trChanged(song); break;
-      case 'wake': this.setWake(!this.wake); break;
+      case 'wake': this.toggleWake(); break;
       case 'bassPlay': Bass.playing ? Bass.stop() : Bass.play(); break;
       case 'bassSuggest': {
         const style = ($('#bassStyle') || {}).value || 'rock', abc = bassSuggest(song, style);
@@ -2955,13 +2968,14 @@ const UI = {
       <ul class="songs" id="songList"></ul>
       <div class="sbfoot">
         <button data-act="lexicon" title="Akkord-Lexikon: Töne aller Akkorde">♫ Akkord-Lexikon</button>
+        <button data-act="wake" class="wakebtn" aria-label="Bildschirm wach halten">☀︎ Wach</button>
         <button data-act="theme" title="Hell/Dunkel umschalten" aria-label="Hell/Dunkel">${ICON.theme}</button>
         <button data-act="menu" title="Daten, Sicherungen, Google Drive, Spotify, Hinweise">⋯ Mehr</button>
       </div>
       <div class="verline" id="sideVer" title="App-Version">Band-Trainer v${APP_VERSION}</div>
       <input type="file" id="importFile" accept="application/json,.json" class="hidden">
       <input type="file" id="chordFile" accept="application/json,.json" class="hidden">`;
-    this.counts(); this.listItems(); this.sync();
+    this.counts(); this.listItems(); this.sync(); App.wakeUI();
   },
   empty() {   // breiter Bildschirm ohne gewählten Song
     $('#main').innerHTML = `<div class="emptymain"><div><div class="big">♪</div><p>Song links in der Liste wählen – oder <button class="linkish" data-act="add">neuen Song anlegen</button>.</p>
@@ -3044,7 +3058,7 @@ const UI = {
           <div class="row" style="justify-content:space-between;margin-bottom:10px">
             <h3 style="margin:0">Rechte Hand · Akkorde</h3>
             <div class="row"><button data-act="zoom" data-d="-0.15" aria-label="Akkorde kleiner">A−</button><button data-act="zoom" data-d="0.15" aria-label="Akkorde grösser">A+</button>
-            <button id="bWake" data-act="wake" title="Bildschirm wach halten">Wach</button>
+            <button id="bWake" data-act="wake" aria-label="Bildschirm wach halten">☀︎ Wach</button>
             <button data-act="stage" title="Auftrittsmodus: Akkorde im Vollbild">▶ Auftritt</button></div>
           </div>
           <div class="row trrow" role="group" aria-label="Transponieren">
@@ -3244,7 +3258,7 @@ const UI = {
     this.header(); this.tabs(); this.chords(); Bass.render(s); this.stems(); this.links(); this.spotify(); this.suggest(); this.info(); this.transport(); this.marks(); this.grid(); this.shift(); this.groove(); this.ug(); this.form(); this.rnotes(); this.sound(); this.sheets();
     const vd = $('#vDet'); if (vd) vd.addEventListener('toggle', () => this.voicings());
     if (liveSheets(s).length) Sheets.scan(s);
-    const bw = $('#bWake'); if (bw) bw.classList.toggle('on', !!App.wake);
+    App.wakeUI();
     if (App.tab === 'videos') Suggest.run(s, false);
   },
   header() {

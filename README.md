@@ -112,6 +112,11 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.15.0 – Bildschirm dauerhaft wach halten
+- Neuer Knopf «☀︎ Wach» unten in der Seitenleiste (und wie bisher bei den Akkorden): hält den Bildschirm an, solange die App offen und sichtbar ist. Die Einstellung gilt pro Gerät und wird nicht abgeglichen.
+- Standard: an auf Handy und Tablet (Touch als Hauptbedienung), aus am PC. Im Auftrittsmodus bleibt der Bildschirm immer an.
+- Nach dem Zurückwechseln in die App wird das Wachhalten automatisch erneuert (der Browser hebt es beim Verlassen auf).
+
 ### v1.14.0 – Ultimate-Guitar-Link pro Song
 - Pro Song lässt sich der eigene Ultimate-Guitar-Link hinterlegen (z. B. die «Official»-Version aus dem Pro-Abo): «UG-Link hinterlegen» unter dem Akkordraster oder im Song-Dialog. Danach öffnet «Ultimate Guitar öffnen ↗» die Seite direkt – am Handy mit installierter App in der Ultimate-Guitar-App (sofern das Gerät UG-Links der App zuordnet). Im Auftrittsmodus Knopf «UG ↗». Ohne Link: «Auf Ultimate Guitar suchen».
 - Inhalte von UG werden nicht in die App kopiert oder eingebettet (Login/Abo bei UG); für eine Offline-Kopie im eigenen Gebrauch kann ein Blatt als PDF unter «Blätter» abgelegt werden.
