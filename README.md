@@ -112,6 +112,12 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.17.0 – Akkordblätter im Stil von Ultimate Guitar
+- Im Tab «Noten» lassen sich Akkordblätter im UG-Format einfügen (Akkordzeile über Textzeile, Abschnitte wie `[Verse 1]`): Die Akkorde stehen wie bei UG über der richtigen Silbe, farbig, antippbar (Töne) und transponierbar. Am Handy bricht eine lange Zeile um, ohne die Zuordnung zu verlieren.
+- Knopf «Aus Zwischenablage einfügen» unter «Akkorde bearbeiten»; `[ch]`/`[tab]`-Markierungen aus UG-Kopien werden entfernt, «x4» am Zeilenende gilt als Wiederholung.
+- Bassline-Vorschlag, Abschnitte und Ablaufplan nutzen die Akkorde aus solchen Blättern ebenfalls.
+- Das Blatt wird nur lokal und im eigenen Drive gespeichert (nicht im App-Code); bitte nur für den eigenen Gebrauch.
+
 ### v1.16.0 – Weitermachen, wo man war; Audio direkt abspielen; automatisch in Drive
 - Audio: Jede geladene Datei hat in der Liste einen eigenen ▶-Knopf – spielt sie direkt (allein) ab, nochmals tippen = Pause. «An/Aus» und Lautstärke bleiben fürs Mischen.
 - Neu geladene Audiodateien werden bei verbundenem Google Drive automatisch beim nächsten Abgleich in Drive gesichert und sind so auf anderen Geräten verfügbar (Notenblätter wurden schon bisher automatisch gesichert). Der lange Hinweistext unter den Audiodateien ist entfernt.
