@@ -112,6 +112,12 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.16.0 – Weitermachen, wo man war; Audio direkt abspielen; automatisch in Drive
+- Audio: Jede geladene Datei hat in der Liste einen eigenen ▶-Knopf – spielt sie direkt (allein) ab, nochmals tippen = Pause. «An/Aus» und Lautstärke bleiben fürs Mischen.
+- Neu geladene Audiodateien werden bei verbundenem Google Drive automatisch beim nächsten Abgleich in Drive gesichert und sind so auf anderen Geräten verfügbar (Notenblätter wurden schon bisher automatisch gesichert). Der lange Hinweistext unter den Audiodateien ist entfernt.
+- Wird die App im Hintergrund vom Handy beendet (häufig bei wenig Speicher, z. B. mit offenen PDFs oder nach dem Wechsel zu YouTube/Ultimate Guitar), startet sie wieder im selben Song, im selben Tab, mit dem offenen Notenblatt auf derselben Seite und an derselben Scrollposition (bis 12 Stunden danach).
+- Neue App-Versionen laden nur noch automatisch neu, wenn kein Song offen ist; sonst erscheint der Hinweis zum Antippen. Auch dann geht es danach an derselben Stelle weiter.
+
 ### v1.15.1 – Videos: Meine Links oben, mit Vorschaubild; Player nur im Audio-Tab offen
 - «Meine Links» stehen jetzt zuoberst (nach Spotify), vor Referenzvideo und Vorschlägen.
 - Links werden wie die Vorschläge mit Mini-Vorschaubild, Titel und Kanal angezeigt, ohne die YouTube-Adresse. Andere Links zeigen die Website.

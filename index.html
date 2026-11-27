@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-gCDMAdrZJtmF+bTYpBIGYl6722d5XPfCfEUaelYvS5E='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-7ZQwPhRMdaigdALdP+GCvlRSZxYvpJP6qInVkBjcttA='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#121416">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -234,6 +234,7 @@ table.kv td:first-child{white-space:nowrap;font-family:ui-monospace,Menlo,Consol
 .stem:first-of-type{border-top:0;padding-top:0}
 .stem .fn{font-size:.88rem;color:var(--muted);overflow-wrap:anywhere}
 .stem .ctl{grid-column:1/-1;display:flex;gap:8px;align-items:center}
+.stem .ctl .stplay{flex:none;width:42px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .stem input[type=file]{display:none}
 
 .yt{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;margin:10px 0}
@@ -521,7 +522,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.15.1';
+const APP_VERSION = '1.16.0';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -1122,6 +1123,7 @@ const Cloud = {
         await this.ensureFolder(false);
         await this.syncLibrary();
         if (await this.syncSheets()) await this.syncLibrary();   // neue Drive-Kennungen der Blätter gleich mit in library.json
+        if (await this.syncStems()) await this.syncLibrary();    // v1.15.2: neu geladene Audiodateien automatisch in Drive sichern
         await this.flushTrash();
         await this.autoBackup().catch(e => console.warn('Sicherung', e));
         this.lastError = ''; LS.set('lastSync', Date.now()); return true;
@@ -1202,6 +1204,25 @@ const Cloud = {
     const rec = { blob:new Blob([blob], { type }), name:m.file || m.name, type, size:blob.size, u:m.u || 0 };
     await IDB.put(sheetKey(song.id, m.id), rec); Sheets.have.add(sheetKey(song.id, m.id));
     return rec;
+  },
+  // v1.15.2: Audiodateien, die auf diesem Gerät liegen, aber noch nicht in Drive, beim Abgleich hochladen
+  async syncStems() {
+    let changed = false;
+    for (const song of [...Store.data.songs]) for (const sl of SLOTS) {
+      const meta = song.stems[sl.id]; if (!meta || meta.deleted || meta.driveId) continue;
+      const k = song.id + ':' + sl.id; if (App.stemBusy[k]) continue;
+      const rec = await IDB.get(stemKey(song.id, sl.id)); if (!rec || !rec.blob || rec.u !== meta.u) continue;
+      App.stemBusy[k] = 'up'; if (App.songId === song.id) UI.stems();
+      try {
+        const sf = await this.childFolder('Stems', 'stemsFolder');
+        const out = await this.uploadBlob(rec.blob, { name:song.id + '__' + sl.id + '__' + rec.name, parents:[sf] }, false);
+        if (!out || !out.id) throw new Error('Upload ohne Antwort');
+        const s2 = Store.get(song.id), m2 = s2 && s2.stems[sl.id];
+        if (!m2 || m2.u !== rec.u || m2.driveId) this.queueTrash(out.id);   // inzwischen ersetzt/entfernt
+        else { m2.driveId = out.id; s2.updatedAt = Date.now(); Store.persist(); changed = true; }
+      } finally { delete App.stemBusy[k]; if (App.songId === song.id) UI.stems(); }
+    }
+    return changed;
   },
   async syncSheets() {
     let changed = false, seen = false, folder = null;
@@ -2011,7 +2032,7 @@ const Viewer = {
         if (this.openId !== oid) { URL.revokeObjectURL(url); return; }
         this.img = img; this.imgUrl = url; this.pages = 1;
       }
-      this.ann = ann; if (opts.page === 'last') this.page = this.pages;
+      this.ann = ann; if (opts.page === 'last') this.page = this.pages; else if (Number.isInteger(opts.page)) this.page = Math.min(this.pages, Math.max(1, opts.page));
       this.ready = true; this.q('#vMsg').textContent = ''; this.bar();
       await this.render();
     } catch (e) {
@@ -2530,7 +2551,9 @@ const App = {
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') Viewer.flush(); });
     window.addEventListener('pagehide', () => Viewer.flush());
     this.sort = ['title', 'artist', 'recent'].includes(LS.get('sort')) ? LS.get('sort') : 'title'; this.artist = '';
-    this.route();
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') Resume.save(); });
+    window.addEventListener('pagehide', () => Resume.save());
+    if (!Resume.apply()) this.route();
     setTimeout(() => Spotify.autoAll(), 2500);   // fehlende Spotify-Links im Hintergrund ergänzen
     window.addEventListener('online', () => Spotify.autoAll());
   },
@@ -2811,6 +2834,12 @@ const App = {
       }
       case 'stemUp': this.stemCloud(song, el.dataset.slot, 'up'); break;
       case 'stemDown': this.stemCloud(song, el.dataset.slot, 'down'); break;
+      case 'stemPlay': {   // v1.15.2: Datei direkt abspielen (allein); nochmals tippen = Pause
+        const sl = el.dataset.slot, on = Player.playing || Player.counting;
+        if (on && song.mix[sl].on) { Player.pause(); break; }
+        for (const x of SLOTS) song.mix[x.id].on = x.id === sl;
+        Player.applyMix(); Store.touch(song); UI.stems(); if (!on) Player.play(); else UI.playBtn();
+        break; }
       case 'stemOn': { const m = song.mix[el.dataset.slot]; m.on = !m.on; Player.applyMix(); Store.touch(song); UI.stems(); break; }
       case 'preset': {
         const p = el.dataset.p, mix = song.mix;
@@ -3178,7 +3207,6 @@ const UI = {
           </div>
         </div>
         <div class="card" id="stemBox"></div>
-        <p class="small muted">Audiodateien liegen auf diesem Gerät (Browser-Speicher). Mit verbundenem Google Drive kannst du jede Datei einzeln in deinem eigenen Drive sichern und auf einem anderen Gerät wieder laden. Verwende eigene, legal erworbene Dateien und gib sie nicht weiter. Stems (Bass / ohne Bass) erzeugst du extern, z.B. mit Moises, LALAL.AI oder Demucs.</p>
       </section>
 
       <section data-pane="videos">
@@ -3322,7 +3350,7 @@ const UI = {
       if (busy) drv = `<span>${busy === 'up' ? 'Wird in Drive gesichert …' : 'Wird aus Drive geladen …'}</span>`;
       else if (stale) drv = `<span>In Drive liegt eine neuere Datei («${esc(meta.name)}»).</span><button data-act="stemDown" data-slot="${sl.id}">Aus Drive laden</button>`;
       else if (has && meta && meta.driveId) drv = '<span class="okc">✓ In Drive gesichert</span>';
-      else if (has && cloud) drv = `<button data-act="stemUp" data-slot="${sl.id}">In Drive sichern</button>`;
+      else if (has && cloud) drv = `<span>Wird beim nächsten Abgleich in Drive gesichert.</span><button data-act="stemUp" data-slot="${sl.id}">Jetzt sichern</button>`;
       else if (!has && meta && meta.driveId) drv = `<button data-act="stemDown" data-slot="${sl.id}" class="primary">Aus Drive laden</button>`;
       else if (!has && meta) drv = '<span>Die Datei liegt nur auf einem anderen Gerät (dort «In Drive sichern» wählen) – oder hier neu laden.</span>';
       return `<div class="stem" data-stem="${sl.id}">
@@ -3330,9 +3358,10 @@ const UI = {
         <div class="row nowrap">${has ? `<button class="danger ghost" data-act="stemDel" data-slot="${sl.id}">Entfernen</button>` : ''}<button data-act="pick" data-slot="${sl.id}">${has ? 'Ersetzen' : 'Datei laden'}</button>${cloud ? `<button data-act="pickDrive" data-slot="${sl.id}" title="Aus «04_Band/Audio &amp; Stems» übernehmen">Aus Drive</button>` : ''}</div>
         <input type="file" id="file-${sl.id}" data-slot="${sl.id}" accept="audio/*,.mp3,.m4a,.wav,.flac,.ogg">
         ${drv ? `<div class="drv">${drv}</div>` : ''}
-        <div class="ctl"><button class="${m.on ? 'on' : ''}" data-act="stemOn" data-slot="${sl.id}" aria-pressed="${m.on}" ${has ? '' : 'disabled'}>${m.on ? 'An' : 'Aus'}</button>
+        <div class="ctl"><button class="stplay" data-act="stemPlay" data-slot="${sl.id}" ${has ? '' : 'disabled'}></button><button class="${m.on ? 'on' : ''}" data-act="stemOn" data-slot="${sl.id}" aria-pressed="${m.on}" ${has ? '' : 'disabled'}>${m.on ? 'An' : 'Aus'}</button>
           <input type="range" min="0" max="100" value="${Math.round(m.vol * 100)}" data-vol="${sl.id}" aria-label="Lautstärke ${sl.label}" ${has ? '' : 'disabled'}></div>
       </div>`; }).join('');
+    this.playBtn();
   },
   spotify() {
     const s = App.current(), box = $('#spBox'); if (!s || !box) return;
@@ -3513,7 +3542,8 @@ const UI = {
     $('#bA').classList.toggle('on', a != null); $('#bB').classList.toggle('on', b != null);
     $('#loopInfo').textContent = a != null || b != null ? 'Loop: A ' + (a != null ? fmt(a) : '–') + '  →  B ' + (b != null ? fmt(b) : 'Ende') : '';
   },
-  playBtn() { const on = Player.playing || Player.counting; for (const b of [$('#bPlay'), $('#bPlay2')]) { if (!b) continue; b.innerHTML = Player.counting && b.id === 'bPlay' ? 'Einzählen …' : (on ? ICON.pause : ICON.play); b.setAttribute('aria-label', on ? 'Pause' : 'Abspielen'); } },
+  playBtn() { const on = Player.playing || Player.counting, s = App.current();
+    $$('[data-act=stemPlay]').forEach(b => { const p = on && s && s.mix[b.dataset.slot].on; b.innerHTML = p ? ICON.pause : ICON.play; b.classList.toggle('on', !!p); b.setAttribute('aria-label', (p ? 'Pause: ' : 'Abspielen: ') + (SLOTS.find(x => x.id === b.dataset.slot) || {}).label); }); for (const b of [$('#bPlay'), $('#bPlay2')]) { if (!b) continue; b.innerHTML = Player.counting && b.id === 'bPlay' ? 'Einzählen …' : (on ? ICON.pause : ICON.play); b.setAttribute('aria-label', on ? 'Pause' : 'Abspielen'); } },
   bassBtn() { const b = $('#bBass'); if (!b) return; b.innerHTML = Bass.playing ? ICON.pause + ' Stopp' : ICON.play + ' Bass anhören'; b.classList.toggle('on', Bass.playing); },
 
   /* ----- Auftrittsmodus: Akkordraster im Vollbild, Wischen/Tasten zum nächsten Song ----- */
@@ -3550,7 +3580,7 @@ const UI = {
       if (x0 == null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
       if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy) && !(Viewer.el && Viewer.scrollableX())) App.stageStep(dx < 0 ? 1 : -1);
     }, { passive:true });
-    if (sh) Viewer.open(s, sh, { host:$('#stageSheet'), stage:true, page:App.stageLast ? 'last' : 1 });
+    if (sh) Viewer.open(s, sh, { host:$('#stageSheet'), stage:true, page:App.stageLast ? 'last' : (App.resumePage || 1) }); App.resumePage = 0;
   }
 };
 function statusBadge(s) {
@@ -3873,6 +3903,42 @@ const IO = {
   }
 };
 
+/* ---------- Weitermachen, wo man war (v1.15.2) ----------
+   Android/iOS beenden eine App im Hintergrund oft still (Speicher, v. a. mit offenen PDFs); beim nächsten Öffnen startet sie
+   dann auf der Startseite. Deshalb merken wir uns beim Verlassen Song, Tab, offenes Notenblatt mit Seite und Scrollposition
+   und stellen sie beim Start wieder her (bis 12 h danach). Gilt auch für das Neuladen nach einem Update. */
+const Resume = {
+  MAX_AGE: 12 * 3600 * 1000,
+  state() {
+    const v = Viewer.el && Viewer.meta && Viewer.song ? { id: Viewer.meta.id, page: Viewer.page, stage: !!Viewer.stage } : null;
+    return { hash: location.hash || '#/', tab: App.tab, sheet: v, scroll: Math.round(window.scrollY || 0), at: Date.now() };
+  },
+  save() { try { LS.set('resume', JSON.stringify(this.state())); } catch (e) {} },
+  load() {
+    let r = null; try { r = JSON.parse(LS.get('resume') || 'null'); } catch (e) {}
+    if (!r || typeof r !== 'object' || !(Date.now() - (+r.at || 0) < this.MAX_AGE)) return null;
+    const m = String(r.hash || '').match(/^#\/(song|stage)\/(.+)$/); if (!m) return null;
+    let id; try { id = decodeURIComponent(m[2]); } catch (e) { return null; }
+    if (!Store.get(id)) return null;
+    return { hash: r.hash, kind: m[1], id, tab: ['noten', 'blaetter', 'audio', 'videos', 'info'].includes(r.tab) ? r.tab : 'noten',
+      sheet: r.sheet && typeof r.sheet.id === 'string' ? { id: r.sheet.id, page: Math.max(1, parseInt(r.sheet.page, 10) || 1), stage: !!r.sheet.stage } : null,
+      scroll: Math.max(0, +r.scroll || 0) };
+  },
+  // Beim Start: nur wenn die App ohne bestimmtes Ziel (Startseite) oder auf genau dem gemerkten Song geöffnet wird
+  apply() {
+    const r = this.load(), h = location.hash; if (!r) return false;
+    if (h && h !== '#/' && h !== '#' && h !== r.hash) return false;
+    App.tab = r.tab;
+    if (r.kind === 'stage' && r.sheet && r.sheet.stage) App.resumePage = r.sheet.page;
+    if (h !== r.hash) history.replaceState(null, '', r.hash);
+    App.route();
+    const s = Store.get(r.id);
+    if (r.kind === 'song' && r.sheet && !r.sheet.stage && s) { const m = liveSheets(s).find(x => x.id === r.sheet.id); if (m) Viewer.open(s, m, { page: r.sheet.page }); }
+    if (r.scroll) setTimeout(() => window.scrollTo(0, r.scroll), 120);
+    return true;
+  }
+};
+
 /* ---------- Start (offline-first): erst lokale Daten anzeigen, dann Google/Drive im Hintergrund ---------- */
 App.init();
 // Service Worker: Programm-Dateien offline verfügbar machen (nur über https bzw. localhost möglich)
@@ -3883,11 +3949,12 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   let reloading = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloading) return;
-    const ae = document.activeElement, idle = !$('#dlg').open && !App.stage && !Player.playing && !Bass.playing && !(ae && /^(TEXTAREA|INPUT)$/.test(ae.tagName));
-    if (idle) { reloading = true; location.reload(); return; }
+    // v1.15.2: nur automatisch neu laden, wenn kein Song/Blatt offen ist – sonst Hinweis; vor dem Neuladen Stand merken
+    const ae = document.activeElement, idle = !$('#dlg').open && !App.stage && !App.songId && !Viewer.el && !Player.playing && !Bass.playing && !(ae && /^(TEXTAREA|INPUT)$/.test(ae.tagName));
+    if (idle) { reloading = true; Resume.save(); location.reload(); return; }
     const t = document.createElement('button'); t.className = 'primary'; t.textContent = '⟳ Neue Version – hier antippen zum Aktualisieren';
     t.style.cssText = 'position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:30;max-width:92vw;white-space:normal';
-    t.addEventListener('click', () => { reloading = true; location.reload(); }); document.body.append(t);
+    t.addEventListener('click', () => { reloading = true; Resume.save(); location.reload(); }); document.body.append(t);
   });
 }
 Cloud.boot();

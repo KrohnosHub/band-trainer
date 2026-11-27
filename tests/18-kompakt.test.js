@@ -37,7 +37,7 @@ module.exports = async () => {
       const r = await pg.evaluate(() => [document.querySelector('.transport').offsetHeight, getComputedStyle(document.querySelector('.btnrow')).display, getComputedStyle(document.querySelector('#bPlay2')).display]);
       ok(r[0] < hFull * 0.6, `kleiner: ${hFull} → ${r[0]}`); eq(r.slice(1), ['none', 'flex']);
       await pg.click('#bPlay2'); await pg.waitForFunction(() => Player.playing); await pg.click('#bPlay2'); await pg.waitForFunction(() => !Player.playing);
-      await pg.reload(); await pg.waitForSelector('#sTitle'); ok(await pg.evaluate(() => document.querySelector('.transport').classList.contains('min')), 'nach Neuladen (Tab Noten) eingeklappt');
+      await pg.reload(); await pg.waitForSelector('#sTitle'); eq(await pg.evaluate(() => [App.tab, document.querySelector('.transport').classList.contains('min')]), ['audio', false], 'nach Neuladen weiter im Tab Audio (v1.15.2), aufgeklappt'); await pg.click('[data-act=tpMin]');
       for (const [t, m] of [['videos', true], ['audio', false], ['info', true]]) { await pg.click(`[data-act=tab][data-tab=${t}]`); eq(await pg.evaluate(() => document.querySelector('.transport').classList.contains('min')), m, t); }
       await pg.click('[data-act=tpMin]'); ok(await pg.locator('#bPlay').isVisible() && !(await pg.locator('#bPlay2').isVisible()), 'aufgeklappt');
       eq(pg.errs, []); eq(pg.csp, []); await pg.context().close();

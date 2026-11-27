@@ -89,18 +89,19 @@ module.exports = async () => {
       eq(await pg.evaluate(() => [Cloud.hadLogin(), document.querySelector('#syncState').textContent, Store.data.songs.length]), [false, 'Nur lokal', 24]);
       eq(pg.errs, []); await pg.context().close();
     });
-    await test('Stems: «In Drive sichern» (klein = Multipart, gross = Resumable), auf zweitem Gerät «Aus Drive laden»; Entfernen räumt Drive auf', async () => {
+    await test('Stems: automatisch in Drive gesichert (klein = Multipart, gross = Resumable), auf zweitem Gerät «Aus Drive laden»; Entfernen räumt Drive auf', async () => {
       const drive = new FakeDrive();
       const A = await open(b, D, { drive, hash: '#/song/seed-01' }); await A.waitForSelector('#sTitle');
       await A.click('[data-act=tab][data-tab=audio]');
       const small = wav(2, 8000, 110), big = wav(50, 44100, 220);
       await A.setInputFiles('#file-bass', { name: 'bass stem.wav', mimeType: 'audio/wav', buffer: small }); await A.waitForFunction(() => Player.tracks.bass);
       eq(await A.locator('[data-act=stemUp]').count(), 0, 'ohne Drive-Verbindung kein Sichern-Knopf');
+      eq(await A.evaluate(() => /Browser-Speicher/.test(document.body.innerText)), false, 'langer Hinweis entfernt');
       await A.evaluate(() => { location.hash = '#/'; }); await A.waitForSelector('#songList'); await signIn(A); await A.click('#dlg [data-act=close]');
       await A.evaluate(() => { location.hash = '#/song/seed-01'; }); await A.waitForFunction(() => Player.tracks.bass); await A.click('[data-act=tab][data-tab=audio]');
       await A.setInputFiles('#file-original', { name: 'original.wav', mimeType: 'audio/wav', buffer: big }); await A.waitForFunction(() => Player.tracks.original);
-      await A.click('[data-act=stemUp][data-slot=bass]'); await A.waitForFunction(() => App.current().stems.bass.driveId);
-      await A.click('[data-act=stemUp][data-slot=original]'); await A.waitForFunction(() => App.current().stems.original.driveId, null, { timeout: 20000 });
+      // v1.16.0: automatisch beim Abgleich gesichert (kein Klick nötig)
+      await A.syncNow(); await A.waitForFunction(() => App.current().stems.bass.driveId && App.current().stems.original.driveId, null, { timeout: 20000 });
       const stems = drive.byName('Stems')[0], up = drive.live(f => f.parents[0] === stems.id);
       eq(up.map(f => [f.name, f.body.length]).sort(), [['seed-01__bass__bass stem.wav', small.length], ['seed-01__original__original.wav', big.length]]);
       eq(drive.resumable, 1, 'grosse Datei per Resumable-Upload');
