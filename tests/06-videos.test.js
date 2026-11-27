@@ -25,7 +25,13 @@ module.exports = async () => {
       // Übernehmen
       await pg.locator('#sugBox [data-act=sugAccept]').first().click();
       eq(await pg.evaluate(() => App.current().links.map(l => [l.label, l.url, l.kind])), [['Keys & <b>Piano</b> Lesson', 'https://www.youtube.com/watch?v=KEYS0000001', 'keys']]);
-      eq(await pg.locator('#linkList .link').count(), 1); eq((await vids(pg)).length, 5);
+      eq(await pg.locator('#linkList .sugg').count(), 1); eq((await vids(pg)).length, 5);
+      // v1.15.1: Meine Links oben, mit Vorschaubild und Kanal, ohne Adresse; klare Knöpfe
+      eq(await pg.evaluate(() => [...document.querySelectorAll('[data-pane=videos] h3')].map(h => h.textContent).slice(0, 4)), ['Spotify', 'Meine Links', 'Referenzvideo', 'Vorschläge: Guide-Videos']);
+      eq(await pg.locator('#linkList img').getAttribute('src'), 'https://i.ytimg.com/vi/KEYS0000001/mqdefault.jpg');
+      ok(!/youtube\.com/.test(await pg.locator('#linkList').innerText()), 'keine Adresse sichtbar');
+      eq(await pg.locator('#linkList [data-act=embed]').innerText(), '▶ In der App'); eq((await pg.locator('#linkList a.btn').innerText()).trim(), 'In YouTube ↗');
+      ok((await pg.evaluate(() => App.current().links[0].ch)).length > 0, 'Kanal gemerkt');
       // Verwerfen
       await pg.click('#sugBox [data-act=sugDismiss][data-vid="BASS0000001"]');
       eq(await pg.evaluate(() => App.current().suggest.dismissed), ['BASS0000001']); eq((await vids(pg)).includes('BASS0000001'), false);

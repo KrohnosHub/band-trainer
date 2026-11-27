@@ -9,7 +9,7 @@ module.exports = async () => {
     await pg.click('[data-act=tab][data-tab=audio]');
     await pg.setInputFiles('#file-original', { name: 'o.wav', mimeType: 'audio/wav', buffer: wav(12, 8000, 220) });
     await pg.waitForFunction(() => Player.duration() > 11);
-    await pg.click('[data-act=tab][data-tab=noten]');
+    await pg.click('[data-act=tab][data-tab=noten]'); await pg.evaluate(() => UI.tpMin(false));   // Player im Tab Noten von Hand aufgeklappt (v1.15.1)
   };
   const more = async pg => { if (await pg.locator('#bMore').isVisible()) await more(pg); };
   const cur = pg => pg.evaluate(() => { const e = document.querySelector('#chordOut .bar.cur'); return e ? e.textContent : null; });

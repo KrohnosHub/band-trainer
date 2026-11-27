@@ -135,7 +135,7 @@ module.exports = async () => {
       await pg.click('#tabLists').then(() => pg.click('[data-act=filter][data-f=list-setlist]')); await pg.click('[data-act=reorder]'); ok(await over() <= 0, 'Reihenfolge zu breit');
       await pg.click('#tabSongs'); if (await pg.evaluate(() => App.filter === 'fav')) await pg.click('[data-act=filter][data-f=all]');
       await pg.click('[data-act=open][data-id="demo-blues"]'); await pg.waitForSelector('#abcOut svg');
-      for (const t of ['noten', 'audio', 'videos', 'info']) { await pg.click(`[data-act=tab][data-tab=${t}]`); ok(await over() <= 0, 'Tab ' + t + ' zu breit: ' + await over()); }
+      for (const t of ['noten', 'videos', 'info', 'audio']) { await pg.click(`[data-act=tab][data-tab=${t}]`); ok(await over() <= 0, 'Tab ' + t + ' zu breit: ' + await over()); }
       ok(await pg.locator('#bPlay').isVisible(), 'Play sichtbar');
       ok(!(await pg.locator('#rate').isVisible()), 'Tempo zunächst eingeklappt');
       await pg.click('#bMore'); ok(await pg.locator('#rate').isVisible(), 'Tempo ausklappbar');

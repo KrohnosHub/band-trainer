@@ -112,6 +112,12 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.15.1 – Videos: Meine Links oben, mit Vorschaubild; Player nur im Audio-Tab offen
+- «Meine Links» stehen jetzt zuoberst (nach Spotify), vor Referenzvideo und Vorschlägen.
+- Links werden wie die Vorschläge mit Mini-Vorschaubild, Titel und Kanal angezeigt, ohne die YouTube-Adresse. Andere Links zeigen die Website.
+- Klarere Knöpfe: «▶ In der App» spielt das Video hier ab, «In YouTube ↗» öffnet es in YouTube (App oder Website). Gilt auch für die Vorschläge.
+- Player unten: im Tab «Audio» aufgeklappt, in allen anderen Tabs eingeklappt. Von Hand umschalten geht weiterhin, gilt bis zum nächsten Tabwechsel.
+
 ### v1.15.0 – Bildschirm dauerhaft wach halten
 - Neuer Knopf «☀︎ Wach» unten in der Seitenleiste (und wie bisher bei den Akkorden): hält den Bildschirm an, solange die App offen und sichtbar ist. Die Einstellung gilt pro Gerät und wird nicht abgeglichen.
 - Standard: an auf Handy und Tablet (Touch als Hauptbedienung), aus am PC. Im Auftrittsmodus bleibt der Bildschirm immer an.

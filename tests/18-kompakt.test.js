@@ -28,15 +28,17 @@ module.exports = async () => {
       await pg.click('[data-act=bassFromStart]'); eq(await pg.evaluate(() => [Bass.startMs, document.querySelectorAll('#abcOut .bsel').length]), [0, 0]);
       eq(pg.errs, []); eq(pg.csp, []); await pg.context().close();
     });
-    await test('Player einklappen: nur Zeitleiste + Play, gemerkt, Play steuert die Wiedergabe; aufklappen zeigt alles wieder', async () => {
+    await test('Player einklappen: nur im Tab Audio offen, nur Zeitleiste + Play, Play steuert die Wiedergabe; aufklappen zeigt alles wieder', async () => {
       const pg = await open(b, { width: 390, height: 844 }, { hash: '#/song/demo-blues' }); await pg.waitForSelector('#sTitle');
-      await pg.click('[data-act=tab][data-tab=audio]'); await pg.setInputFiles('#file-original', { name: 'o.wav', mimeType: 'audio/wav', buffer: wav(4, 8000, 220) }); await pg.waitForFunction(() => Player.tracks.original);
+      ok(await pg.evaluate(() => document.querySelector('.transport').classList.contains('min')), 'im Tab Noten eingeklappt');
+      await pg.click('[data-act=tab][data-tab=audio]'); ok(await pg.evaluate(() => !document.querySelector('.transport').classList.contains('min')), 'im Tab Audio aufgeklappt'); await pg.setInputFiles('#file-original', { name: 'o.wav', mimeType: 'audio/wav', buffer: wav(4, 8000, 220) }); await pg.waitForFunction(() => Player.tracks.original);
       const hFull = await pg.evaluate(() => document.querySelector('.transport').offsetHeight);
       await pg.click('[data-act=tpMin]');
-      const r = await pg.evaluate(() => [document.querySelector('.transport').offsetHeight, getComputedStyle(document.querySelector('.btnrow')).display, getComputedStyle(document.querySelector('#bPlay2')).display, localStorage.getItem('bt_tpMin')]);
-      ok(r[0] < hFull * 0.6, `kleiner: ${hFull} → ${r[0]}`); eq(r.slice(1), ['none', 'flex', '1']);
+      const r = await pg.evaluate(() => [document.querySelector('.transport').offsetHeight, getComputedStyle(document.querySelector('.btnrow')).display, getComputedStyle(document.querySelector('#bPlay2')).display]);
+      ok(r[0] < hFull * 0.6, `kleiner: ${hFull} → ${r[0]}`); eq(r.slice(1), ['none', 'flex']);
       await pg.click('#bPlay2'); await pg.waitForFunction(() => Player.playing); await pg.click('#bPlay2'); await pg.waitForFunction(() => !Player.playing);
-      await pg.reload(); await pg.waitForSelector('#sTitle'); ok(await pg.evaluate(() => document.querySelector('.transport').classList.contains('min')), 'gemerkt');
+      await pg.reload(); await pg.waitForSelector('#sTitle'); ok(await pg.evaluate(() => document.querySelector('.transport').classList.contains('min')), 'nach Neuladen (Tab Noten) eingeklappt');
+      for (const [t, m] of [['videos', true], ['audio', false], ['info', true]]) { await pg.click(`[data-act=tab][data-tab=${t}]`); eq(await pg.evaluate(() => document.querySelector('.transport').classList.contains('min')), m, t); }
       await pg.click('[data-act=tpMin]'); ok(await pg.locator('#bPlay').isVisible() && !(await pg.locator('#bPlay2').isVisible()), 'aufgeklappt');
       eq(pg.errs, []); eq(pg.csp, []); await pg.context().close();
     });

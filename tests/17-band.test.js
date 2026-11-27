@@ -3,7 +3,7 @@ const { launch, open, wav } = require('./fixture.js');
 module.exports = async () => {
   const { test, eq, ok } = T;
   const b = await launch(); const D = { width: 1280, height: 800 };
-  const more = async pg => { if (await pg.locator('#bMore').isVisible()) await pg.click('#bMore'); };
+  const more = async pg => { await pg.evaluate(() => UI.tpMin(false)); if (await pg.locator('#bMore').isVisible()) await pg.click('#bMore'); };
   try {
     await test('Drum-Groove: Rock-Pattern im Songtempo (Kick 1/3+, Snare 2/4, Hats Achtel), Stilwechsel, Stopp; ohne BPM Hinweis', async () => {
       const pg = await open(b, D, { hash: '#/song/seed-05' }); await pg.waitForSelector('#sTitle');
@@ -31,7 +31,7 @@ module.exports = async () => {
       eq(await pg.evaluate(() => { const s = App.current(); return [s.form[3], s.countBy, s.ending].map(x => typeof x === 'object' ? [x.sect, x.bars, x.dyn, x.role] : x); }), [['Verse', 4, 'voll', 'Stabs'], 'Drummer (4 Sticks)', 'Schlag auf 1']);
       // Mitlaufen: Raster bei 0 s, Takt = 2 s: Intro(2) Verse(2) Chorus(2) Verse(4 → E F#m E F#m)
       await pg.click('[data-act=tab][data-tab=audio]'); await pg.setInputFiles('#file-original', { name: 'o.wav', mimeType: 'audio/wav', buffer: wav(20, 8000, 220) });
-      await pg.waitForFunction(() => Player.duration() > 19); await pg.click('[data-act=tab][data-tab=noten]');
+      await pg.waitForFunction(() => Player.duration() > 19); await pg.click('[data-act=tab][data-tab=noten]'); await pg.evaluate(() => UI.tpMin(false));
       await pg.evaluate(() => { const s = App.current(); s.grid.offset = 0; Store.touch(s); });
       const at = async t => { await pg.evaluate(x => { Player.seek(x); UI.follow(true); }, t); return pg.evaluate(() => { const e = document.querySelector('#chordOut .bar.cur'); return [e ? e.textContent : null, [...document.querySelectorAll('#formOut .frow')].findIndex(r => r.classList.contains('cur'))]; }); };
       eq(await at(0.5), ['A', 0]); eq(await at(4.5), ['E', 1]); eq(await at(9), ['G', 2]); eq(await at(11), ['C', 2]); eq(await at(12.5), ['E', 3]); eq(await at(15), ['F#m', 3]); eq(await at(17), ['E', 3], 'Wiederholung im eigenen Teil');
