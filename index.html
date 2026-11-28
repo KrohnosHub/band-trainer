@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-WYRn25I9smJ27aKEWHHDwoZVv86IWNOdmWK2DpImF5s='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-AAJbIumrTcenf7n1CDSg/Ue9O+70P6qsjpmV47OuOTs='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#121416">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -553,7 +553,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.17.2';
+const APP_VERSION = '1.17.3';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -944,6 +944,8 @@ const LS = {
   set(k, v) { try { localStorage.setItem('bt_' + k, String(v)); } catch (e) {} },
   del(k) { try { localStorage.removeItem('bt_' + k); } catch (e) {} }
 };
+// v1.17.3: Standard ist überall «Seitenbreite» – einmalig alle bisher gemerkten «Ganze Seite»-Einstellungen der Blätter zurücksetzen
+try { if (LS.get('fitReset') !== '1') { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i) || ''; if (/^bt_fit[SD]?:/.test(k) && localStorage.getItem(k) === 'page') localStorage.removeItem(k); } LS.set('fitReset', '1'); } } catch (e) {}
 const DRIVE_FILES = 'https://www.googleapis.com/drive/v3/files';
 const DRIVE_UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';
 const FOLDER_MIME = 'application/vnd.google-apps.folder';
@@ -2035,7 +2037,7 @@ const Viewer = {
     (opts.host || document.body).append(el);
     Object.assign(this, { el, song, meta, stage, ready:false, pages:1, page:1, zoom:1, tool:'view', undo:[], live:null, erased:null, pid:null, pageCv:null, ann:cleanAnn(null), unsaved:false });
     const ff = LS.get((stage ? 'fitS:' : 'fit:') + meta.id); this.fit = ff === 'page' || ff === 'width' ? ff : 'width'; this.spreadPref = LS.get('spread') === '1'; this.pageCv2 = null;
-    const fd = LS.get('fitD:' + meta.id); this.fitSp = fd === 'width' || fd === 'page' ? fd : 'page';   // v1.10.0: Doppelseite standardmässig ganz (wie Gesangs-App), pro Blatt gemerkt   // v1.9.1: «Lesen» + Seitenbreite als Standard (auch im Auftritt); eine Umstellung wird pro Blatt gemerkt (Auftritt separat)
+    const fd = LS.get('fitD:' + meta.id); this.fitSp = fd === 'width' || fd === 'page' ? fd : 'width';   // v1.17.3: auch die Doppelseite startet mit Seitenbreite   // v1.10.0: Doppelseite standardmässig ganz (wie Gesangs-App), pro Blatt gemerkt   // v1.9.1: «Lesen» + Seitenbreite als Standard (auch im Auftritt); eine Umstellung wird pro Blatt gemerkt (Auftritt separat)
     const stack = this.q('#vStack'), wrap = this.q('#vWrap');
     stack.addEventListener('pointerdown', e => this.down(e));
     stack.addEventListener('pointermove', e => this.move(e));

@@ -112,6 +112,9 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.17.3 – Notenblätter: überall «Seitenbreite» als Standard
+- Notenblätter öffnen auf allen Geräten mit «Seitenbreite» – jetzt auch in der Doppelseite (Tablet/PC quer), bisher dort «Ganze Seite». Einmalig werden alle bisher gemerkten «Ganze Seite»-Einstellungen zurückgesetzt; danach merkt sich die App eine Umstellung wieder pro Blatt.
+
 ### v1.17.2 – Auftrittsmodus am Handy quer
 - Bei wenig Höhe (Handy im Querformat) ist der Auftrittsmodus kompakt: eine schmale Kopfzeile mit ‹ › zum Songwechsel, keine Zusatzzeilen (Interpret, Sound, Ablauf) und keine grossen Knöpfe unten; die Blätterleiste des Notenblatts ist klein. So bleibt fast die ganze Höhe für die Seiten.
 
