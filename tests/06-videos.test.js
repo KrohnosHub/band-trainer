@@ -20,8 +20,9 @@ module.exports = async () => {
       eq(await pg.evaluate(() => App.current().links.length), 0, 'nichts ungefragt übernommen');
       // Ansehen bettet ein (youtube.com, damit Premium gilt) + Link in die YouTube-App
       await pg.locator('#sugBox [data-act=embed]').first().click();
+      await pg.waitForSelector('#ytlForm'); ok(/ServiceLogin\?service=youtube/.test(await pg.getAttribute('#ytlForm [data-v=login]', 'href')), 'Anmeldung angeboten (v1.17.5)'); await pg.click('#ytlForm [data-v=done]');
       eq(await pg.locator('#ytBox iframe').getAttribute('src'), 'https://www.youtube.com/embed/KEYS0000001?playsinline=1&rel=0');
-      eq(await pg.locator('#ytBox a.btn').getAttribute('href'), 'https://www.youtube.com/watch?v=KEYS0000001');
+      eq(await pg.locator('#ytBox a.btn').first().getAttribute('href'), 'https://www.youtube.com/watch?v=KEYS0000001');
       // Übernehmen
       await pg.locator('#sugBox [data-act=sugAccept]').first().click();
       eq(await pg.evaluate(() => App.current().links.map(l => [l.label, l.url, l.kind])), [['Keys & <b>Piano</b> Lesson', 'https://www.youtube.com/watch?v=KEYS0000001', 'keys']]);

@@ -112,6 +112,10 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.17.5 – YouTube-Anmeldung für Premium in der App
+- Beim ersten «▶ In der App» fragt die App einmal pro Gerät nach der YouTube-Anmeldung: «Bei YouTube anmelden ↗» öffnet die Google-Anmeldung für YouTube im selben Browser (neuer Tab), «Bin schon angemeldet» oder «Später». Unter jedem Video gibt es zusätzlich den Knopf «Bei YouTube anmelden ↗».
+- Hintergrund: Der eingebettete Player kennt nur die YouTube-Anmeldung des Browsers (Cookies), nicht die Drive-Anmeldung der App. Ob die Anmeldung wirkt, kann die App nicht erkennen; in Safari (iPhone/iPad) werden die nötigen Cookies blockiert.
+
 ### v1.17.4 – Audio: ohne Erklärtexte
 - Bei «Original», «Bass-Stem» und «Ohne Bass» stehen keine ergänzenden Erklärungen mehr; angezeigt werden nur noch Dateiname und Grösse, sobald eine Datei geladen ist.
 

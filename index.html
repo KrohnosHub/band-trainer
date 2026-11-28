@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-DjtiSt4ogqFc7TlFA6GtMjnQLjMCQp3CKi2IEVsCC+0='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-DYdzxnvW0XjDOBiOMM2920n47l0RldFgk9cv0TJK+9Y='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#121416">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -553,7 +553,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.17.4';
+const APP_VERSION = '1.17.5';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -2253,7 +2253,9 @@ function ytId(url) {
 // Ab v1.2.2 über youtube.com statt youtube-nocookie.com: nur so gilt die Anmeldung im Browser (YouTube Premium = keine Werbung).
 // Blockiert der Browser Drittanbieter-Cookies (z. B. Safari), kennt die Einbettung das Konto nicht → Link «In YouTube öffnen» (App, werbefrei mit Premium).
 const ytEmbed = id => '<div class="yt"><iframe src="https://www.youtube.com/embed/' + id + '?playsinline=1&rel=0" title="YouTube-Video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"></iframe></div>'
-  + '<div class="row small" style="margin:-4px 0 8px"><a class="btn" href="https://www.youtube.com/watch?v=' + id + '" target="_blank" rel="noopener noreferrer">In YouTube öffnen</a><span class="muted grow">Werbung trotz Premium? Dann blockiert der Browser die Anmeldung in der Einbettung – in YouTube öffnen.</span></div>';
+  + '<div class="row small" style="margin:-4px 0 8px"><a class="btn" href="https://www.youtube.com/watch?v=' + id + '" target="_blank" rel="noopener noreferrer">In YouTube öffnen</a><a class="btn" href="' + YT_LOGIN + '" target="_blank" rel="noopener noreferrer" title="Im Browser bei YouTube anmelden (für Premium ohne Werbung)">Bei YouTube anmelden ↗</a><span class="muted grow">Werbung trotz Premium? Im Browser bei YouTube anmelden und YouTube-Cookies erlauben – sonst «In YouTube öffnen».</span></div>';
+// v1.17.5: Anmeldung bei YouTube im selben Browser (die Drive-Anmeldung der App gilt nicht für den YouTube-Player)
+const YT_LOGIN = 'https://accounts.google.com/ServiceLogin?service=youtube&continue=' + encodeURIComponent('https://www.youtube.com/');
 /* Quellen für Akkorde und Noten: generierte SUCH-Links. Für Hooktheory, Musicnotes und Sheet Music Direct bewusst eine
    Google-Suche mit «site:» – deren eigene Such-Adressen sind nicht verlässlich dokumentiert, die Google-Form funktioniert immer. */
 function sourceLinks(song) {
@@ -2950,7 +2952,10 @@ const App = {
         $('#lnUrl').value = ''; $('#lnLabel').value = ''; Store.touch(song); UI.links(); break;
       }
       case 'linkDel': song.links = song.links.filter(l => l.id !== el.dataset.id); Store.touch(song); UI.links(); break;
-      case 'embed': this.embedUrl = el.dataset.url; UI.links(); $('#ytBox').scrollIntoView({ behavior:'smooth', block:'center' }); break;
+      case 'embed': {
+        const go = () => { this.embedUrl = el.dataset.url; UI.links(); $('#ytBox').scrollIntoView({ behavior:'smooth', block:'center' }); };
+        if (LS.get('ytLogin') === '1') { go(); break; }
+        Dialogs.ytLogin(go); break; }
       case 'sugAccept': Suggest.accept(song, el.dataset.vid); UI.links(); UI.suggest(); toast('Unter «Meine Links» abgelegt.'); break;
       case 'sugDismiss': Suggest.dismiss(song, el.dataset.vid); UI.suggest(); break;
       case 'sugRun': Suggest.run(song, true); break;
@@ -3664,6 +3669,17 @@ function statusBadge(s) {
 /* ---------- Dialoge ---------- */
 const Dialogs = {
   taps:[],
+  // v1.17.5: beim ersten Video in der App einmal pro Gerät nach der YouTube-Anmeldung fragen
+  ytLogin(go) {
+    const d = $('#dlg');
+    d.innerHTML = `<form id="ytlForm" novalidate><h2>YouTube ohne Werbung</h2>
+      <p class="small">Mit YouTube Premium läuft das Video hier nur ohne Werbung, wenn du <b>in diesem Browser</b> bei YouTube angemeldet bist (die Drive-Anmeldung der App zählt dafür nicht) und YouTube-Cookies erlaubt sind. Die Anmeldung öffnet sich in einem neuen Tab – danach hierher zurückkehren.</p>
+      <div class="actions"><button type="button" data-v="later">Später</button><button type="button" data-v="done">Bin schon angemeldet</button><a class="btn primary" data-v="login" href="${YT_LOGIN}" target="_blank" rel="noopener noreferrer">Bei YouTube anmelden ↗</a></div></form>`;
+    $('#ytlForm').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return;
+      if (b.dataset.v !== 'later') LS.set('ytLogin', '1');
+      d.close(); go(); });
+    if (!d.open) d.showModal();
+  },
   // v1.17.1: Akkorde/Lyrics in einem grossen Dialog bearbeiten (Änderungen gelten sofort)
   chordEdit(song) {
     const d = $('#dlg'); d.classList.add('big');
