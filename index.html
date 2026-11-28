@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-AAJbIumrTcenf7n1CDSg/Ue9O+70P6qsjpmV47OuOTs='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-DjtiSt4ogqFc7TlFA6GtMjnQLjMCQp3CKi2IEVsCC+0='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#121416">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -553,7 +553,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.17.3';
+const APP_VERSION = '1.17.4';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -563,9 +563,9 @@ const BK_KEEP = 14;                     // so viele Tages-Sicherungen bleiben in
 const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
 const SLOTS = [
-  { id:'original', label:'Original', hint:'Ganzer Song, z.B. deine gekaufte MP3' },
-  { id:'bass',     label:'Bass-Stem', hint:'Nur der Bass – zum Raushören der Bassline' },
-  { id:'nobass',   label:'Ohne Bass', hint:'Playback ohne Bass – du spielst ihn mit links' }
+  { id:'original', label:'Original' },
+  { id:'bass',     label:'Bass-Stem' },
+  { id:'nobass',   label:'Ohne Bass' }
 ];
 const SHEET_KINDS = { lead:'Leadsheet / Akkorde', piano:'Klaviernoten', bass:'Bassnoten / Tabs', other:'Sonstiges' };
 const SHEET_MAX = 60 * 1048576;         // grösste Datei pro Notenblatt
@@ -3413,7 +3413,7 @@ const UI = {
       const busy = App.stemBusy[s.id + ':' + sl.id];
       const stale = has && meta && meta.driveId && (meta.name !== tr.name || meta.size !== tr.size) && (meta.u || 0) > (tr.u || 0);
       const mb = n => (n / 1048576).toFixed(1) + ' MB';
-      let info = esc(sl.hint), drv = '';
+      let info = '', drv = '';
       if (has) info = esc(tr.name) + ' · ' + mb(tr.size || 0);
       else if (meta) info = esc(meta.name) + ' · ' + mb(meta.size) + ' – nicht auf diesem Gerät';
       if (busy) drv = `<span>${busy === 'up' ? 'Wird in Drive gesichert …' : 'Wird aus Drive geladen …'}</span>`;
@@ -3423,7 +3423,7 @@ const UI = {
       else if (!has && meta && meta.driveId) drv = `<button data-act="stemDown" data-slot="${sl.id}" class="primary">Aus Drive laden</button>`;
       else if (!has && meta) drv = '<span>Die Datei liegt nur auf einem anderen Gerät (dort «In Drive sichern» wählen) – oder hier neu laden.</span>';
       return `<div class="stem" data-stem="${sl.id}">
-        <div class="grow"><b>${sl.label}</b><div class="fn">${info}</div></div>
+        <div class="grow"><b>${sl.label}</b>${info ? `<div class="fn">${info}</div>` : ''}</div>
         <div class="row nowrap">${has ? `<button class="danger ghost" data-act="stemDel" data-slot="${sl.id}">Entfernen</button>` : ''}<button data-act="pick" data-slot="${sl.id}">${has ? 'Ersetzen' : 'Datei laden'}</button>${cloud ? `<button data-act="pickDrive" data-slot="${sl.id}" title="Aus «04_Band/Audio &amp; Stems» übernehmen">Aus Drive</button>` : ''}</div>
         <input type="file" id="file-${sl.id}" data-slot="${sl.id}" accept="audio/*,.mp3,.m4a,.wav,.flac,.ogg">
         ${drv ? `<div class="drv">${drv}</div>` : ''}

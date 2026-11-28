@@ -112,6 +112,9 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.17.4 – Audio: ohne Erklärtexte
+- Bei «Original», «Bass-Stem» und «Ohne Bass» stehen keine ergänzenden Erklärungen mehr; angezeigt werden nur noch Dateiname und Grösse, sobald eine Datei geladen ist.
+
 ### v1.17.3 – Notenblätter: überall «Seitenbreite» als Standard
 - Notenblätter öffnen auf allen Geräten mit «Seitenbreite» – jetzt auch in der Doppelseite (Tablet/PC quer), bisher dort «Ganze Seite». Einmalig werden alle bisher gemerkten «Ganze Seite»-Einstellungen zurückgesetzt; danach merkt sich die App eine Umstellung wieder pro Blatt.
 
