@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-K6nibVEJ0u0JWOWg4et1FIHSHB0I5vmkSGwHRy2N/g4='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-WYRn25I9smJ27aKEWHHDwoZVv86IWNOdmWK2DpImF5s='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#121416">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -511,6 +511,23 @@ body.stage-on #app{max-width:none;padding:0}
 .stage.has-sheet{height:100dvh}
 .stage.has-sheet .sbody{padding:4px 0;overflow:hidden;display:flex;flex-direction:column}
 .stage .shead select{width:auto;max-width:9.5em;flex:none}
+.stage .snavs{display:none}
+/* v1.17.2: Handy quer (wenig Höhe) – kompakte Kopfzeile mit ‹ ›, keine Zusatzzeilen, kleine Blätterleiste, unten keine grossen Knöpfe */
+@media (orientation:landscape) and (max-height:540px){
+  .stage{padding:calc(2px + env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) calc(2px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+  .stage .shead{gap:4px}
+  .stage .shead h1,.stage .shead h1{font-size:1rem}
+  .stage .shead button,.stage .shead .btn,.stage .shead select{min-height:32px;height:32px;min-width:32px;padding:0 8px;font-size:.85rem;border-radius:9px}
+  .stage .shead select{max-width:8em}
+  .stage .spos{font-size:.8rem}
+  .stage .snavs{display:inline-flex;align-items:center;justify-content:center;font-size:1.1rem}
+  .stage .ssub,.stage .ssound,.stage .scount,.stage .sform,.stage .snav{display:none}
+  .stage .sbody,.stage.has-sheet .sbody,.stage:not(.has-sheet) .sbody{padding:2px 0}
+  .vembed .vbar{padding:2px 0;gap:4px}
+  .vembed .vbar button{min-height:28px;height:28px;min-width:28px;padding:0 7px;font-size:.8rem;border-radius:8px}
+  .vembed .vbar .vname{font-size:.8rem}
+  .vembed .vbar .vpos{font-size:.8rem;min-width:3em}
+}
 .imp{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--border)}
 .imp:first-child{border-top:0}
 .imp .grow div{overflow-wrap:anywhere}
@@ -536,7 +553,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.17.1';
+const APP_VERSION = '1.17.2';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -3606,7 +3623,9 @@ const UI = {
       <div class="shead">
         <button class="icon ghost" data-act="stageExit" aria-label="Auftrittsmodus beenden">✕</button>
         <div class="grow"><h1>${esc(s.title)}</h1></div>
+        <button class="snavs" data-act="stagePrev" ${prev ? '' : 'disabled'} aria-label="Vorheriger Song" title="${prev ? esc(prev.title) : 'Anfang'}">‹</button>
         <span class="spos" id="stagePos">${i + 1} / ${l.length}</span>
+        <button class="snavs" data-act="stageNext" ${next ? '' : 'disabled'} aria-label="Nächster Song" title="${next ? esc(next.title) : 'Ende der Setlist'}">›</button>
         ${s.ugUrl ? `<a class="btn" href="${esc(s.ugUrl)}" target="_blank" rel="noopener noreferrer" aria-label="In Ultimate Guitar öffnen" title="Ultimate Guitar">UG ↗</a>` : ''}
         <button data-act="stageNote" aria-label="Probennotiz zu diesem Song" title="Probennotiz">✎${s.rnotes.filter(n => !n.done).length ? ' ' + s.rnotes.filter(n => !n.done).length : ''}</button>
         ${shs.length ? `<select id="stageView" aria-label="Anzeige: Akkordraster oder Notenblatt"><option value="">Akkordraster</option>${shs.map(m => `<option value="${esc(m.id)}" ${sh === m ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select>` : ''}

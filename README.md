@@ -112,6 +112,9 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.17.2 – Auftrittsmodus am Handy quer
+- Bei wenig Höhe (Handy im Querformat) ist der Auftrittsmodus kompakt: eine schmale Kopfzeile mit ‹ › zum Songwechsel, keine Zusatzzeilen (Interpret, Sound, Ablauf) und keine grossen Knöpfe unten; die Blätterleiste des Notenblatts ist klein. So bleibt fast die ganze Höhe für die Seiten.
+
 ### v1.17.1 – Auftrittsmodus: Akkordblatt als A4-Seiten; Liedtext ausblendbar
 - Im Auftrittsmodus wird das Akkordblatt auf Seiten im Format A4 (Hochformat) verteilt, so gross wie der Bildschirm erlaubt. Eine Seite steht in der Mitte; bei mehreren Seiten erscheinen zwei nebeneinander (Doppelseite). Am Handy im Hochformat eine Seite nach der anderen.
 - Blättern wie bei Notenblättern (Wischen, Pfeiltasten, Bild↑/↓, Pedal); nach der letzten Seite folgt der nächste Song, zurück landet man auf der letzten Seite des vorherigen. Seitenzahl unten rechts. A−/A+ ändert die Schrift, die Seiten werden neu aufgeteilt.
