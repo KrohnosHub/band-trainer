@@ -43,7 +43,7 @@ module.exports = async () => {
       await pg.click(`[data-act=open][data-id="${id}"]`); await pg.waitForSelector('#sTitle');
       pg.once('dialog', d => d.accept());
       await pg.click('header [data-act=edit]'); await pg.click('[data-act=delete]');
-      await pg.waitForSelector('#songList'); eq(await count(pg), 24);
+      await pg.waitForFunction(() => document.querySelectorAll('#songList > li[data-id]').length === 24, null, { timeout: 5000 }).catch(() => {}); eq(await count(pg), 24);   // Liste ist (Seitenleiste) schon da – auf das Neuzeichnen warten
       ok(await pg.evaluate(i => Store.data.deleted[i] > 0 && !Store.get(i), id), 'Löschmarke gesetzt');
       eq(pg.errs, []); eq(pg.csp, []); await pg.context().close();
     });
