@@ -13,7 +13,7 @@ module.exports = async () => {
       await pg.click('details:has(#abcIn) > summary');
       await pg.fill('#abcIn', 'X:1\nM:4/4\nL:1/4\nK:C clef=bass\nC,, E,, G,, C, |]');
       await pg.waitForFunction(() => document.querySelectorAll('#abcOut .abcjs-note').length === 4);
-      await pg.click('details:has(#chordsIn) > summary'); await pg.fill('#chordsIn', 'Strophe\n| C | G/B | Am7 | F |'); 
+      await pg.click('[data-act=chordEdit]'); await pg.fill('#chordsIn', 'Strophe\n| C | G/B | Am7 | F |'); await pg.click('#chordForm [type=submit]'); 
       eq(await bars(pg), ['C', 'G/B', 'Am7', 'F']); eq(await pg.locator('#chordOut .sect').innerText(), 'STROPHE');
       eq(pg.errs, []); eq(pg.csp, []); await pg.context().close();
     });

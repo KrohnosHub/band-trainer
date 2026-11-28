@@ -25,7 +25,7 @@ module.exports = async () => {
       await pg.evaluate(() => { const s = App.current(); s.bpm = 120; s.chords = '[Intro]\n| A | D |\n[Verse]\n| E | F#m |\n[Chorus]\n| G | C |'; s.form = []; Store.touch(s); UI.song(); });
       await pg.click('#fDet summary'); await pg.click('[data-act=formFromSheet]');
       eq(await pg.evaluate(() => App.current().form.map(x => x.sect)), ['Intro', 'Verse', 'Chorus']);
-      await pg.click('[data-act=formAdd]'); await pg.fill('#formOut .frow:nth-child(4) .fsect', 'Verse'); await pg.fill('#formOut .frow:nth-child(4) .fbars', '4');
+      await pg.click('[data-act=formAdd]'); await pg.fill('#formOut .frow:nth-child(4) .fsect', 'Verse'); await pg.waitForTimeout(500); await pg.fill('#formOut .frow:nth-child(4) .fbars', '4'); await pg.waitForTimeout(500);
       await pg.selectOption('#formOut .frow:nth-child(4) [data-k=dyn]', 'voll'); await pg.selectOption('#formOut .frow:nth-child(4) [data-k=role]', 'Stabs');
       await pg.fill('#fCount', 'Drummer (4 Sticks)'); await pg.fill('#fEnd', 'Schlag auf 1'); await pg.waitForTimeout(700);
       eq(await pg.evaluate(() => { const s = App.current(); return [s.form[3], s.countBy, s.ending].map(x => typeof x === 'object' ? [x.sect, x.bars, x.dyn, x.role] : x); }), [['Verse', 4, 'voll', 'Stabs'], 'Drummer (4 Sticks)', 'Schlag auf 1']);

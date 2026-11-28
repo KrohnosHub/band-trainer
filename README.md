@@ -112,6 +112,14 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.17.1 – Auftrittsmodus: Akkordblatt als A4-Seiten; Liedtext ausblendbar
+- Im Auftrittsmodus wird das Akkordblatt auf Seiten im Format A4 (Hochformat) verteilt, so gross wie der Bildschirm erlaubt. Eine Seite steht in der Mitte; bei mehreren Seiten erscheinen zwei nebeneinander (Doppelseite). Am Handy im Hochformat eine Seite nach der anderen.
+- Blättern wie bei Notenblättern (Wischen, Pfeiltasten, Bild↑/↓, Pedal); nach der letzten Seite folgt der nächste Song, zurück landet man auf der letzten Seite des vorherigen. Seitenzahl unten rechts. A−/A+ ändert die Schrift, die Seiten werden neu aufgeteilt.
+- Abschnittstitel bleiben beim folgenden Block (nie allein am Seitenende). Behebt auch den links abgeschnittenen Rand.
+- «Akkorde / Lyrics bearbeiten» öffnet einen grossen Bearbeitungsdialog (mit Anleitung, Quelle und Status); das Eingabefeld ist sonst nicht mehr sichtbar. Der Knopf «Aus Zwischenablage einfügen» und der UG-Hinweis sind entfernt – einfach ins Feld einfügen.
+- Sobald die Akkorde von Hand angepasst werden, verschwinden Quellenangabe und Status («Akkorde ungeprüft/geprüft») – auch im Auftrittsmodus. Ein späterer Akkord-Import zeigt sie wieder an.
+- Knopf «Text» (bei Akkordblättern mit Liedtext, im Tab «Noten» und im Auftrittsmodus): blendet den Text aus und zeigt nur die Akkorde, nochmals tippen blendet ihn wieder ein. Gilt für alle Songs und wird abgeglichen.
+
 ### v1.17.0 – Akkordblätter im Stil von Ultimate Guitar
 - Im Tab «Noten» lassen sich Akkordblätter im UG-Format einfügen (Akkordzeile über Textzeile, Abschnitte wie `[Verse 1]`): Die Akkorde stehen wie bei UG über der richtigen Silbe, farbig, antippbar (Töne) und transponierbar. Am Handy bricht eine lange Zeile um, ohne die Zuordnung zu verlieren.
 - Knopf «Aus Zwischenablage einfügen» unter «Akkorde bearbeiten»; `[ch]`/`[tab]`-Markierungen aus UG-Kopien werden entfernt, «x4» am Zeilenende gilt als Wiederholung.

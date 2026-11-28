@@ -165,7 +165,7 @@ module.exports = async () => {
       eq(await pg.evaluate(() => parseChords('[Intro]\n| Bm A | E | Bm A | E |\n[Verse]\n| Bm A | E |  (x4)\nRefrain\n| D | A (x2) |\n[Solo] | G | D | 2x\n| C | x3 |\n\n[]\n')), [
         { t: 'sect', text: 'Intro' }, { t: 'bars', bars: ['Bm A', 'E', 'Bm A', 'E'], rep: '' }, { t: 'sect', text: 'Verse' }, { t: 'bars', bars: ['Bm A', 'E'], rep: '4' },
         { t: 'sect', text: 'Refrain' }, { t: 'bars', bars: ['D', 'A'], rep: '2' }, { t: 'sect', text: 'Solo' }, { t: 'bars', bars: ['G', 'D'], rep: '2' }, { t: 'bars', bars: ['C', 'x3'], rep: '' }]);
-      await pg.click('details:has(#chordsIn) > summary'); await pg.fill('#chordsIn', '[Intro]\n| Bm A | E | Bm A | E |\n[Verse]\n| Bm A | E |  (x4)');
+      await pg.evaluate(() => { const s = App.current(); s.chords = '[Intro]\n| Bm A | E | Bm A | E |\n[Verse]\n| Bm A | E |  (x4)'; s.chordsOwn = false; Store.touch(s); UI.chords(); });
       const view = sel => pg.evaluate(s => [...document.querySelectorAll(s + ' > *')].map(e => e.classList.contains('sect') ? '§' + e.textContent : [...e.querySelectorAll('.bar')].map(x => x.textContent).join('|') + (e.querySelector('.rep') ? ' ' + e.querySelector('.rep').textContent : '')), sel);
       eq(await view('#chordOut'), ['§Intro', 'Bm A|E|Bm A|E', '§Verse', 'Bm A|E ×4']);
       ok(await pg.evaluate(() => { const s = getComputedStyle(document.querySelector('#chordOut .sect')), b = getComputedStyle(document.querySelector('#chordOut .bar')); return s.color !== b.color && parseInt(s.fontWeight, 10) >= 600 && parseFloat(s.borderLeftWidth) >= 2; }), 'Abschnitt hervorgehoben');
@@ -174,17 +174,21 @@ module.exports = async () => {
       eq(await pg.evaluate(() => [useFlats({ key: '', chords: '[A]\n| F | Bb |', flats: null }, 0), useFlats({ key: '', chords: '[F]\n| A | D |', flats: null }, 0)]), [true, false], 'Abschnittsname zählt nicht als Akkord');
       // Quelle + Status
       eq(await pg.locator('#chordMeta .badge').innerText(), 'Akkorde ungeprüft');
-      await pg.fill('#chordSrc', 'javascript:alert(1)'); await pg.locator('#chordSrc').blur(); ok(!/^javascript/.test(await pg.evaluate(() => App.current().chordSource)), 'nur http(s)');
-      await pg.fill('#chordSrc', 'https://www.example.org/tab/123'); await pg.locator('#chordSrc').blur(); await pg.selectOption('#chordStatus', 'checked');
+      await pg.click('[data-act=chordEdit]'); await pg.fill('#chordSrc', 'javascript:alert(1)'); await pg.locator('#chordSrc').blur(); ok(!/^javascript/.test(await pg.evaluate(() => App.current().chordSource)), 'nur http(s)');
+      await pg.fill('#chordSrc', 'https://www.example.org/tab/123'); await pg.locator('#chordSrc').blur(); await pg.selectOption('#chordStatus', 'checked'); await pg.click('#chordForm [type=submit]');
       eq(await pg.evaluate(() => [document.querySelector('#chordMeta .badge').textContent, document.querySelector('#chordMeta .badge').className, document.querySelector('#chordMeta a').textContent, document.querySelector('#chordMeta a').href, document.querySelector('#chordMeta a').rel]), ['Akkorde geprüft', 'badge cs-ok', 'example.org', 'https://www.example.org/tab/123', 'noopener noreferrer']);
       await pg.waitForTimeout(650); await pg.reload(); await pg.waitForSelector('#sTitle');
-      eq(await pg.evaluate(() => [App.current().chordSource, App.current().chordStatus, document.querySelector('#chordStatus').value, cleanSong({ id: 'x', title: 'X', chordSource: 'ftp://x', chordStatus: 'egal' }).chordStatus, cleanSong({ id: 'x', title: 'X', chordSource: 'ftp://x' }).chordSource]), ['https://www.example.org/tab/123', 'checked', 'checked', 'unchecked', '']);
+      eq(await pg.evaluate(() => [App.current().chordSource, App.current().chordStatus, App.current().chordStatus, cleanSong({ id: 'x', title: 'X', chordSource: 'ftp://x', chordStatus: 'egal' }).chordStatus, cleanSong({ id: 'x', title: 'X', chordSource: 'ftp://x' }).chordSource]), ['https://www.example.org/tab/123', 'checked', 'checked', 'unchecked', '']);
+      // v1.17.1: von Hand anpassen → Quelle und Status ausgeblendet (auch im Dialog)
+      await pg.click('[data-act=chordEdit]'); ok(await pg.locator('#chordSrc').isVisible()); await pg.locator('#chordsIn').press('End'); await pg.locator('#chordsIn').type(' ');
+      eq(await pg.evaluate(() => [App.current().chordsOwn, document.querySelector('#chordMeta').textContent.trim(), document.querySelector('#chordMetaF').hidden]), [true, '', true]);
+      await pg.click('#chordForm [type=submit]');
       await pg.evaluate(() => { location.hash = '#/'; }); await pg.waitForSelector('#songList');
       eq(await pg.locator('#songList li[data-id=seed-12] .badge').count(), 0, 'Übersicht ohne Status-Badges (v1.3.0)');
       // Auftrittsmodus: Abschnitte gross
       await pg.evaluate(() => { location.hash = '#/stage/seed-12'; }); await pg.waitForSelector('#stageChords');
-      eq(await view('#stageChords'), ['§Intro', 'C#m B|F#|C#m B|F#', '§Verse', 'C#m B|F# ×4']);
-      ok(await pg.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#stageChords .sect')).fontSize) >= 18), 'Abschnitt im Auftritt gross: ' + await pg.evaluate(() => getComputedStyle(document.querySelector('#stageChords .sect')).fontSize));
+      await pg.waitForSelector('#stageChords .cpage'); eq(await view('#stageChords .cpage .chordview'), ['§Intro', 'C#m B|F#|C#m B|F#', '§Verse', 'C#m B|F# ×4']);
+      ok(await pg.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#stageChords .sect')).fontSize) >= 0.6 * ChordPages.pf), 'Abschnitt im Auftritt (A4-Seite, v1.17.1): ' + await pg.evaluate(() => getComputedStyle(document.querySelector('#stageChords .sect')).fontSize));
       eq(pg.errs, []); eq(pg.csp, []); await pg.context().close();
     });
     await test('Quellen-Links: Hooktheory, Musicnotes, Sheet Music Direct (Google-Site-Suche), Ultimate Guitar', async () => {

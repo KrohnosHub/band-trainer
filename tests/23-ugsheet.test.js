@@ -29,6 +29,15 @@ module.exports = async () => {
       eq(await pg.evaluate(() => [...document.querySelectorAll('#chordOut .lyr')[0].querySelectorAll('.lch')].map(x => x.textContent.trim())), ['Bm', 'G', 'D']);
       ok(/Lorem ipsum/.test(await pg.locator('#chordOut .lyr').first().innerText()));
       ok(await pg.evaluate(() => !!document.querySelector('#chordOut .lyr .chd[data-ch="Bm"]')), 'Akkord antippbar');
+      // v1.17.1: Text ausblenden → nur Akkorde (als Folge), wieder einblenden; bleibt gespeichert; auch im Auftritt
+      ok(await pg.locator('#bLyr').isVisible(), 'Knopf «Text» sichtbar');
+      await pg.click('#bLyr');
+      eq(await pg.evaluate(() => [document.querySelectorAll('#chordOut .lyr, #chordOut .lyl').length, document.querySelectorAll('#chordOut .fc').length > 6, /Lorem/.test(document.querySelector('#chordOut').textContent), Store.data.settings.lyrics]), [0, true, false, false]);
+      await pg.evaluate(() => { location.hash = '#/stage/seed-12'; }); await pg.waitForSelector('#stageChords .cpage');
+      eq(await pg.evaluate(() => [/Lorem/.test(document.querySelector('#stageChords').textContent), document.querySelector('.shead [data-act=lyrics]').getAttribute('aria-pressed')]), [false, 'false']);
+      await pg.click('.shead [data-act=lyrics]'); await pg.waitForSelector('#stageChords .lyr');
+      await pg.evaluate(() => { location.hash = '#/song/seed-12'; }); await pg.waitForSelector('#sTitle');
+      eq(await pg.evaluate(() => Store.data.settings.lyrics), true);
       // Bassline-Vorschlag nutzt die Akkorde
       eq(await pg.evaluate(() => bassSuggest(App.current(), 'root5').length > 20), true);
       // kein seitlicher Überlauf am Handy
@@ -36,6 +45,7 @@ module.exports = async () => {
       // altes Format unverändert
       await pg.evaluate(() => { const s = App.current(); s.chords = '[Intro]\n| A7 | D7 |\nNur Orgel, leise'; s.transpose = 0; Store.touch(s); UI.chords(); });
       eq(await pg.evaluate(() => [document.querySelectorAll('#chordOut .bar').length, document.querySelectorAll('#chordOut .lyr, #chordOut .lyl').length]), [2, 0]);
+      ok(await pg.locator('#bLyr').isHidden(), 'ohne Liedtext kein Knopf');
       eq(pg.errs, []); eq(pg.csp, []); await pg.context().close();
     });
   } finally { await b.close(); }

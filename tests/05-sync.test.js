@@ -55,7 +55,7 @@ module.exports = async () => {
       // offener Song auf B: Änderung von A erscheint, ohne die Ansicht zu verlassen
       await B.evaluate(() => { location.hash = '#/song/seed-05'; }); await B.waitForSelector('#sTitle');
       await A.evaluate(() => { const s = Store.get('seed-05'); s.chords = '| C | G |'; s.key = 'C'; Store.touch(s); }); await A.syncNow(); await B.syncNow();
-      eq(await B.evaluate(() => [[...document.querySelectorAll('#chordOut .bar')].map(e => e.textContent), document.querySelector('#chordsIn').value, document.querySelector('#sSub').textContent.includes('Tonart C')]), [['C', 'G'], '| C | G |', true]);
+      eq(await B.evaluate(() => [[...document.querySelectorAll('#chordOut .bar')].map(e => e.textContent), App.current().chords, document.querySelector('#sSub').textContent.includes('Tonart C')]), [['C', 'G'], '| C | G |', true]);
       eq(A.errs, []); eq(B.errs, []); await A.context().close(); await B.context().close();
     });
     await test('Offline-first: Änderungen werden gemerkt und nach Wiederverbindung abgeglichen; 401 → «Anmelden»; stille Anmeldung', async () => {

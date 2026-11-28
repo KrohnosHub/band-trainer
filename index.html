@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-32ZqliQRc4nZnbgxq6Jwq2x/FP0KpNr3av8sGPWCzjw='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-K6nibVEJ0u0JWOWg4et1FIHSHB0I5vmkSGwHRy2N/g4='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#121416">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -277,6 +277,8 @@ table.kv td:first-child{white-space:nowrap;font-family:ui-monospace,Menlo,Consol
   border-radius:999px;min-height:56px;padding:0 22px;box-shadow:0 6px 20px rgba(0,0,0,.35);z-index:7}
 dialog{background:var(--surface);color:var(--fg);border:1px solid var(--border);border-radius:18px;
   padding:18px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+dialog.big{width:min(1000px,calc(100vw - 24px))}
+dialog.big #chordsIn{min-height:min(60dvh,640px);font-size:.85rem;line-height:1.35;white-space:pre;overflow-x:auto}
 dialog::backdrop{background:rgba(0,0,0,.55)}
 dialog .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -446,6 +448,12 @@ body.stage-on #app{max-width:none;padding:0}
 .stage .spos{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .stage .sbody{flex:1;padding:12px 0;overflow:auto}
 .stage .chordview{font-size:calc(1.33rem * var(--cs,1))}
+.stage .cpwrap{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;gap:var(--gap,16px);overflow:hidden}
+.stage .cpage{position:relative;flex:none;background:var(--surface);border:1px solid var(--border);border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.18);overflow:hidden}
+.stage .cpage .chordview{font-size:1em}
+.stage .cpnum{position:absolute;right:.8em;bottom:.5em;font:600 .7em system-ui,sans-serif;color:var(--muted)}
+.stage:not(.has-sheet){height:100dvh}
+.stage:not(.has-sheet) .sbody{overflow:hidden;display:flex;flex-direction:column;padding:8px 0}
 .stage .snotes{white-space:pre-wrap;color:var(--muted);margin-top:14px;font-size:1rem}
 .stage .snav{display:flex;gap:8px}
 .stage .snav button{flex:1;min-height:60px;white-space:normal;line-height:1.2;overflow:hidden}
@@ -528,7 +536,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.17.0';
+const APP_VERSION = '1.17.1';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -621,7 +629,7 @@ const ICON = {
 const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const byId = (p, q) => p.id < q.id ? -1 : p.id > q.id ? 1 : 0;
 const liveSheets = s => (s.sheets || []).filter(x => !x.deleted);
-const DEF_SETTINGS = { theme:'dark', chordSize:1, stageSize:1, countIn:false, follow:true, bassSize:0.7 };
+const DEF_SETTINGS = { theme:'dark', chordSize:1, stageSize:1, countIn:false, follow:true, bassSize:0.7, lyrics:true };
 const defMix = () => ({ original:{on:true,vol:1}, bass:{on:false,vol:1}, nobass:{on:false,vol:1} });
 function newSong(p = {}) {
   return Object.assign({
@@ -630,6 +638,7 @@ function newSong(p = {}) {
     chords:'',               // Akkordzeilen rechte Hand, Textformat "[Intro]" / "| A7 | D7 | (x4)"
     chordSource:'',          // Quelle der Akkorde (URL)
     chordStatus:'unchecked', // 'unchecked' (ungeprüft) | 'checked' (geprüft)
+    chordsOwn:false,         // v1.17.1: von Hand angepasst → Quelle und Status werden nicht mehr angezeigt
     bassAbc:'',              // Bassline linke Hand, ABC-Notation
     transpose:0, flats:null, // Anzeige transponieren (Halbtöne); Schreibweise ♯/♭ (null = automatisch)
     order:null,              // Position in der Setlist
@@ -696,7 +705,7 @@ function cleanSong(r) {
     bpm: bpm != null && bpm >= 30 && bpm <= 260 ? Math.round(bpm) : null, key:str(r.key, 20),
     status: ['setlist', 'todo', 'demo'].includes(r.status) ? r.status : 'todo',
     notes:str(r.notes), uncertain:str(r.uncertain, 500), chords:str(r.chords, 60000), bassAbc:str(r.bassAbc, 60000),
-    chordSource: (typeof r.chordSource === 'string' && r.chordSource.length <= 1000 && safeUrl(r.chordSource)) || '', chordStatus: r.chordStatus === 'checked' ? 'checked' : 'unchecked',
+    chordSource: (typeof r.chordSource === 'string' && r.chordSource.length <= 1000 && safeUrl(r.chordSource)) || '', chordStatus: r.chordStatus === 'checked' ? 'checked' : 'unchecked', chordsOwn: !!r.chordsOwn,
     sheets, stageSheet: sheets.some(x => x.id === r.stageSheet && !x.deleted) ? r.stageSheet : '',
     transpose: tr != null ? Math.max(-11, Math.min(11, Math.round(tr))) : 0, flats: r.flats === true || r.flats === false ? r.flats : null,
     order: num(r.order), youtubeUrl:str(r.youtubeUrl, 500),
@@ -763,7 +772,7 @@ function cleanData(raw) {
     songs: (Array.isArray(raw.songs) ? raw.songs : []).filter(s => s && typeof s === 'object' && typeof s.id === 'string' && !UNSAFE_KEYS.has(s.id) && typeof s.title === 'string' && s.title.trim()).map(cleanSong),
     deleted,
     lists: Array.isArray(raw.lists) ? (() => { const seen = new Set(); return raw.lists.filter(l => l && typeof l === 'object').map(cleanList).filter(l => !seen.has(l.id) && seen.add(l.id)); })() : null,
-    settings: { theme: st.theme === 'light' ? 'light' : 'dark', chordSize:size(st.chordSize), stageSize:size(st.stageSize), countIn:!!st.countIn, follow:st.follow !== false, bassSize: typeof st.bassSize === 'number' && isFinite(st.bassSize) ? Math.min(1.6, Math.max(0.4, st.bassSize)) : 0.7 },
+    settings: { theme: st.theme === 'light' ? 'light' : 'dark', chordSize:size(st.chordSize), stageSize:size(st.stageSize), countIn:!!st.countIn, follow:st.follow !== false, lyrics:st.lyrics !== false, bassSize: typeof st.bassSize === 'number' && isFinite(st.bassSize) ? Math.min(1.6, Math.max(0.4, st.bassSize)) : 0.7 },
     settingsAt: typeof raw.settingsAt === 'number' && isFinite(raw.settingsAt) ? raw.settingsAt : 0
   };
 }
@@ -2493,12 +2502,13 @@ function parseChords(text) {
   }
   return out;
 }
+const hasLyrics = s => parseChords(s.chords).some(r => r.t === 'lyr' || r.ly != null);
 function chordsHtml(s) {
-  const st = s.transpose || 0, fl = st ? useFlats(s, st) : false;
+  const st = s.transpose || 0, fl = st ? useFlats(s, st) : false, noLy = Store.data.settings.lyrics === false;   // v1.17.1: Text ausblendbar (nur Akkorde)
   const tr = c => barHtml(st ? trBar(c, st, fl) : c);
   return parseChords(s.chords).map((r, ri) => r.t === 'sect' ? '<div class="sect">' + esc(r.text) + '</div>'
-    : r.t === 'lyr' ? '<div class="lyl">' + esc(r.text) + '</div>'
-    : r.ly != null ? lyricHtml(r, c => barHtml(st ? trBar(c, st, fl) : c))
+    : r.t === 'lyr' ? (noLy ? '' : '<div class="lyl">' + esc(r.text) + '</div>')
+    : r.ly != null && !noLy ? lyricHtml(r, c => barHtml(st ? trBar(c, st, fl) : c))
     : r.t === 'note' ? '<div class="cnote">' + esc(r.text) + '</div>'
     : r.t === 'flow' ? '<div class="barrow"><div class="flow">' + r.parts.map(x => /^\s*[–—]\s*$/.test(x) ? '<span class="sep">–</span>' : /^\s+$/.test(x) ? ' ' : '<span class="fc">' + tr(x) + '</span>').join('')
         + (r.tail ? ' <span class="cnote">' + esc(r.tail) + '</span>' : '') + '</div>'
@@ -2549,6 +2559,7 @@ function drawbarsHtml(d) {   // Orgel-Registerzüge als kleine Balken (16' … 1
 }
 function chordBadge(s) {   // Status der Akkorde als Badge (nur wenn Akkorde eingetragen sind; das Demo ist ein eigenes Beispiel)
   if (s.isDemo || !s.chords.trim()) return '';
+  if (s.chordsOwn) return '';   // v1.17.1: von Hand angepasst – kein Status mehr
   return s.chordStatus === 'checked' ? '<span class="badge cs-ok">Akkorde geprüft</span>' : '<span class="badge cs-un">Akkorde ungeprüft</span>';
 }
 function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
@@ -2589,6 +2600,7 @@ const App = {
     let lastW = window.innerWidth;
     window.addEventListener('resize', debounce(() => { if (window.innerWidth === lastW) return; lastW = window.innerWidth; const s = this.current(); if (s && !this.stage && !Bass.playing) Bass.render(s); }, 300));
     window.addEventListener('resize', debounce(() => Viewer.render(), 200));
+    window.addEventListener('resize', debounce(() => { if (this.stage && $('#stageChords')) ChordPages.build('keep'); }, 200));
     window.addEventListener('resize', debounce(() => { const t = $('#main .top'); if (t) document.documentElement.style.setProperty('--hh', t.offsetHeight + 'px'); }, 150));   // Notenblatt an neue Fenstergrösse/Drehung anpassen
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') Viewer.flush(); });
     window.addEventListener('pagehide', () => Viewer.flush());
@@ -2669,7 +2681,7 @@ const App = {
     history.replaceState(null, '', '#/stage/' + encodeURIComponent(n.id)); this.route(); this.stageLast = false;
   },
   // Weiter/zurück per Wischen, Taste oder Pedal: erst durch die Seiten des Notenblatts, dann zum nächsten Song
-  stageStep(d) { if (Viewer.el && Viewer.stage && Viewer.go(d)) return; this.stageGo(d, d < 0); },
+  stageStep(d) { if (Viewer.el && Viewer.stage && Viewer.go(d)) return; if (ChordPages.go(d)) return; this.stageGo(d, d < 0); },
   stageExit() { location.hash = this.stageFrom === 'list' ? '#/' : '#/song/' + encodeURIComponent(this.songId); },
   onKey(e) {
     if (e.key === 'Enter' && e.target && e.target.id === 'rnIn') { e.preventDefault(); const b = $('[data-act=rnAdd]'); if (b) b.click(); return; }
@@ -2763,12 +2775,7 @@ const App = {
       case 'vColor': Viewer.setColor(el.dataset.c); break;
       case 'vUndo': Viewer.undoLast(); break;
       case 'chordImport': $('#chordFile').click(); break;
-      case 'chordPaste': (async () => {   // v1.17.0: z. B. Akkordblatt von Ultimate Guitar
-        let t = ''; try { t = await navigator.clipboard.readText(); } catch (e) { toast('Zwischenablage nicht lesbar – Text direkt ins Feld einfügen (lange tippen → Einfügen).'); $('#chordsIn').focus(); return; }
-        t = String(t || '').replace(/\r/g, '').replace(/\u00a0/g, ' ').trim(); if (!t) { toast('Zwischenablage ist leer.'); return; }
-        if (song.chords.trim() && !confirm('Bestehende Akkorde durch den Inhalt der Zwischenablage ersetzen?')) return;
-        song.chords = t.slice(0, 60000); Store.touch(song); const ta = $('#chordsIn'); if (ta) ta.value = song.chords; UI.chords(); toast('Eingefügt.');
-      })(); break;
+      case 'chordEdit': Dialogs.chordEdit(song); break;
       case 'impApply': IO.chordApply(); break;
       case 'stageExit': this.stageExit(); break;
       case 'stageZoom': { const st = Store.data.settings; st.stageSize = Math.min(2.4, Math.max(0.5, +(st.stageSize + Number(el.dataset.d)).toFixed(2))); Store.saveSettings(); UI.stage(); break; }
@@ -2786,6 +2793,7 @@ const App = {
       case 'edit': Dialogs.song(song); break;
       case 'menu': Dialogs.menu(); break;
       case 'close': $('#dlg').close(); break;
+      case 'lyrics': { const st = Store.data.settings; st.lyrics = st.lyrics === false; Store.saveSettings(); if (this.stage) UI.stage(); else UI.chords(); toast(st.lyrics ? 'Liedtext eingeblendet.' : 'Nur Akkorde – Liedtext ausgeblendet.'); break; }
       case 'theme': Store.data.settings.theme = Store.data.settings.theme === 'light' ? 'dark' : 'light'; Store.saveSettings(); this.applyTheme(); break;
       case 'tab': this.tab = el.dataset.tab; UI.tabs(); if (this.tab === 'noten' && song) Bass.render(song); if (this.tab === 'blaetter' && song) Sheets.scan(song); if (this.tab === 'videos' && song) Suggest.run(song, false); break;
       case 'delete':
@@ -2955,7 +2963,7 @@ const App = {
     if (t.id === 'seek') { Player.seeking = true; $('#tCur').textContent = fmt(Number(t.value)); }
     else if (t.id === 'rate') { Player.setRate(Number(t.value) / 100); UI.rate(); }
     else if (t.dataset.vol) { song.mix[t.dataset.vol].vol = Number(t.value) / 100; Player.applyMix(); edit(); }
-    else if (t.id === 'chordsIn') { song.chords = t.value; UI.chords(); edit(); }
+    else if (t.id === 'chordsIn') { song.chords = t.value; if (!song.chordsOwn) { song.chordsOwn = true; const mf = $('#chordMetaF'); if (mf) mf.hidden = true; } UI.chords(); edit(); }
     else if (t.id === 'abcIn') { song.bassAbc = t.value; renderAbcSoon(song); edit(); }
     else if (t.id === 'notesIn') { song.notes = t.value; edit(); }
     else if (t.id === 'grooveSel') { song.groove = t.value; edit(); if (Drums.on) Drums.start(song); }
@@ -3137,7 +3145,7 @@ const UI = {
         <div class="card">
           <div class="row" style="justify-content:space-between;margin-bottom:10px">
             <h3 style="margin:0">Rechte Hand · Akkorde</h3>
-            <div class="row"><button data-act="zoom" data-d="-0.15" aria-label="Akkorde kleiner">A−</button><button data-act="zoom" data-d="0.15" aria-label="Akkorde grösser">A+</button>
+            <div class="row"><button data-act="lyrics" id="bLyr" class="hidden" title="Liedtext ein-/ausblenden (nur Akkorde)">Text</button><button data-act="zoom" data-d="-0.15" aria-label="Akkorde kleiner">A−</button><button data-act="zoom" data-d="0.15" aria-label="Akkorde grösser">A+</button>
             <button id="bWake" data-act="wake" aria-label="Bildschirm wach halten">☀︎ Wach</button>
             <button data-act="stage" title="Auftrittsmodus: Akkorde im Vollbild">▶ Auftritt</button></div>
           </div>
@@ -3151,15 +3159,7 @@ const UI = {
           <div class="small muted" id="chordMeta"></div>
           <div class="ugrow" id="ugBox"></div>
           <p class="small muted" style="margin:4px 0 0">Akkord antippen (oder mit der Maus darauf zeigen) = enthaltene Töne · <a href="#/akkorde" data-act="lexicon">Akkord-Lexikon</a></p>
-          <details><summary>Akkorde bearbeiten</summary>
-            <textarea id="chordsIn" class="mono" spellcheck="false" placeholder="[Intro]&#10;| A7 | D7 | A7 | A7 |&#10;[Strophe]&#10;| A7 | D7 |  (x4)">${esc(s.chords)}</textarea>
-            <p class="small muted" style="margin-top:6px">Ein Takt pro Feld, getrennt mit <code>|</code>. Abschnitte in eckigen Klammern auf einer eigenen Zeile: <code>[Intro]</code>, <code>[Strophe]</code>, <code>[Refrain]</code> (Zeilen ohne <code>|</code> gelten ebenfalls als Abschnitt). Wiederholungen hinter der Zeile: <code>| Bm A | E |  (x4)</code>. Akkorde in der Originaltonart eintragen (Schreibweise C, F#, Bb, Am7, D/F#) – transponiert wird nur die Anzeige.<br><b>Akkordblatt von Ultimate Guitar:</b> auf der UG-Seite den Text markieren und kopieren, dann «Aus Zwischenablage einfügen» (ersetzt den Inhalt). Akkorde über dem Text werden wie bei UG angezeigt und mittransponiert. Das Blatt bleibt in deiner App und deinem Drive – nur für den eigenen Gebrauch.</p>
-            <div class="row" style="margin-top:6px"><button data-act="chordPaste">Aus Zwischenablage einfügen</button></div>
-            <div class="grid2" style="margin-top:8px">
-              <label class="f"><span>Akkord-Quelle (URL)</span><input type="url" id="chordSrc" inputmode="url" placeholder="https://…" value="${esc(s.chordSource)}" autocomplete="off"></label>
-              <label class="f"><span>Status der Akkorde</span><select id="chordStatus"><option value="unchecked">ungeprüft</option><option value="checked" ${s.chordStatus === 'checked' ? 'selected' : ''}>geprüft</option></select></label>
-            </div>
-          </details>
+          <div class="row" style="margin-top:8px"><button data-act="chordEdit">Akkorde / Lyrics bearbeiten</button></div>
         </div>
         <div class="card">
           <details id="fDet" ${s.form.length ? 'open' : ''}><summary><h3 style="display:inline;margin:0">Ablauf</h3> <span class="small muted" id="formSum"></span></summary>
@@ -3359,12 +3359,13 @@ const UI = {
     const s = App.current(), el = $('#chordOut'); if (!s || !el) return;
     el.style.setProperty('--cs', Store.data.settings.chordSize);
     this._fk = null; setTimeout(() => { this.follow(true); this.voicings(); }, 0);
+    const bl = $('#bLyr'); if (bl) { const hl = hasLyrics(s), on = Store.data.settings.lyrics !== false; bl.classList.toggle('hidden', !hl); bl.classList.toggle('on', on); bl.setAttribute('aria-pressed', on); }
     el.innerHTML = chordsHtml(s) || '<div class="muted small" style="font-family:system-ui,sans-serif">Noch keine Akkorde eingetragen. Geprüfte Akkorde unter «Akkorde bearbeiten» eintragen – Suchlinks und Video-Vorschläge findest du im Tab «Videos».</div>';
     const st = s.transpose || 0;
     $('#trOut').textContent = trLabel(st); $('#bTrReset').disabled = !st && s.flats == null;
     $('#bFlats').disabled = !st; $('#bFlats').textContent = st ? (useFlats(s, st) ? '♭' : '♯') : '♯/♭';
     const src = s.chordSource && safeUrl(s.chordSource);
-    setHtml($('#chordMeta'), chordBadge(s) + (src ? `<span>Quelle: <a href="${esc(src)}" target="_blank" rel="noopener noreferrer">${esc(hostOf(src) || src)}</a></span>` : ''));
+    setHtml($('#chordMeta'), chordBadge(s) + (src && !s.chordsOwn ? `<span>Quelle: <a href="${esc(src)}" target="_blank" rel="noopener noreferrer">${esc(hostOf(src) || src)}</a></span>` : ''));
     const cs = $('#chordSrc'), sel = $('#chordStatus');
     if (cs && document.activeElement !== cs && cs.value !== s.chordSource) cs.value = s.chordSource;
     if (sel && document.activeElement !== sel) sel.value = s.chordStatus === 'checked' ? 'checked' : 'unchecked';
@@ -3598,7 +3599,7 @@ const UI = {
   /* ----- Auftrittsmodus: Akkordraster im Vollbild, Wischen/Tasten zum nächsten Song ----- */
   stage() {
     const s = App.current(), l = App.stageList(), i = l.indexOf(s), prev = l[i - 1], next = l[i + 1];
-    const shs = liveSheets(s), sh = shs.find(x => x.id === s.stageSheet) || null, unchecked = !s.isDemo && s.chords.trim() && s.chordStatus !== 'checked';
+    const shs = liveSheets(s), sh = shs.find(x => x.id === s.stageSheet) || null, unchecked = !s.isDemo && s.chords.trim() && s.chordStatus !== 'checked' && !s.chordsOwn;
     document.title = s.title + ' – Auftritt';
     Viewer.close();
     $('#main').innerHTML = `<div class="stage ${sh ? 'has-sheet' : ''}" id="stage">
@@ -3609,6 +3610,7 @@ const UI = {
         ${s.ugUrl ? `<a class="btn" href="${esc(s.ugUrl)}" target="_blank" rel="noopener noreferrer" aria-label="In Ultimate Guitar öffnen" title="Ultimate Guitar">UG ↗</a>` : ''}
         <button data-act="stageNote" aria-label="Probennotiz zu diesem Song" title="Probennotiz">✎${s.rnotes.filter(n => !n.done).length ? ' ' + s.rnotes.filter(n => !n.done).length : ''}</button>
         ${shs.length ? `<select id="stageView" aria-label="Anzeige: Akkordraster oder Notenblatt"><option value="">Akkordraster</option>${shs.map(m => `<option value="${esc(m.id)}" ${sh === m ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select>` : ''}
+        ${!sh && hasLyrics(s) ? `<button data-act="lyrics" class="${Store.data.settings.lyrics !== false ? 'on' : ''}" aria-pressed="${Store.data.settings.lyrics !== false}" title="Liedtext ein-/ausblenden (nur Akkorde)">Text</button>` : ''}
         ${sh ? '' : '<button data-act="stageZoom" data-d="-0.15" aria-label="Akkorde kleiner">A−</button><button data-act="stageZoom" data-d="0.15" aria-label="Akkorde grösser">A+</button>'}
       </div>
       <div class="ssub">${esc([s.artist, s.bpm ? s.bpm + ' BPM' : '', s.key ? 'Tonart ' + keyLabel(s) : '', s.transpose ? trLabel(s.transpose) : '', unchecked && !sh ? 'Akkorde ungeprüft' : ''].filter(Boolean).join(' · '))}</div>
@@ -3616,8 +3618,7 @@ const UI = {
       ${s.countBy || s.ending ? `<div class="scount">${s.countBy ? `<span>Einzählen: <b>${esc(s.countBy)}</b></span>` : ''}${s.ending ? `<span>Schluss: <b>${esc(s.ending)}</b></span>` : ''}</div>` : ''}
       ${s.form.length ? `<div class="sform">${s.form.map(x => `<span class="fc2 d-${esc(x.dyn || 'x')}" title="${esc([x.dyn, x.role, x.note].filter(Boolean).join(' · '))}"><b>${esc(x.sect || '?')}</b>${x.bars ? `<i>${x.bars}</i>` : ''}${x.role ? `<em>${esc(x.role)}</em>` : ''}</span>`).join('<span class="farr">›</span>')}</div>` : ''}
       <div class="sbody">${sh ? '<div class="vembed" id="stageSheet"></div>' : `
-        <div class="chordview" id="stageChords" style="--cs:${Number(Store.data.settings.stageSize) || 1}">${chordsHtml(s) || '<div class="muted small" style="font-family:system-ui,sans-serif">Für diesen Song sind noch keine Akkorde eingetragen.</div>'}</div>
-        ${s.notes.trim() ? `<div class="snotes">${esc(s.notes)}</div>` : ''}`}
+        <div class="cpwrap" id="stageChords"></div>`}
       </div>
       <div class="snav">
         <button data-act="stagePrev" ${prev ? '' : 'disabled'} aria-label="Vorheriger Song">‹ ${prev ? esc(prev.title) : 'Anfang'}</button>
@@ -3629,7 +3630,10 @@ const UI = {
       if (x0 == null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
       if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy) && !(Viewer.el && Viewer.scrollableX())) App.stageStep(dx < 0 ? 1 : -1);
     }, { passive:true });
-    if (sh) Viewer.open(s, sh, { host:$('#stageSheet'), stage:true, page:App.stageLast ? 'last' : (App.resumePage || 1) }); App.resumePage = 0;
+    if (sh) Viewer.open(s, sh, { host:$('#stageSheet'), stage:true, page:App.stageLast ? 'last' : (App.resumePage || 1) });
+    else { ChordPages.html = (chordsHtml(s) || '<div class="muted small" style="font-family:system-ui,sans-serif">Für diesen Song sind noch keine Akkorde eingetragen.</div>') + (s.notes.trim() ? `<div class="snotes">${esc(s.notes)}</div>` : '');
+      ChordPages.build(App.stageLast ? 'last' : (App.resumePage || 0)); }
+    App.resumePage = 0;
   }
 };
 function statusBadge(s) {
@@ -3639,6 +3643,22 @@ function statusBadge(s) {
 /* ---------- Dialoge ---------- */
 const Dialogs = {
   taps:[],
+  // v1.17.1: Akkorde/Lyrics in einem grossen Dialog bearbeiten (Änderungen gelten sofort)
+  chordEdit(song) {
+    const d = $('#dlg'); d.classList.add('big');
+    d.innerHTML = `<form id="chordForm" novalidate><h2>Akkorde / Lyrics · ${esc(song.title)}</h2>
+      <textarea id="chordsIn" class="mono" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="[Intro]&#10;| A7 | D7 | A7 | A7 |&#10;[Strophe]&#10;| A7 | D7 |  (x4)">${esc(song.chords)}</textarea>
+      <p class="small muted" style="margin-top:6px">Ein Takt pro Feld, getrennt mit <code>|</code>. Abschnitte in eckigen Klammern auf einer eigenen Zeile: <code>[Intro]</code>, <code>[Strophe]</code>, <code>[Refrain]</code> (Zeilen ohne <code>|</code> gelten ebenfalls als Abschnitt). Wiederholungen hinter der Zeile: <code>| Bm A | E |  (x4)</code>. Akkorde in der Originaltonart eintragen (Schreibweise C, F#, Bb, Am7, D/F#) – transponiert wird nur die Anzeige.<br><b>Akkordblatt mit Liedtext</b> (z. B. von Ultimate Guitar): einfach so einfügen, wie es ist – Akkordzeile über der Textzeile. Die Akkorde werden über der richtigen Silbe angezeigt und mittransponiert; mit «Text» lässt sich der Liedtext ausblenden.</p>
+      <div class="grid2" id="chordMetaF" style="margin-top:8px" ${song.chordsOwn ? 'hidden' : ''}>
+        <label class="f"><span>Akkord-Quelle (URL)</span><input type="url" id="chordSrc" inputmode="url" placeholder="https://…" value="${esc(song.chordSource)}" autocomplete="off"></label>
+        <label class="f"><span>Status der Akkorde</span><select id="chordStatus"><option value="unchecked">ungeprüft</option><option value="checked" ${song.chordStatus === 'checked' ? 'selected' : ''}>geprüft</option></select></label>
+      </div>
+      <div class="actions"><button type="submit" class="primary">Fertig</button></div></form>`;
+    const f = $('#chordForm');
+    f.addEventListener('submit', e => { e.preventDefault(); d.close(); });
+    d.addEventListener('close', () => { d.classList.remove('big'); UI.chords(); }, { once:true });
+    if (!d.open) d.showModal();
+  },
   ug(song) {
     const d = $('#dlg');
     d.innerHTML = `<form id="ugForm" novalidate><h2>Ultimate-Guitar-Link · ${esc(song.title)}</h2>
@@ -3932,6 +3952,7 @@ const IO = {
     for (const cb of $$('#impList input:checked')) {
       const r = rows[Number(cb.dataset.i)], song = r && r.songId && Store.get(r.songId); if (!song) continue;
       for (const k of ['key', 'chords', 'chordSource', 'chordStatus']) if (hasOwn(r.f, k)) song[k] = r.f[k];
+      if (hasOwn(r.f, 'chords')) song.chordsOwn = false;   // importierte Akkorde: Quelle/Status wieder anzeigen
       song.updatedAt = now; n++;
     }
     Dialogs.plan = null; $('#dlg').close();
@@ -3949,6 +3970,59 @@ const IO = {
       const r = this.merge(inc);
       $('#dlg').close(); App.route(); toast('Wiederhergestellt: ' + (r.added + r.updated) + ' Songs zurückgeholt.');
     } catch (e) { toast('Wiederherstellen fehlgeschlagen: ' + explainError(e)); }
+  }
+};
+
+/* ---------- Auftrittsmodus: Akkordblatt als A4-Seiten (v1.17.1) ----------
+   Der Inhalt wird in Seiten im Format A4 (Hochformat, 1 : √2) aufgeteilt, so gross wie der Platz erlaubt.
+   Eine Seite steht in der Mitte; bei mehreren Seiten zwei nebeneinander (Doppelseite), sofern sie dann nicht viel kleiner
+   werden (am Handy im Hochformat eine Seite). Blättern per Wischen, Taste, Pedal oder Knopf; nach der letzten Seite kommt
+   der nächste Song. Abschnittstitel bleiben beim folgenden Block. */
+const ChordPages = {
+  html:'', pages:[], at:0, per:1, W:0, H:0, pf:14,
+  go(d) {
+    if (!$('#stageChords') || this.pages.length <= this.per) return false;
+    const n = this.at + d * this.per; if (n < 0 || n >= this.pages.length) return false;
+    this.at = n; this.show(); return true;
+  },
+  build(start) {
+    const wrap = $('#stageChords'); if (!wrap) return;
+    const aw = wrap.clientWidth, ah = wrap.clientHeight; if (!aw || !ah) return;
+    const R = Math.SQRT2, gap = Math.max(12, Math.round(aw * 0.012)), cs = Number(Store.data.settings.stageSize) || 1;
+    const fit = n => { let H = ah, W = H / R; if (n * W + (n - 1) * gap > aw) { W = (aw - (n - 1) * gap) / n; H = W * R; } return [Math.floor(W), Math.floor(H)]; };
+    const paginate = (W, H) => {
+      const pad = Math.round(W * 0.06), pf = Math.max(11, W * 0.022) * cs;
+      const m = document.createElement('div'); m.className = 'cpage'; m.style.cssText = `position:absolute;left:-99999px;top:0;visibility:hidden;width:${W}px;height:auto;padding:${pad}px`;
+      m.innerHTML = `<div class="chordview" style="position:relative;font-size:${pf}px">${this.html}</div>`; wrap.append(m);
+      const kids = [...m.firstChild.children], inner = H - 2 * pad - pf * 1.6, pages = [];
+      const top = k => k.offsetTop, bot = k => k.offsetTop + k.offsetHeight + (parseFloat(getComputedStyle(k).marginBottom) || 0);
+      let start = 0, base = 0;
+      for (let i = 0; i < kids.length; i++) {
+        if (bot(kids[i]) - base > inner && i > start) {
+          let cut = i; if (cut - 1 > start && kids[cut - 1].classList.contains('sect')) cut--;   // Titel nicht allein am Seitenende
+          pages.push(kids.slice(start, cut).map(k => k.outerHTML).join('')); start = cut; base = top(kids[cut]);
+        }
+      }
+      pages.push(kids.slice(start).map(k => k.outerHTML).join(''));
+      m.remove(); return { pages, pad, pf };
+    };
+    let [W, H] = fit(1), res = paginate(W, H), per = 1;
+    if (res.pages.length > 1) {
+      const [W2, H2] = fit(2);
+      if (W2 >= W * 0.8 || W2 >= 360) { const r2 = paginate(W2, H2); W = W2; H = H2; res = r2; per = 2; }
+    }
+    const old = this.pages.length ? this.at / this.pages.length : 0;
+    Object.assign(this, { pages:res.pages, per, W, H, pad:res.pad, pf:res.pf, gap });
+    const n = this.pages.length, lastStart = Math.floor((n - 1) / per) * per;
+    this.at = start === 'last' ? lastStart : start === 'keep' ? Math.min(lastStart, Math.floor(Math.round(old * n) / per) * per) : Math.min(lastStart, Math.floor((+start || 0) / per) * per);
+    this.show();
+  },
+  show() {
+    const wrap = $('#stageChords'); if (!wrap) return;
+    const n = this.pages.length, vis = this.pages.slice(this.at, this.at + this.per);
+    wrap.style.setProperty('--gap', this.gap + 'px'); wrap.style.fontSize = this.pf + 'px';
+    wrap.innerHTML = vis.map((h, k) => `<div class="cpage" style="width:${this.W}px;height:${this.H}px;padding:${this.pad}px"><div class="chordview">${h}</div>${n > 1 ? `<div class="cpnum">${this.at + k + 1} / ${n}</div>` : ''}</div>`).join('');
+    wrap.dataset.page = String(this.at + 1);
   }
 };
 
