@@ -62,7 +62,7 @@ module.exports = async () => {
         el.dispatchEvent(new TouchEvent('touchstart', { touches: [mk(a)], changedTouches: [mk(a)], bubbles: true })); el.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [mk(c)], bubbles: true })); }, [x0, x1]);
       await swipe(600, 300); eq((await st())[0], '3 / 12'); await swipe(300, 600); eq((await st())[0], '2 / 12');
       await swipe(300, 320); eq((await st())[0], '2 / 12', 'kurzes Tippen wechselt nicht');
-      await pg.click('[data-act=stageNext]'); eq((await st())[0], '3 / 12');
+      await pg.click('.snav [data-act=stageNext]'); eq((await st())[0], '3 / 12');
       const fs = await pg.evaluate(() => getComputedStyle(document.querySelector('#stageChords')).fontSize);
       await pg.click('[data-act=stageZoom][data-d="0.15"]'); ok(parseFloat(await pg.evaluate(() => getComputedStyle(document.querySelector('#stageChords')).fontSize)) > parseFloat(fs), 'A+ vergrössert');
       for (let i = 0; i < 12; i++) await pg.keyboard.press('ArrowRight'); eq((await st())[0], '12 / 12', 'am Ende bleibt der letzte Song');
