@@ -65,8 +65,8 @@ class FakeDrive {
 }
 
 // opts: drive (FakeDrive), yt (Funktion query → items | {status}), cfg (CONFIG-Überschreibung), sw (Service Worker zulassen), init, hash
-async function open(b, vp, { drive, yt, sp, cfg, sw = false, init, hash = '', logs = true, storage } = {}) {
-  const ctx = await b.newContext({ viewport: vp, serviceWorkers: sw ? 'allow' : 'block', hasTouch: vp.width < 600, isMobile: vp.width < 600, storageState: storage });
+async function open(b, vp, { drive, yt, sp, cfg, sw = false, init, hash = '', logs = true, storage, touch } = {}) {
+  const ctx = await b.newContext({ viewport: vp, serviceWorkers: sw ? 'allow' : 'block', hasTouch: touch ?? vp.width < 600, isMobile: touch ?? vp.width < 600, storageState: storage });
   const pg = await ctx.newPage(); pg.errs = []; pg.csp = []; pg.ytQueries = []; pg.spQueries = [];
   pg.on('pageerror', e => { pg.errs.push(e.message); if (logs) console.log('PAGEERROR', e.message); });
   pg.on('console', msg => { if (/Content Security Policy/i.test(msg.text())) { pg.csp.push(msg.text()); if (logs) console.log('CSP', msg.text()); } });

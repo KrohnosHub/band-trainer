@@ -112,6 +112,9 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.17.7 – Auftrittsmodus am Tablet quer kompakt
+- Die kompakte Darstellung des Auftrittsmodus (schmale Kopfzeile mit ‹ ›, keine Zusatzzeilen, kleine Blätterleiste, keine grossen Knöpfe unten) gilt jetzt auch für Tablets im Querformat – die Doppelseite wird deutlich grösser.
+
 ### v1.17.6 – Robuster Start
 - Schlägt das Wiederherstellen des zuletzt offenen Songs fehl, startet die App auf der Startseite statt hängen zu bleiben.
 - Bei einem Startfehler erscheint statt eines weissen Bildschirms eine Notseite mit «Neu laden» und «Ohne letzten Stand starten»; der Fehler wird beim nächsten Start kurz angezeigt. Updates kommen auch nach einem Startfehler an (Service Worker wird trotzdem registriert).

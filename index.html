@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-XaH5LITQW/JWozjX0nj06TU+RXzDKeQ24whcl4p5pKk='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-3HvX1GBsKXfaNyps1ksaAtwLkRGzO93UzUE1zt6cTjk='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#121416">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -512,8 +512,9 @@ body.stage-on #app{max-width:none;padding:0}
 .stage.has-sheet .sbody{padding:4px 0;overflow:hidden;display:flex;flex-direction:column}
 .stage .shead select{width:auto;max-width:9.5em;flex:none}
 .stage .snavs{display:none}
-/* v1.17.2: Handy quer (wenig Höhe) – kompakte Kopfzeile mit ‹ ›, keine Zusatzzeilen, kleine Blätterleiste, unten keine grossen Knöpfe */
-@media (orientation:landscape) and (max-height:540px){
+/* v1.17.2: Handy quer (wenig Höhe) – kompakte Kopfzeile mit ‹ ›, keine Zusatzzeilen, kleine Blätterleiste, unten keine grossen Knöpfe.
+   v1.17.7: ebenso Tablets im Querformat (Touch als Hauptbedienung) – mehr Platz für die Doppelseite */
+@media (orientation:landscape) and (max-height:540px), (orientation:landscape) and (pointer:coarse){
   .stage{padding:calc(2px + env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) calc(2px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
   .stage .shead{gap:4px}
   .stage .shead h1,.stage .shead h1{font-size:1rem}
@@ -553,7 +554,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.17.6';
+const APP_VERSION = '1.17.7';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
