@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-DYdzxnvW0XjDOBiOMM2920n47l0RldFgk9cv0TJK+9Y='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-XaH5LITQW/JWozjX0nj06TU+RXzDKeQ24whcl4p5pKk='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#121416">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -553,7 +553,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.17.5';
+const APP_VERSION = '1.17.6';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -2628,7 +2628,9 @@ const App = {
     this.sort = ['title', 'artist', 'recent'].includes(LS.get('sort')) ? LS.get('sort') : 'title'; this.artist = '';
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') Resume.save(); });
     window.addEventListener('pagehide', () => Resume.save());
-    if (!Resume.apply()) this.route();
+    let resumed = false;
+    try { resumed = Resume.apply(); } catch (e) { console.warn('Weitermachen fehlgeschlagen:', e); LS.del('resume'); try { Viewer.close && Viewer.close(); } catch (e2) {} history.replaceState(null, '', location.pathname + location.search); }
+    if (!resumed) this.route();
     setTimeout(() => Spotify.autoAll(), 2500);   // fehlende Spotify-Links im Hintergrund ergänzen
     window.addEventListener('online', () => Spotify.autoAll());
   },
@@ -4099,8 +4101,23 @@ const Resume = {
   }
 };
 
-/* ---------- Start (offline-first): erst lokale Daten anzeigen, dann Google/Drive im Hintergrund ---------- */
-App.init();
+/* ---------- Start (offline-first): erst lokale Daten anzeigen, dann Google/Drive im Hintergrund ----------
+   v1.17.6: Startfehler abfangen – statt weissem Bildschirm eine Notseite mit «Neu laden» / «Ohne letzten Stand starten».
+   Der Fehler wird gemerkt und beim nächsten erfolgreichen Start kurz angezeigt (Hilfe bei der Fehlersuche).
+   Der Service Worker wird auch nach einem Startfehler registriert, damit eine korrigierte Version ankommt. */
+try {
+  App.init();
+  const be = LS.get('bootErr'); if (be) { LS.del('bootErr'); setTimeout(() => toast('Beim letzten Start ist ein Fehler aufgetreten: ' + be.slice(0, 160)), 800); }
+} catch (e) {
+  console.error('Startfehler:', e);
+  const msg = String((e && e.message) || e).slice(0, 300); LS.set('bootErr', msg);
+  document.body.innerHTML = '<main style="max-width:520px;margin:12vh auto;padding:20px;font-family:system-ui,sans-serif;line-height:1.5">'
+    + '<h1 style="font-size:1.3rem">Band-Trainer konnte nicht starten</h1><p>Deine Daten sind nicht verloren. Meist hilft «Neu laden»; falls nicht, «Ohne letzten Stand starten» (öffnet die Startseite statt des zuletzt offenen Songs).</p>'
+    + '<p style="display:flex;gap:8px;flex-wrap:wrap"><button id="bootReload" style="padding:10px 14px">Neu laden</button><button id="bootClean" style="padding:10px 14px">Ohne letzten Stand starten</button></p>'
+    + '<p style="color:#888;font-size:.85rem">Fehler: ' + msg.replace(/[<>&]/g, c => ({ '<':'&lt;', '>':'&gt;', '&':'&amp;' })[c]) + ' · Version ' + APP_VERSION + '</p></main>';
+  document.getElementById('bootReload').addEventListener('click', () => location.reload());
+  document.getElementById('bootClean').addEventListener('click', () => { LS.del('resume'); location.replace(location.pathname + location.search); });
+}
 // Service Worker: Programm-Dateien offline verfügbar machen (nur über https bzw. localhost möglich)
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   const hadController = !!navigator.serviceWorker.controller;

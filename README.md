@@ -112,6 +112,10 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.17.6 – Robuster Start
+- Schlägt das Wiederherstellen des zuletzt offenen Songs fehl, startet die App auf der Startseite statt hängen zu bleiben.
+- Bei einem Startfehler erscheint statt eines weissen Bildschirms eine Notseite mit «Neu laden» und «Ohne letzten Stand starten»; der Fehler wird beim nächsten Start kurz angezeigt. Updates kommen auch nach einem Startfehler an (Service Worker wird trotzdem registriert).
+
 ### v1.17.5 – YouTube-Anmeldung für Premium in der App
 - Beim ersten «▶ In der App» fragt die App einmal pro Gerät nach der YouTube-Anmeldung: «Bei YouTube anmelden ↗» öffnet die Google-Anmeldung für YouTube im selben Browser (neuer Tab), «Bin schon angemeldet» oder «Später». Unter jedem Video gibt es zusätzlich den Knopf «Bei YouTube anmelden ↗».
 - Hintergrund: Der eingebettete Player kennt nur die YouTube-Anmeldung des Browsers (Cookies), nicht die Drive-Anmeldung der App. Ob die Anmeldung wirkt, kann die App nicht erkennen; in Safari (iPhone/iPad) werden die nötigen Cookies blockiert.
