@@ -112,6 +112,11 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.18.0 – Anmeldung stört beim Üben nicht mehr
+- Ein Tippen öffnet kein Google-Fenster mehr, solange ein Song/Blatt offen ist, der Auftrittsmodus läuft oder Wiedergabe/Bass läuft; Anmelden dann nur über «Anmelden»/Hinweis, in der Songliste weiter beim nächsten Tipp
+- Stille Erneuerung der Anmeldung beginnt früher (15 statt 5 Minuten vor Ablauf) und versucht es nach einem Fehlschlag schneller erneut
+- Änderungen bleiben in der Zwischenzeit lokal gesichert und werden nach der Anmeldung abgeglichen (wie in der Gesangs-App v2.63.0)
+
 ### v1.17.7 – Auftrittsmodus am Tablet quer kompakt
 - Die kompakte Darstellung des Auftrittsmodus (schmale Kopfzeile mit ‹ ›, keine Zusatzzeilen, kleine Blätterleiste, keine grossen Knöpfe unten) gilt jetzt auch für Tablets im Querformat – die Doppelseite wird deutlich grösser.
 

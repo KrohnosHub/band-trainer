@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-3HvX1GBsKXfaNyps1ksaAtwLkRGzO93UzUE1zt6cTjk='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-eF+cn3fKu868+xA2wqbrBNm7iK/UdhicSqgcYFTDK5w='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#121416">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -554,7 +554,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.17.7';
+const APP_VERSION = '1.18.0';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -1044,7 +1044,7 @@ const Cloud = {
   // Stille Anmeldung (prompt none + Konto-Hinweis): beim Start, beim Zurückkehren, nach Wiederverbindung, kurz vor Ablauf.
   async trySilentToken() {
     if (!this.tokenClient || this.busy || !isOnline() || !this.hadLogin() || App.stage) return false;
-    if (this.tokenValid() && Date.now() < this.exp - 5 * 60000) return false;
+    if (this.tokenValid() && Date.now() < this.exp - 15 * 60000) return false;   // v1.18.0: früher (15 statt 5 min vor Ablauf)
     if (Date.now() < this.silentFail) return false;
     this.busy = true;
     try {
@@ -1053,12 +1053,18 @@ const Cloud = {
       this.silentFail = 0;
       try { await (this.folderId ? this.syncAll(true) : this.afterSignIn()); } catch (e) {}
       return true;
-    } catch (e) { this.silentFail = Date.now() + 120000; return false; }
+    } catch (e) { this.silentFail = Date.now() + 45000; return false; }
     finally { this.busy = false; UI.sync(); }
   },
   // Jede Bedienung erneuert eine abgelaufene Anmeldung (das Google-Fenster darf nur nach einer Nutzeraktion aufgehen).
+  // v1.18.0: Beim Üben (Song/Blatt offen, Auftritt, Wiedergabe, Bass, Metronom) öffnet ein Tippen kein Google-Fenster mehr.
+  // Änderungen sind dann lokal gesichert und werden nach der nächsten Anmeldung abgeglichen (Balken/«Anmelden» bleiben).
+  practiceBusy() {
+    try { return !!(App.stage || App.songId || Viewer.el || Player.playing || Player.counting || Bass.playing); } catch (e) { return false; }
+  },
   onPointerUp(e) {
     if (!e.isTrusted || this.busy || App.stage || !this.tokenClient || !isOnline() || !this.hadLogin()) return;
+    if (this.practiceBusy()) return;
     if (Date.now() < this.cooldown) return;
     if (this.tokenValid() && Date.now() < this.exp - 5 * 60000) return;
     if (e.target && e.target.closest && e.target.closest('[data-act="signIn"],[data-act="signOut"],[data-act="sync"]')) return;
@@ -1309,7 +1315,7 @@ const Cloud = {
     if (!this.hadLogin()) return { t:'Nur lokal', c:'', long:'Nicht mit Google Drive verbunden – alles liegt nur auf diesem Gerät.' };
     const d = this.isDirty();
     if (!isOnline()) return { t:'Offline' + (d ? ' · offen' : ''), c:'warn', long:'Offline – Änderungen bleiben lokal gespeichert und werden später abgeglichen.' };
-    if (!this.tokenValid()) return { t:'Anmelden', c:'warn', long:'Bei Google abgemeldet – Änderungen bleiben vorerst nur auf diesem Gerät.' };
+    if (!this.tokenValid()) return { t:'Anmelden', c:'warn', long:'Bei Google abgemeldet – Änderungen bleiben vorerst nur auf diesem Gerät (nichts geht verloren).' + (Cloud.practiceBusy() ? ' Zum Anmelden «Anmelden» tippen – beim Üben geschieht das nie von selbst.' : '') };
     if (this.lastError) return { t:'⚠ Sync-Fehler', c:'err', long:'Abgleich fehlgeschlagen: ' + this.lastError };
     if (d) return { t:'● offen', c:'warn', long:'Änderungen sind noch nicht in Drive – werden gleich abgeglichen.' };
     return { t:'✓ Drive', c:'ok', long:'Drive ist auf dem neuesten Stand.' };
