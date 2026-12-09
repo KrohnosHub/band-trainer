@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-eF+cn3fKu868+xA2wqbrBNm7iK/UdhicSqgcYFTDK5w='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-4XTbQ4lAv56ZHU/gmG6KI2hTPaC+JTqW1udoEYTezX8='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#121416">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -314,6 +314,13 @@ dialog .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;fl
 @media (max-width:380px){ .grid2{grid-template-columns:1fr} button{padding:0 12px} }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* ----- v1.0.0: Sync-Anzeige, Setlist-Reihenfolge, Transponieren, Vorschläge, Auftrittsmodus ----- */
+.net{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;border:1px solid currentColor;flex:none}
+.net i{width:9px;height:9px;border-radius:50%;background:currentColor;display:inline-block}
+.net.on{color:#1f6b45;background:#dff3e7}.net.off{color:#b3261e;background:#fde7e4}
+[data-theme=dark] .net.on{color:#6fd49b;background:#16332a}[data-theme=dark] .net.off{color:#ff8a80;background:#3d1b18}
+@media (max-width:560px){.net{font-size:11px;padding:2px 7px 2px 6px}.net i{width:7px;height:7px}}
+@media (min-width:900px){.top .topnet{display:none}}   /* breit: Pille steht schon in der Seitenleiste */
+@media (max-width:480px){.top .topnet{padding:5px}.top .topnet span{display:none}}   /* Handy: im Song-Kopf nur der farbige Punkt (Titel bleibt lesbar) */
 .syncchip{min-height:36px;padding:0 10px;font-size:.8rem;border-radius:999px;color:var(--muted);flex:none}
 .syncchip.ok{color:var(--ok);border-color:var(--ok)}
 .syncchip.warn{color:var(--warn);border-color:var(--warn)}
@@ -554,7 +561,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.18.0';
+const APP_VERSION = '1.19.0';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -2635,6 +2642,7 @@ const App = {
     this.sort = ['title', 'artist', 'recent'].includes(LS.get('sort')) ? LS.get('sort') : 'title'; this.artist = '';
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') Resume.save(); });
     window.addEventListener('pagehide', () => Resume.save());
+    netInit();
     let resumed = false;
     try { resumed = Resume.apply(); } catch (e) { console.warn('Weitermachen fehlgeschlagen:', e); LS.del('resume'); try { Viewer.close && Viewer.close(); } catch (e2) {} history.replaceState(null, '', location.pathname + location.search); }
     if (!resumed) this.route();
@@ -3067,6 +3075,7 @@ const embedSoon = debounce(() => UI.links(), 500);
 
 const UI = {
   sync() {
+    netShow();
     const el = $('#syncState'); if (!el) return; const s = Cloud.status();
     el.textContent = s.t; el.className = 'syncchip ' + s.c; el.title = s.long + ' Antippen = jetzt abgleichen.';
   },
@@ -3077,6 +3086,7 @@ const UI = {
       <header class="top sidetop">
         <div class="grow"><h1>Band-Trainer</h1><div class="sub">Keyboard · Akkorde rechts, Bass links</div></div>
         <button class="primary addtop" data-act="add" aria-label="Neuen Song hinzufügen">+ Song</button>
+        <span class="net on" data-net role="status" aria-live="polite"><i></i><span>Online</span></span>
         <button class="syncchip" id="syncState" data-act="sync" aria-label="Abgleich mit Google Drive"></button>
         <button class="icon ghost sideclose" data-act="sideClose" aria-label="Seitenleiste schliessen">✕</button>
       </header>
@@ -3166,6 +3176,7 @@ const UI = {
         <button class="icon ghost sidebtn" data-act="sideOpen" aria-label="Songliste und Menü" title="Songliste und Menü">☰</button>
         <button class="icon ghost backbtn" data-act="back" aria-label="Zurück zur Liste">${ICON.back}</button>
         <div class="grow"><h1 id="sTitle"></h1><div class="sub" id="sSub"></div></div>
+        <span class="net on topnet" data-net role="status" aria-live="polite"><i></i><span>Online</span></span>
         <button class="favb" id="sFav" data-act="fav" aria-label="Favorit"></button>
         <button class="ghost" data-act="edit">Bearbeiten</button>
       </header>
@@ -4018,6 +4029,35 @@ const IO = {
     } catch (e) { toast('Wiederherstellen fehlgeschlagen: ' + explainError(e)); }
   }
 };
+
+/* ---------- Netzstatus (v1.19.0, wie Schola-Planer Build 68 / Notator Build 471) ----------
+   navigator.onLine allein reicht nicht (meldet «online» auch bei WLAN ohne Internet) – zusätzlich echte Anfrage an googleapis
+   (no-cors, no-store: umgeht Service-Worker-Cache, Antwort egal), alle 15 s sowie bei online/offline/visibilitychange.
+   Hotspot und WLAN kann der Browser nicht unterscheiden. Nach Offline → Online wird einmal nachsynchronisiert, falls lokale Änderungen offen sind. */
+const NET = { ok:true, shown:false };
+function netShow() {
+  document.querySelectorAll('[data-net]').forEach(e => {
+    e.className = 'net ' + (NET.ok ? 'on' : 'off') + (e.classList.contains('topnet') ? ' topnet' : '');
+    e.title = NET.ok ? 'Internet erreichbar (WLAN oder Hotspot)' : 'Kein Internet – WLAN oder Hotspot des Handys prüfen. Gespeicherte Daten sind weiter nutzbar.';
+    e.innerHTML = '<i></i><span>' + (NET.ok ? 'Online' : 'Offline') + '</span>';
+  });
+}
+async function netCheck() {
+  let ok = false;
+  if (navigator.onLine === false) ok = false;
+  else { try { const c = new AbortController(), t = setTimeout(() => c.abort(), 6000);
+    await fetch('https://www.googleapis.com/drive/v3/about?fields=kind&_=' + Date.now(), { mode:'no-cors', cache:'no-store', signal:c.signal }); clearTimeout(t); ok = true; } catch (e) { ok = false; } }
+  const was = NET.ok;
+  if (ok !== NET.ok || !NET.shown) { NET.ok = ok; NET.shown = true; netShow(); }
+  if (ok && !was && LS.get('dirty') === '1') { try { UI.sync(); if (Cloud.canSync()) Cloud.syncAll(true); } catch (e) {} }
+  return ok;
+}
+function netInit() {
+  netShow(); netCheck();
+  addEventListener('online', netCheck); addEventListener('offline', () => { NET.ok = false; netShow(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) netCheck(); });
+  setInterval(() => { if (!document.hidden) netCheck(); }, 15000);
+}
 
 /* ---------- Auftrittsmodus: Akkordblatt als A4-Seiten (v1.17.1) ----------
    Der Inhalt wird in Seiten im Format A4 (Hochformat, 1 : √2) aufgeteilt, so gross wie der Platz erlaubt.

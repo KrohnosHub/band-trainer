@@ -112,6 +112,11 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.19.0 – Netzstatus-Anzeige
+- Kleine Pille oben (Seitenleiste; am Handy/schmal auch im Song-Kopf, dort bei sehr schmalem Bildschirm nur als farbiger Punkt): grün «Online», wenn Internet erreichbar ist, rot «Offline», wenn nicht. Geprüft mit einer echten Anfrage an Google alle 15 s und beim Wechsel des Netzes/beim Zurückkehren in die App – nicht nur mit dem WLAN-Status des Geräts (WLAN ohne Internet zeigt also «Offline»). Hotspot und Heim-WLAN kann der Browser nicht unterscheiden.
+- Wird die Verbindung wieder erreichbar und sind lokale Änderungen offen, gleicht die App einmal automatisch mit Drive ab.
+- Nur im Code und in den automatischen Tests geprüft, nicht am echten Gerät.
+
 ### v1.18.0 – Anmeldung stört beim Üben nicht mehr
 - Ein Tippen öffnet kein Google-Fenster mehr, solange ein Song/Blatt offen ist, der Auftrittsmodus läuft oder Wiedergabe/Bass läuft; Anmelden dann nur über «Anmelden»/Hinweis, in der Songliste weiter beim nächsten Tipp
 - Stille Erneuerung der Anmeldung beginnt früher (15 statt 5 Minuten vor Ablauf) und versucht es nach einem Fehlschlag schneller erneut
