@@ -112,6 +112,13 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.20.0 – Offline-Kopie pro Liste
+- In einer Liste (z. B. der Setliste) gibt es den Schalter «⤓ Offline». Ist er an, lädt die App alle in Drive gesicherten Audiodateien der Songs dieser Liste auf dieses Gerät und hält sie aktuell: nach jedem Abgleich, beim Start und sobald das Internet zurückkommt – auch für neu hinzugefügte Songs oder ersetzte Dateien.
+- Unter der Liste steht der Stand, z. B. «8 von 10 Songs vollständig · 240 MB», während des Ladens mit Fortschritt; Dateien, die nur auf einem anderen Gerät liegen (nicht in Drive gesichert), werden gemeldet. In der Listenübersicht sind Offline-Listen mit «⤓ offline» markiert.
+- Die Wahl gilt pro Gerät (eigener Speicherschlüssel, getrennt von den anderen Apps). Beim Einschalten bittet die App den Browser, den Speicher nicht automatisch zu leeren. Notenblätter, Akkorde und Songdaten waren schon bisher auf jedem Gerät offline verfügbar.
+- **Fehler behoben:** Eigene Listen (Setlisten) wurden seit v1.3.0 nicht nach Drive übertragen und blieben auf dem Gerät, auf dem sie angelegt wurden. Jetzt werden sie mit Drive abgeglichen; beim ersten Abgleich werden die Listen aller Geräte zusammengeführt (pro Liste gilt der neuere Stand).
+- Nur im Code und in den automatischen Tests geprüft, nicht am echten Gerät.
+
 ### v1.19.0 – Netzstatus-Anzeige
 - Kleine Pille oben (Seitenleiste; am Handy/schmal auch im Song-Kopf, dort bei sehr schmalem Bildschirm nur als farbiger Punkt): grün «Online», wenn Internet erreichbar ist, rot «Offline», wenn nicht. Geprüft mit einer echten Anfrage an Google alle 15 s und beim Wechsel des Netzes/beim Zurückkehren in die App – nicht nur mit dem WLAN-Status des Geräts (WLAN ohne Internet zeigt also «Offline»). Hotspot und Heim-WLAN kann der Browser nicht unterscheiden.
 - Wird die Verbindung wieder erreichbar und sind lokale Änderungen offen, gleicht die App einmal automatisch mit Drive ab.

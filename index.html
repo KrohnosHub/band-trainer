@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-4XTbQ4lAv56ZHU/gmG6KI2hTPaC+JTqW1udoEYTezX8='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-L3Dh/cle1MHEtwRSXa9Fk+YXmmBJivzqBwKI4cXU+dg='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#121416">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -321,6 +321,7 @@ dialog .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;fl
 @media (max-width:560px){.net{font-size:11px;padding:2px 7px 2px 6px}.net i{width:7px;height:7px}}
 @media (min-width:900px){.top .topnet{display:none}}   /* breit: Pille steht schon in der Seitenleiste */
 @media (max-width:480px){.top .topnet{padding:5px}.top .topnet span{display:none}}   /* Handy: im Song-Kopf nur der farbige Punkt (Titel bleibt lesbar) */
+.offstat{flex-basis:100%;margin-top:2px}
 .syncchip{min-height:36px;padding:0 10px;font-size:.8rem;border-radius:999px;color:var(--muted);flex:none}
 .syncchip.ok{color:var(--ok);border-color:var(--ok)}
 .syncchip.warn{color:var(--warn);border-color:var(--warn)}
@@ -561,7 +562,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.19.0';
+const APP_VERSION = '1.20.0';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -913,7 +914,7 @@ const Store = {
     this.data.lists = (m.lists || this.data.lists).map(cleanList); this.data.deleted = m.deleted; this.data.settings = Object.assign({}, DEF_SETTINGS, m.settings); this.data.settingsAt = m.settingsAt || 0;
     this.persist();
   },
-  payload() { return { app:'band-trainer', schema:SCHEMA, v:APP_VERSION, savedAt:new Date().toISOString(), songs:this.data.songs, deleted:this.data.deleted, settings:this.data.settings, settingsAt:this.data.settingsAt }; }
+  payload() { return { app:'band-trainer', schema:SCHEMA, v:APP_VERSION, savedAt:new Date().toISOString(), songs:this.data.songs, lists:this.data.lists, deleted:this.data.deleted, settings:this.data.settings, settingsAt:this.data.settingsAt }; }
 };
 
 /* Audiodateien (Stems), Notenblätter und deren Freihand-Notizen in IndexedDB (ein gemeinsamer Speicher, Schlüssel mit Präfix). */
@@ -1174,7 +1175,7 @@ const Cloud = {
         if (await this.syncStems()) await this.syncLibrary();    // v1.15.2: neu geladene Audiodateien automatisch in Drive sichern
         await this.flushTrash();
         await this.autoBackup().catch(e => console.warn('Sicherung', e));
-        this.lastError = ''; LS.set('lastSync', Date.now()); return true;
+        this.lastError = ''; LS.set('lastSync', Date.now()); setTimeout(() => Offline.run(), 50); return true;
       } catch (e) {
         if (e.message !== 'offline' && e.message !== 'unauthorized') { console.error(e); this.lastError = explainError(e); }
         return false;
@@ -1234,9 +1235,9 @@ const Cloud = {
     song.stems[slot] = { name:rec.name, size:rec.size, type:rec.type || '', u:rec.u || Date.now(), driveId:out.id };
     Store.touch(song);
   },
-  async stemDownload(song, slot) {
+  async stemDownload(song, slot, interactive = true) {
     const meta = song.stems[slot]; if (!meta || !meta.driveId) throw new Error('Diese Datei ist nicht in Drive gesichert.');
-    const res = await this.fetch(`${DRIVE_FILES}/${meta.driveId}?alt=media`, { timeout:600000 }, true);
+    const res = await this.fetch(`${DRIVE_FILES}/${meta.driveId}?alt=media`, { timeout:600000 }, interactive);
     const blob = await res.blob();
     const rec = { blob:meta.type ? new Blob([blob], { type:meta.type }) : blob, name:meta.name, type:meta.type || blob.type, size:blob.size, u:meta.u || 0 };
     await IDB.put(stemKey(song.id, slot), rec);
@@ -2783,6 +2784,7 @@ const App = {
       case 'sideOpen': document.body.classList.add('side-open'); { const q = $('#songList .cur'); if (q) q.scrollIntoView({ block:'center' }); } break;
       case 'sideClose': document.body.classList.remove('side-open'); break;
       case 'listNew': Dialogs.listName(null); break;
+      case 'listOffline': { const L = Store.list(this.filter); if (L) Offline.toggle(L.id).then(on => toast(on ? 'Offline-Kopie eingeschaltet – die Audiodateien dieser Liste werden auf diesem Gerät gespeichert.' : 'Offline-Kopie ausgeschaltet (bereits geladene Dateien bleiben auf dem Gerät).')); break; }
       case 'listRename': { const l = Store.list(this.filter); if (l) Dialogs.listName(l); break; }
       case 'listPick': { const l = Store.list(this.filter); if (l) Dialogs.listPick(l); break; }
       case 'listDel': { const l = Store.list(this.filter); if (!l) break;
@@ -3128,15 +3130,17 @@ const UI = {
         <button class="favf ${App.filter === 'fav' ? 'on' : ''}" data-act="filter" data-f="${App.filter === 'fav' ? 'all' : 'fav'}" aria-pressed="${App.filter === 'fav'}" title="Nur Favoriten (${songs.filter(x => x.fav).length})">★</button>`);
       const ss = $('#sortSel'); if (ss) ss.value = App.sort || 'title'; const as = $('#artistSel'); if (as) as.value = App.artist || '';
     }
-    if (App.filter === 'lists') setHtml(box, Store.data.lists.map(l => `<button class="lcard" data-act="filter" data-f="${esc(l.id)}"><span class="ln">${esc(l.name)}</span><span class="lc">${Store.listSongs(l).length} Songs</span><span class="chev">›</span></button>`).join('')
+    if (App.filter === 'lists') setHtml(box, Store.data.lists.map(l => `<button class="lcard" data-act="filter" data-f="${esc(l.id)}"><span class="ln">${esc(l.name)}</span><span class="lc">${Store.listSongs(l).length} Songs${Offline.isOn(l.id) ? ' · <span title="Audiodateien offline auf diesem Gerät">⤓ offline</span>' : ''}</span><span class="chev">›</span></button>`).join('')
       + '<button class="lcard new" data-act="listNew">+ Neue Liste</button>');
     else if (L) setHtml(box, `<div class="lhead"><button class="ghost lback" data-act="filter" data-f="lists" aria-label="Zurück zu allen Listen">‹ Listen</button><b>${esc(L.name)}</b><span class="muted small">${Store.listSongs(L).length} Songs</span></div>`);
     else setHtml(box, '');
     const tb = $('#listBar');
     if (tb) setHtml(tb, L ? `<button class="chip ${App.reorder ? 'on' : ''}" data-act="reorder" aria-pressed="${App.reorder}">Reihenfolge</button>
         <button class="chip" data-act="listPick">Songs wählen</button><button class="chip" data-act="listShare">Teilen / PDF</button><button class="chip" data-act="listRename">Umbenennen</button>
+        <button class="chip ${Offline.isOn(L.id) ? 'on' : ''}" data-act="listOffline" aria-pressed="${Offline.isOn(L.id)}" title="Audiodateien dieser Liste auf diesem Gerät speichern und aktuell halten">⤓ Offline</button>
         <button class="chip ghost danger" data-act="listDel">Löschen</button>
-        <button class="chip primary" data-act="stage" title="Auftrittsmodus: diese Liste im Vollbild">▶ Auftritt</button>` : '');
+        <button class="chip primary" data-act="stage" title="Auftrittsmodus: diese Liste im Vollbild">▶ Auftritt</button><div class="offstat small muted" id="offStat"></div>` : '');
+    if (L) Offline.status();
     const ul = $('#songList'); if (ul) ul.hidden = App.filter === 'lists';
   },
   listItems() {
@@ -4030,6 +4034,69 @@ const IO = {
   }
 };
 
+/* ---------- Offline-Kopie pro Liste (v1.20.0) ----------
+   Pro Gerät lassen sich Listen (z. B. die Setliste) «offline» schalten: Die App lädt dann alle in Drive gesicherten
+   Audiodateien der Songs dieser Liste auf dieses Gerät und hält sie aktuell (nach jedem Abgleich, beim Start, wenn das
+   Internet zurückkommt). Notenblätter, Akkorde und Songdaten liegen ohnehin auf jedem Gerät. Gemerkt wird die Wahl unter
+   «bt_offlineLists» (eigener Schlüssel – die Apps auf krohnoshub.github.io teilen sich den Speicher). */
+const Offline = {
+  busy:false, done:0, total:0, cur:'',
+  ids() { try { const a = JSON.parse(LS.get('offlineLists') || '[]'); return Array.isArray(a) ? a.filter(x => typeof x === 'string') : []; } catch (e) { return []; } },
+  isOn(id) { return this.ids().includes(id); },
+  async toggle(id) {
+    const a = this.ids(), on = !a.includes(id);
+    LS.set('offlineLists', JSON.stringify(on ? [...a, id] : a.filter(x => x !== id)));
+    if (on) { try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) {} }
+    UI.counts(); this.status();
+    if (on) { if (!Cloud.tokenValid() && Cloud.hadLogin()) { try { if (!Cloud.tokenClient) await Cloud.loadGsi(); await Cloud.ensureToken(); } catch (e) {} } this.run(); }
+    return on;
+  },
+  songs() { const seen = new Set(), out = []; for (const id of this.ids()) { const L = Store.list(id); if (L) for (const s of Store.listSongs(L)) if (!seen.has(s.id)) { seen.add(s.id); out.push(s); } } return out; },
+  // Stand einer Liste: Songs vollständig offline, Grösse, fehlende (nicht in Drive gesicherte) Dateien
+  async stat(L) {
+    let ok = 0, bytes = 0, missing = 0, todo = 0; const list = Store.listSongs(L);
+    for (const s of list) {
+      let all = true;
+      for (const sl of SLOTS) { const m = s.stems[sl.id]; if (!m || m.deleted) continue;
+        const rec = await IDB.get(stemKey(s.id, sl.id));
+        if (rec && rec.blob && rec.u === m.u) bytes += rec.size || rec.blob.size || 0;
+        else { all = false; if (m.driveId) todo++; else missing++; } }
+      if (all) ok++;
+    }
+    return { ok, n:list.length, bytes, missing, todo };
+  },
+  async status() {
+    const el = $('#offStat'), L = Store.list(App.filter); if (!el || !L || !this.isOn(L.id)) { if (el) el.innerHTML = ''; return; }
+    const st = await this.stat(L); if (!$('#offStat') || Store.list(App.filter) !== L) return;
+    const mb = b => (b / 1048576 < 10 ? (b / 1048576).toFixed(1) : Math.round(b / 1048576)) + ' MB';
+    let t = `⤓ Offline auf diesem Gerät: ${st.ok} von ${st.n} Songs vollständig · ${mb(st.bytes)}`;
+    if (this.busy) t += ` · lädt ${this.done + 1}/${this.total}${this.cur ? ' (' + this.cur + ')' : ''} …`;
+    else if (st.todo) t += ` · ${st.todo} Datei${st.todo === 1 ? '' : 'en'} noch zu laden` + (!isOnline() || (typeof NET !== 'undefined' && !NET.ok) ? ' (sobald Internet da ist)' : !Cloud.tokenValid() ? ' (bitte bei Google anmelden)' : '');
+    if (st.missing) t += ` · ${st.missing} Datei${st.missing === 1 ? '' : 'en'} nicht in Drive gesichert (nur auf dem Gerät, wo sie geladen wurde${st.missing === 1 ? '' : 'n'})`;
+    el.textContent = t;
+  },
+  async run() {
+    if (this.busy || !this.ids().length) return;
+    if (!isOnline() || (typeof NET !== 'undefined' && !NET.ok) || !Cloud.tokenValid()) { this.status(); return; }
+    const jobs = [];
+    for (const s of this.songs()) for (const sl of SLOTS) { const m = s.stems[sl.id]; if (!m || m.deleted || !m.driveId) continue;
+      const rec = await IDB.get(stemKey(s.id, sl.id)); if (!(rec && rec.blob && rec.u === m.u)) jobs.push([s, sl]); }
+    if (!jobs.length) { this.status(); return; }
+    this.busy = true; this.done = 0; this.total = jobs.length;
+    try {
+      for (const [s, sl] of jobs) {
+        const k = s.id + ':' + sl.id; if (App.stemBusy[k]) { this.done++; continue; }
+        this.cur = s.title + ' · ' + sl.label; this.status();
+        App.stemBusy[k] = 'down'; if (App.songId === s.id) UI.stems();
+        try { const rec = await Cloud.stemDownload(Store.get(s.id) || s, sl.id, false); if (App.songId === s.id && !Player.playing) Player.attach(sl.id, rec); }
+        catch (e) { console.warn('Offline-Kopie', s.title, sl.label, e); if (e.message === 'offline' || e.message === 'unauthorized') break; if (e.name === 'QuotaExceededError') { toast('Kein Speicherplatz mehr für die Offline-Kopie auf diesem Gerät.'); break; } }
+        finally { delete App.stemBusy[k]; if (App.songId === s.id) { UI.stems(); UI.transport(); } }
+        this.done++;
+      }
+    } finally { this.busy = false; this.cur = ''; this.status(); }
+  }
+};
+
 /* ---------- Netzstatus (v1.19.0, wie Schola-Planer Build 68 / Notator Build 471) ----------
    navigator.onLine allein reicht nicht (meldet «online» auch bei WLAN ohne Internet) – zusätzlich echte Anfrage an googleapis
    (no-cors, no-store: umgeht Service-Worker-Cache, Antwort egal), alle 15 s sowie bei online/offline/visibilitychange.
@@ -4050,6 +4117,7 @@ async function netCheck() {
   const was = NET.ok;
   if (ok !== NET.ok || !NET.shown) { NET.ok = ok; NET.shown = true; netShow(); }
   if (ok && !was && LS.get('dirty') === '1') { try { UI.sync(); if (Cloud.canSync()) Cloud.syncAll(true); } catch (e) {} }
+  else if (ok && !was) setTimeout(() => Offline.run(), 500);
   return ok;
 }
 function netInit() {
