@@ -112,6 +112,13 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.21.0 – Offline-Auswahl für alle Geräte; zuletzt geöffnete Songs offline
+- «⤓ Offline» bei einer Liste gilt jetzt für alle Geräte (wird mit Drive abgeglichen): z. B. am PC die Setliste vorbereiten und offline markieren – das Tablet lädt die Audiodateien beim nächsten Abgleich von selbst. Eine bisher nur auf einem Gerät gesetzte Wahl wird einmalig übernommen.
+- Zusätzlich sind alle Songs offline, die in den letzten 14 Tagen auf irgendeinem Gerät geöffnet wurden (auch im Auftrittsmodus).
+- Im Menü («⋯ Mehr») steht der Gesamtstand für dieses Gerät (Songs vollständig, Grösse, noch zu laden).
+- **Fehler behoben:** Reine Änderungen an Listen (ohne gleichzeitige Song-Änderung) wurden beim Abgleich nicht erkannt und darum nicht übertragen.
+- Nur im Code und in den automatischen Tests geprüft, nicht am echten Gerät.
+
 ### v1.20.0 – Offline-Kopie pro Liste
 - In einer Liste (z. B. der Setliste) gibt es den Schalter «⤓ Offline». Ist er an, lädt die App alle in Drive gesicherten Audiodateien der Songs dieser Liste auf dieses Gerät und hält sie aktuell: nach jedem Abgleich, beim Start und sobald das Internet zurückkommt – auch für neu hinzugefügte Songs oder ersetzte Dateien.
 - Unter der Liste steht der Stand, z. B. «8 von 10 Songs vollständig · 240 MB», während des Ladens mit Fortschritt; Dateien, die nur auf einem anderen Gerät liegen (nicht in Drive gesichert), werden gemeldet. In der Listenübersicht sind Offline-Listen mit «⤓ offline» markiert.

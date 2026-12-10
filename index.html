@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-L3Dh/cle1MHEtwRSXa9Fk+YXmmBJivzqBwKI4cXU+dg='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-P2H2vKknHBHFDV8CYkLq1nNOoKzk0SSAURgkLWjcIJc='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#121416">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -562,7 +562,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.20.0';
+const APP_VERSION = '1.21.0';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -779,7 +779,7 @@ function cleanAnn(d) {
 function cleanList(l) {
   const id = typeof l.id === 'string' && /^[\w-]{1,60}$/.test(l.id) && !UNSAFE_KEYS.has(l.id) ? l.id : 'list-' + uid();
   const songs = [...new Set((Array.isArray(l.songs) ? l.songs : []).filter(x => typeof x === 'string' && x.length < 80 && !UNSAFE_KEYS.has(x)))];
-  return { id, name:String(l.name || 'Liste').trim().slice(0, 60) || 'Liste', songs, created: typeof l.created === 'number' && isFinite(l.created) ? l.created : 0, updatedAt: typeof l.updatedAt === 'number' && isFinite(l.updatedAt) ? l.updatedAt : 0 };
+  return { id, name:String(l.name || 'Liste').trim().slice(0, 60) || 'Liste', songs, created: typeof l.created === 'number' && isFinite(l.created) ? l.created : 0, updatedAt: typeof l.updatedAt === 'number' && isFinite(l.updatedAt) ? l.updatedAt : 0, offline: !!l.offline };
 }
 // Ältere Daten (Status Setlist/To Do) → zwei Listen mit festen IDs (auf allen Geräten gleich, updatedAt 0 → jede echte Änderung gewinnt)
 function listsFromStatus(songs) {
@@ -788,6 +788,9 @@ function listsFromStatus(songs) {
   const td = by('todo').sort((a, b) => a.title.localeCompare(b.title, 'de'));
   return [{ id:'list-setlist', name:'Setlist', songs:sl.map(x => x.id), updatedAt:0 }, { id:'list-todo', name:'To Do', songs:td.map(x => x.id), updatedAt:0 }];
 }
+// v1.21.0: zuletzt geöffnete Songs (alle Geräte) – { songId: Zeitpunkt }, nur die letzten 14 Tage
+const RECENT_DAYS = 14;
+function cleanRecent(r) { const out = {}, cut = Date.now() - RECENT_DAYS * 86400000; if (r && typeof r === 'object') for (const [id, t] of Object.entries(r)) if (typeof t === 'number' && isFinite(t) && t > cut && id.length < 80 && !UNSAFE_KEYS.has(id)) out[id] = t; return out; }
 function cleanData(raw) {
   raw = raw && typeof raw === 'object' ? raw : {};
   const deleted = {};
@@ -799,7 +802,8 @@ function cleanData(raw) {
     deleted,
     lists: Array.isArray(raw.lists) ? (() => { const seen = new Set(); return raw.lists.filter(l => l && typeof l === 'object').map(cleanList).filter(l => !seen.has(l.id) && seen.add(l.id)); })() : null,
     settings: { theme: st.theme === 'light' ? 'light' : 'dark', chordSize:size(st.chordSize), stageSize:size(st.stageSize), countIn:!!st.countIn, follow:st.follow !== false, lyrics:st.lyrics !== false, bassSize: typeof st.bassSize === 'number' && isFinite(st.bassSize) ? Math.min(1.6, Math.max(0.4, st.bassSize)) : 0.7 },
-    settingsAt: typeof raw.settingsAt === 'number' && isFinite(raw.settingsAt) ? raw.settingsAt : 0
+    settingsAt: typeof raw.settingsAt === 'number' && isFinite(raw.settingsAt) ? raw.settingsAt : 0,
+    recent: cleanRecent(raw.recent)
   };
 }
 function seedData() {
@@ -865,11 +869,12 @@ function mergeData(a, b) {
   const ord = new Map([...(a.lists || []), ...(b.lists || [])].map((l, i) => [l.id, i]));
   lists.sort((p, q) => ((p.created || 0) - (q.created || 0)) || (ord.get(p.id) - ord.get(q.id)));
   const bNewer = (b.settingsAt || 0) > (a.settingsAt || 0);
-  return { songs, lists, deleted, settings:Object.assign({}, DEF_SETTINGS, bNewer ? b.settings : a.settings), settingsAt:Math.max(a.settingsAt || 0, b.settingsAt || 0) };
+  const recent = cleanRecent(a.recent); for (const [id, t] of Object.entries(cleanRecent(b.recent))) recent[id] = Math.max(recent[id] || 0, t);
+  return { songs, lists, deleted, settings:Object.assign({}, DEF_SETTINGS, bNewer ? b.settings : a.settings), settingsAt:Math.max(a.settingsAt || 0, b.settingsAt || 0), recent };
 }
 /* Vergleichbare Textform (Schlüssel sortiert) – um zu erkennen, ob sich durch das Zusammenführen etwas geändert hat. */
 const canon = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, kk) => (o[kk] = x[kk], o), {}) : x);
-const canonData = d => canon({ songs:[...d.songs].sort((p, q) => p.id < q.id ? -1 : p.id > q.id ? 1 : 0), deleted:d.deleted || {}, settings:d.settings, settingsAt:d.settingsAt || 0 });
+const canonData = d => canon({ songs:[...d.songs].sort((p, q) => p.id < q.id ? -1 : p.id > q.id ? 1 : 0), lists:(d.lists || []).map(cleanList), recent:cleanRecent(d.recent), deleted:d.deleted || {}, settings:d.settings, settingsAt:d.settingsAt || 0 });   // v1.21.0: auch Listen und «zuletzt geöffnet»
 
 const Store = {
   data:null,
@@ -880,7 +885,7 @@ const Store = {
     const d = cleanData(raw);
     // Aus dem Prototyp übernommene Daten: bestätigte Titel ohne Prüfhinweis; Setlist-Reihenfolge ergänzen
     for (const s of d.songs) if ((s.id === 'seed-09' || s.id === 'seed-13') && /in der PDF-Liste abgeschnitten/.test(s.uncertain)) s.uncertain = '';
-    this.data = { schema:SCHEMA, songs:d.songs, lists:d.lists || listsFromStatus(d.songs), deleted:d.deleted, settings:d.settings, settingsAt:d.settingsAt };
+    this.data = { schema:SCHEMA, songs:d.songs, lists:d.lists || listsFromStatus(d.songs), deleted:d.deleted, settings:d.settings, settingsAt:d.settingsAt, recent:d.recent || {} };
     let chg = false;
     if (!LS.get('chordSeed1')) { const now = Date.now(); for (const x of this.data.songs) if (applySeedChords(x, now)) chg = true; LS.set('chordSeed1', '1'); }
     if (chg || (raw.schema || 1) < SCHEMA) this.persist();
@@ -907,14 +912,19 @@ const Store = {
   removeList(id) { this.data.lists = this.data.lists.filter(l => l.id !== id); this.data.deleted['list:' + id] = Date.now(); this.save(); },
   setMembers(l, ids) { const want = new Set(ids); const nw = [...l.songs.filter(x => want.has(x)), ...ids.filter(x => !l.songs.includes(x))]; if (nw.join() !== l.songs.join()) { l.songs = nw; this.touchList(l); } },
   inList(l, songId, on) { const has = l.songs.includes(songId); if (on && !has) { l.songs.push(songId); this.touchList(l); } else if (!on && has) { l.songs = l.songs.filter(x => x !== songId); this.touchList(l); } },
-  snapshot() { return { songs:this.data.songs, lists:this.data.lists, deleted:this.data.deleted, settings:this.data.settings, settingsAt:this.data.settingsAt }; },
+  snapshot() { return { songs:this.data.songs, lists:this.data.lists, deleted:this.data.deleted, settings:this.data.settings, settingsAt:this.data.settingsAt, recent:this.data.recent || {} }; },
+  opened(id) {   // Song geöffnet → «zuletzt geöffnet» (höchstens einmal pro Stunde, damit nicht jeder Wechsel einen Abgleich auslöst)
+    const r = this.data.recent || (this.data.recent = {}), now = Date.now();
+    if (now - (r[id] || 0) < 3600000) return;
+    r[id] = now; this.data.recent = cleanRecent(r); this.save(); setTimeout(() => Offline.run(), 3000);
+  },
   apply(m) {          // zusammengeführten Stand übernehmen; bestehende Song-Objekte bleiben dieselben (Player/Editor halten Referenzen)
     const byId = new Map(this.data.songs.map(s => [s.id, s]));
     this.data.songs = m.songs.map(n => { const cur = byId.get(n.id); if (!cur) return cleanSong(n); if (canon(cur) !== canon(n)) { for (const k of Object.keys(cur)) delete cur[k]; Object.assign(cur, cleanSong(n)); } return cur; });
-    this.data.lists = (m.lists || this.data.lists).map(cleanList); this.data.deleted = m.deleted; this.data.settings = Object.assign({}, DEF_SETTINGS, m.settings); this.data.settingsAt = m.settingsAt || 0;
+    this.data.lists = (m.lists || this.data.lists).map(cleanList); this.data.deleted = m.deleted; this.data.settings = Object.assign({}, DEF_SETTINGS, m.settings); this.data.settingsAt = m.settingsAt || 0; this.data.recent = cleanRecent(m.recent);
     this.persist();
   },
-  payload() { return { app:'band-trainer', schema:SCHEMA, v:APP_VERSION, savedAt:new Date().toISOString(), songs:this.data.songs, lists:this.data.lists, deleted:this.data.deleted, settings:this.data.settings, settingsAt:this.data.settingsAt }; }
+  payload() { return { app:'band-trainer', schema:SCHEMA, v:APP_VERSION, savedAt:new Date().toISOString(), songs:this.data.songs, lists:this.data.lists, deleted:this.data.deleted, settings:this.data.settings, settingsAt:this.data.settingsAt, recent:this.data.recent || {} }; }
 };
 
 /* Audiodateien (Stems), Notenblätter und deren Freihand-Notizen in IndexedDB (ein gemeinsamer Speicher, Schlüssel mit Präfix). */
@@ -2643,7 +2653,7 @@ const App = {
     this.sort = ['title', 'artist', 'recent'].includes(LS.get('sort')) ? LS.get('sort') : 'title'; this.artist = '';
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') Resume.save(); });
     window.addEventListener('pagehide', () => Resume.save());
-    netInit();
+    netInit(); Offline.migrate();
     let resumed = false;
     try { resumed = Resume.apply(); } catch (e) { console.warn('Weitermachen fehlgeschlagen:', e); LS.del('resume'); try { Viewer.close && Viewer.close(); } catch (e2) {} history.replaceState(null, '', location.pathname + location.search); }
     if (!resumed) this.route();
@@ -2663,10 +2673,10 @@ const App = {
     Viewer.close(); Bass.stop(); Metro.stop();
     this.stage = !!(m && m[1] === 'stage' && id && Store.get(id));
     document.body.classList.toggle('stage-on', this.stage);
-    if (this.stage) { Player.unload(); this.songId = id; UI.stage(); this.wakeSync(); }
+    if (this.stage) { Player.unload(); this.songId = id; UI.stage(); this.wakeSync(); if (id && Store.get(id)) Store.opened(id); }
     else {
       if (wasStage) { try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {} }
-      if (id && Store.get(id)) { this.songId = id; this.embedUrl = null; UI.song(); Player.load(Store.get(id)); }
+      if (id && Store.get(id)) { this.songId = id; this.embedUrl = null; UI.song(); Player.load(Store.get(id)); Store.opened(id); }
       else { Player.unload(); this.songId = null; document.title = 'Band-Trainer'; UI.empty(); }
     }
     document.body.classList.toggle('has-main', !!(this.stage || this.songId));
@@ -3900,6 +3910,7 @@ const Dialogs = {
     let sw = 'nicht aktiv'; try { if (navigator.serviceWorker && navigator.serviceWorker.controller) sw = 'aktiv'; } catch (e) {}
     d.innerHTML = `<h2>Daten & Einstellungen</h2>
       <h3>Google Drive</h3>
+      <p class="small muted" id="offAll" style="margin:0 0 8px"></p>
       <div id="cloudBox">
         <p class="small" id="cloudState">${esc(st.long)}${last && had ? ' Letzter Abgleich: ' + esc(new Date(last).toLocaleString('de-CH', { dateStyle:'short', timeStyle:'short' })) + '.' : ''}</p>
         <div class="row" style="margin-bottom:8px">
@@ -3921,7 +3932,7 @@ const Dialogs = {
       <p class="small muted" id="verLine">Version ${APP_VERSION} · abcjs ${ABCJS_VERSION} · pdf.js ${PDFJS_VERSION} · Offline-Speicher ${sw}${usage ? ' · ' + usage : ''}</p>
       <p class="small muted">Läuft auf ${esc(location.origin)} · Client-ID ${esc(id.length > 24 ? id.slice(0, 12) + '…' + id.slice(-27) : id)}</p>
       <div class="actions"><button data-act="reload">Neu laden / Update suchen</button><button data-act="close" class="primary">Schliessen</button></div>`;
-    if (!d.open) d.showModal();
+    if (!d.open) d.showModal(); Offline.menuStatus();
   },
   folderHint() {
     const d = $('#dlg');
@@ -4041,20 +4052,31 @@ const IO = {
    «bt_offlineLists» (eigener Schlüssel – die Apps auf krohnoshub.github.io teilen sich den Speicher). */
 const Offline = {
   busy:false, done:0, total:0, cur:'',
-  ids() { try { const a = JSON.parse(LS.get('offlineLists') || '[]'); return Array.isArray(a) ? a.filter(x => typeof x === 'string') : []; } catch (e) { return []; } },
-  isOn(id) { return this.ids().includes(id); },
+  // v1.21.0: geräteübergreifend – Merkmal «offline» an der Liste (wird abgeglichen) + Songs, die in den letzten 14 Tagen
+  // auf irgendeinem Gerät geöffnet wurden. Die frühere Wahl pro Gerät (bt_offlineLists) wird einmalig übernommen.
+  migrate() {
+    let a = []; try { a = JSON.parse(LS.get('offlineLists') || '[]'); } catch (e) {}
+    if (Array.isArray(a) && a.length) for (const id of a) { const l = Store.list(id); if (l && !l.offline) { l.offline = true; Store.touchList(l); } }
+    LS.del('offlineLists');
+  },
+  ids() { return Store.data.lists.filter(l => l.offline).map(l => l.id); },
+  isOn(id) { const l = Store.list(id); return !!(l && l.offline); },
+  recentIds() { return Object.keys(cleanRecent(Store.data.recent)).filter(id => Store.get(id)); },
   async toggle(id) {
-    const a = this.ids(), on = !a.includes(id);
-    LS.set('offlineLists', JSON.stringify(on ? [...a, id] : a.filter(x => x !== id)));
+    const l = Store.list(id); if (!l) return false;
+    const on = !l.offline; l.offline = on; Store.touchList(l);
     if (on) { try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) {} }
     UI.counts(); this.status();
     if (on) { if (!Cloud.tokenValid() && Cloud.hadLogin()) { try { if (!Cloud.tokenClient) await Cloud.loadGsi(); await Cloud.ensureToken(); } catch (e) {} } this.run(); }
     return on;
   },
-  songs() { const seen = new Set(), out = []; for (const id of this.ids()) { const L = Store.list(id); if (L) for (const s of Store.listSongs(L)) if (!seen.has(s.id)) { seen.add(s.id); out.push(s); } } return out; },
+  songs() { const seen = new Set(), out = [], add = s => { if (s && !seen.has(s.id)) { seen.add(s.id); out.push(s); } };
+    for (const id of this.ids()) { const L = Store.list(id); if (L) Store.listSongs(L).forEach(add); }
+    this.recentIds().forEach(id => add(Store.get(id))); return out; },
+  async statAll() { return this.stat(null, this.songs()); },
   // Stand einer Liste: Songs vollständig offline, Grösse, fehlende (nicht in Drive gesicherte) Dateien
-  async stat(L) {
-    let ok = 0, bytes = 0, missing = 0, todo = 0; const list = Store.listSongs(L);
+  async stat(L, songs) {
+    let ok = 0, bytes = 0, missing = 0, todo = 0; const list = songs || Store.listSongs(L);
     for (const s of list) {
       let all = true;
       for (const sl of SLOTS) { const m = s.stems[sl.id]; if (!m || m.deleted) continue;
@@ -4068,15 +4090,24 @@ const Offline = {
   async status() {
     const el = $('#offStat'), L = Store.list(App.filter); if (!el || !L || !this.isOn(L.id)) { if (el) el.innerHTML = ''; return; }
     const st = await this.stat(L); if (!$('#offStat') || Store.list(App.filter) !== L) return;
+    el.textContent = this.text(st, '⤓ Offline-Liste (für alle Geräte) – auf diesem Gerät: ');
+  },
+  async menuStatus() {
+    const el = $('#offAll'); if (!el) return;
+    const st = await this.statAll(); if (!$('#offAll')) return;
+    const nl = this.ids().length;
+    el.textContent = st.n ? this.text(st, `Offline auf diesem Gerät (${nl} Offline-Liste${nl === 1 ? '' : 'n'} + in den letzten ${RECENT_DAYS} Tagen geöffnete Songs): `) : 'Noch nichts offline: Liste mit «⤓ Offline» markieren oder Songs öffnen.';
+  },
+  text(st, pre) {
     const mb = b => (b / 1048576 < 10 ? (b / 1048576).toFixed(1) : Math.round(b / 1048576)) + ' MB';
-    let t = `⤓ Offline auf diesem Gerät: ${st.ok} von ${st.n} Songs vollständig · ${mb(st.bytes)}`;
+    let t = `${pre}${st.ok} von ${st.n} Songs vollständig · ${mb(st.bytes)}`;
     if (this.busy) t += ` · lädt ${this.done + 1}/${this.total}${this.cur ? ' (' + this.cur + ')' : ''} …`;
     else if (st.todo) t += ` · ${st.todo} Datei${st.todo === 1 ? '' : 'en'} noch zu laden` + (!isOnline() || (typeof NET !== 'undefined' && !NET.ok) ? ' (sobald Internet da ist)' : !Cloud.tokenValid() ? ' (bitte bei Google anmelden)' : '');
     if (st.missing) t += ` · ${st.missing} Datei${st.missing === 1 ? '' : 'en'} nicht in Drive gesichert (nur auf dem Gerät, wo sie geladen wurde${st.missing === 1 ? '' : 'n'})`;
-    el.textContent = t;
+    return t;
   },
   async run() {
-    if (this.busy || !this.ids().length) return;
+    if (this.busy || !this.songs().length) return;
     if (!isOnline() || (typeof NET !== 'undefined' && !NET.ok) || !Cloud.tokenValid()) { this.status(); return; }
     const jobs = [];
     for (const s of this.songs()) for (const sl of SLOTS) { const m = s.stems[sl.id]; if (!m || m.deleted || !m.driveId) continue;
@@ -4086,14 +4117,14 @@ const Offline = {
     try {
       for (const [s, sl] of jobs) {
         const k = s.id + ':' + sl.id; if (App.stemBusy[k]) { this.done++; continue; }
-        this.cur = s.title + ' · ' + sl.label; this.status();
+        this.cur = s.title + ' · ' + sl.label; this.status(); this.menuStatus();
         App.stemBusy[k] = 'down'; if (App.songId === s.id) UI.stems();
         try { const rec = await Cloud.stemDownload(Store.get(s.id) || s, sl.id, false); if (App.songId === s.id && !Player.playing) Player.attach(sl.id, rec); }
         catch (e) { console.warn('Offline-Kopie', s.title, sl.label, e); if (e.message === 'offline' || e.message === 'unauthorized') break; if (e.name === 'QuotaExceededError') { toast('Kein Speicherplatz mehr für die Offline-Kopie auf diesem Gerät.'); break; } }
         finally { delete App.stemBusy[k]; if (App.songId === s.id) { UI.stems(); UI.transport(); } }
         this.done++;
       }
-    } finally { this.busy = false; this.cur = ''; this.status(); }
+    } finally { this.busy = false; this.cur = ''; this.status(); this.menuStatus(); }
   }
 };
 

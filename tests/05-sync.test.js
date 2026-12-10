@@ -110,6 +110,7 @@ module.exports = async () => {
       await A.syncNow();
       // Gerät B
       const B = await open(b, D, { drive }); await signIn(B); await B.click('#dlg [data-act=close]');
+      await B.evaluate(() => { Offline.run = async () => {}; });   // v1.21.0: sonst lädt die Offline-Kopie (zuletzt geöffnet) automatisch – hier den Knopf testen
       await B.evaluate(() => { location.hash = '#/song/seed-01'; }); await B.waitForSelector('#sTitle'); await B.click('[data-act=tab][data-tab=audio]');
       ok(/nicht auf diesem Gerät/.test(await B.locator('[data-stem=bass] .fn').innerText()), 'Hinweis auf B');
       eq(await B.evaluate(() => !!Player.tracks.bass), false);
