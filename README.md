@@ -112,6 +112,9 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.21.1 – Blatt-Typ «Keys»
+- Der Blatt-Typ «Klaviernoten» heisst jetzt «Keys» (gilt für alle Keyboard-Sounds). Bestehende Blätter behalten ihren Typ und zeigen automatisch die neue Bezeichnung.
+
 ### v1.21.0 – Offline-Auswahl für alle Geräte; zuletzt geöffnete Songs offline
 - «⤓ Offline» bei einer Liste gilt jetzt für alle Geräte (wird mit Drive abgeglichen): z. B. am PC die Setliste vorbereiten und offline markieren – das Tablet lädt die Audiodateien beim nächsten Abgleich von selbst. Eine bisher nur auf einem Gerät gesetzte Wahl wird einmalig übernommen.
 - Zusätzlich sind alle Songs offline, die in den letzten 14 Tagen auf irgendeinem Gerät geöffnet wurden (auch im Auftrittsmodus).

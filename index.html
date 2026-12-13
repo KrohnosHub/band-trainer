@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-P2H2vKknHBHFDV8CYkLq1nNOoKzk0SSAURgkLWjcIJc='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-4wC/xoMOQ1Tschm629DA4qHeeUvVH6250/pJhQ2edbg='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#121416">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -562,7 +562,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.21.0';
+const APP_VERSION = '1.21.1';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -576,7 +576,7 @@ const SLOTS = [
   { id:'bass',     label:'Bass-Stem' },
   { id:'nobass',   label:'Ohne Bass' }
 ];
-const SHEET_KINDS = { lead:'Leadsheet / Akkorde', piano:'Klaviernoten', bass:'Bassnoten / Tabs', other:'Sonstiges' };
+const SHEET_KINDS = { lead:'Leadsheet / Akkorde', piano:'Keys', bass:'Bassnoten / Tabs', other:'Sonstiges' };
 const SHEET_MAX = 60 * 1048576;         // grösste Datei pro Notenblatt
 const LINK_KINDS = { keys:'Keyboard-Guide', bass:'Bass-Guide', tabs:'Tabs / Noten', other:'Sonstiges' };
 
@@ -3440,7 +3440,7 @@ const UI = {
           <div class="small muted">${Sheets.isPdf(m) ? 'PDF' : 'Bild'} · ${mb(m.size)} · ${state}</div></div>
         <button class="primary" data-act="sheetOpen" data-id="${esc(m.id)}">Öffnen</button>
         <button class="icon" data-act="sheetEdit" data-id="${esc(m.id)}" aria-label="«${esc(m.name)}» bearbeiten" title="Bezeichnung, Typ, Auftritt, Entfernen">✎</button></div>`; }).join('')
-      : '<p class="small muted">Noch keine Blätter. Lade ein PDF hoch oder fotografiere ein gedrucktes Blatt – du kannst mehrere Blätter pro Song ablegen (z.B. Leadsheet, Klaviernoten, Bassnoten).</p>');
+      : '<p class="small muted">Noch keine Blätter. Lade ein PDF hoch oder fotografiere ein gedrucktes Blatt – du kannst mehrere Blätter pro Song ablegen (z.B. Leadsheet, Keys, Bassnoten).</p>');
     setHtml($('#srcBox'), s.isDemo ? '<p class="small muted">Für den Demo-Song gibt es keine Suchlinks.</p>'
       : '<div class="searchgrid">' + sourceLinks(s).map(([l, u]) => `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(l)}</a>`).join('') + '</div><p class="small muted" style="margin-top:10px">Automatisch erzeugte Suchanfragen, keine geprüften Empfehlungen. Musicnotes und Sheet Music Direct verkaufen lizenzierte Noten; Akkorde aus dem Netz sind oft fehlerhaft – mit der Aufnahme und der Band abgleichen und erst dann als «geprüft» markieren.</p>');
   },
