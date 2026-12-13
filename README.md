@@ -112,6 +112,9 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.22.0 – Keys-Stem
+- Im Tab «Audio» gibt es neben dem Bass-Stem eine eigene Spur «Keys-Stem» (laden, aus Drive, An/Aus, Lautstärke, ▶ allein abspielen, automatisch in Drive gesichert, Offline-Kopie) und in der Schnellwahl «Nur Keys».
+
 ### v1.21.1 – Blatt-Typ «Keys»
 - Der Blatt-Typ «Klaviernoten» heisst jetzt «Keys» (gilt für alle Keyboard-Sounds). Bestehende Blätter behalten ihren Typ und zeigen automatisch die neue Bezeichnung.
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-4wC/xoMOQ1Tschm629DA4qHeeUvVH6250/pJhQ2edbg='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-J/9tPBvtC4y3I35VOPvnY0Mfe/tQsQCPgkb+GZ+Z6ag='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#121416">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -562,7 +562,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.21.1';
+const APP_VERSION = '1.22.0';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -574,6 +574,7 @@ const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const SLOTS = [
   { id:'original', label:'Original' },
   { id:'bass',     label:'Bass-Stem' },
+  { id:'keys',     label:'Keys-Stem' },     // v1.22.0
   { id:'nobass',   label:'Ohne Bass' }
 ];
 const SHEET_KINDS = { lead:'Leadsheet / Akkorde', piano:'Keys', bass:'Bassnoten / Tabs', other:'Sonstiges' };
@@ -656,7 +657,7 @@ const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const byId = (p, q) => p.id < q.id ? -1 : p.id > q.id ? 1 : 0;
 const liveSheets = s => (s.sheets || []).filter(x => !x.deleted);
 const DEF_SETTINGS = { theme:'dark', chordSize:1, stageSize:1, countIn:false, follow:true, bassSize:0.7, lyrics:true };
-const defMix = () => ({ original:{on:true,vol:1}, bass:{on:false,vol:1}, nobass:{on:false,vol:1} });
+const defMix = () => ({ original:{on:true,vol:1}, bass:{on:false,vol:1}, keys:{on:false,vol:1}, nobass:{on:false,vol:1} });
 function newSong(p = {}) {
   return Object.assign({
     id: uid(), title:'', artist:'', bpm:null, key:'', status:'todo', notes:'',
@@ -2950,7 +2951,7 @@ const App = {
       case 'preset': {
         const p = el.dataset.p, mix = song.mix;
         SLOTS.forEach(s => { mix[s.id].on = false; });
-        if (p === 'original') mix.original.on = true; if (p === 'bass') mix.bass.on = true; if (p === 'nobass') mix.nobass.on = true;
+        if (p === 'original') mix.original.on = true; if (p === 'bass') mix.bass.on = true; if (p === 'keys') mix.keys.on = true; if (p === 'nobass') mix.nobass.on = true;
         if (p === 'both') { mix.bass.on = true; mix.nobass.on = true; }
         const missing = SLOTS.filter(s => mix[s.id].on && !Player.tracks[s.id]).map(s => s.label);
         if (missing.length) toast('Noch keine Datei für: ' + missing.join(', '));
@@ -3309,6 +3310,7 @@ const UI = {
           <div class="row">
             <button data-act="preset" data-p="original">Original</button>
             <button data-act="preset" data-p="bass">Nur Bass</button>
+            <button data-act="preset" data-p="keys">Nur Keys</button>
             <button data-act="preset" data-p="nobass">Ohne Bass</button>
             <button data-act="preset" data-p="both">Stems gemischt</button>
           </div>

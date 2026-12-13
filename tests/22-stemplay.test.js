@@ -17,6 +17,12 @@ module.exports = async () => {
       eq(await pg.evaluate(() => [Player.playing, App.current().mix.original.on, App.current().mix.bass.on]), [true, false, true], 'gewechselt, läuft weiter');
       await pg.click('[data-act=stemPlay][data-slot=bass]'); await pg.waitForFunction(() => !Player.playing);
       eq(await pg.getAttribute('[data-act=stemPlay][data-slot=bass]', 'aria-label'), 'Abspielen: Bass-Stem');
+      // v1.22.0: Keys-Stem + Schnellwahl «Nur Keys»
+      ok(await pg.locator('.stem', { hasText: 'Keys-Stem' }).isVisible(), 'Keys-Stem-Zeile');
+      await pg.setInputFiles('#file-keys', { name: 'k.wav', mimeType: 'audio/wav', buffer: wav(6, 8000, 330) }); await pg.waitForFunction(() => Player.tracks.keys);
+      await pg.click('[data-act=preset][data-p=keys]');
+      eq(await pg.evaluate(() => SLOTS.map(s => App.current().mix[s.id].on)), [false, false, true, false]);
+      eq(await pg.evaluate(() => cleanSong({ id: 'x', title: 't', mix: { original: { on: true, vol: 1 } } }).mix.keys), { on: false, vol: 1 }, 'alte Songs bekommen die Spur');
       eq(pg.errs, []); eq(pg.csp, []); await pg.context().close();
     });
   } finally { await b.close(); }
