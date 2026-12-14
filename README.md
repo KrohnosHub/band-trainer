@@ -112,6 +112,12 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.23.0 – Akkord-Zeitleiste (wie Chordify)
+- Neue Karte oben im Tab «Noten»: Die Akkorde laufen zur Musik mit – aktueller Akkord gross, die nächsten zwei daneben, Fortschrittsbalken bis zum nächsten Wechsel und der Griff auf der Mini-Klaviatur (links Bass, rechts Voicing). Darunter alle Wechsel als Leiste zum Antippen (springt zur Stelle). Transponieren gilt auch hier.
+- «Einklopfen»: Song abspielen und bei jedem Akkordwechsel tippen (oder Leertaste). Die Akkordfolge kommt aus dem Akkordblatt (Wiederholungen wie «x4» ausgeschrieben); weicht der Song ab, den richtigen Akkord antippen. Rückgängig, Zurückspulen ersetzt spätere Wechsel; 0,1 s Tipp-Verzögerung wird abgezogen.
+- «Bearbeiten»: Zeit und Akkord pro Wechsel ändern, «⟲ jetzt» auf die aktuelle Position setzen, ▶ ab 1 s davor anhören, einfügen, löschen, alle ±0,1 s verschieben und am Takt-Raster (BPM + «1 tippen») einrasten.
+- Die Zeitleiste gehört zum Song und wird mit Drive abgeglichen; sie gilt für Original und Stems. Automatische Akkord-Erkennung aus der Audiodatei folgt als Versuch.
+
 ### v1.22.0 – Keys-Stem
 - Im Tab «Audio» gibt es neben dem Bass-Stem eine eigene Spur «Keys-Stem» (laden, aus Drive, An/Aus, Lautstärke, ▶ allein abspielen, automatisch in Drive gesichert, Offline-Kopie) und in der Schnellwahl «Nur Keys».
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-J/9tPBvtC4y3I35VOPvnY0Mfe/tQsQCPgkb+GZ+Z6ag='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-aoHf6RBfP4mYtQFANL9kGeONsWPdsaHJAVzVbLkf5k8='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#121416">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -322,6 +322,19 @@ dialog .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;fl
 @media (min-width:900px){.top .topnet{display:none}}   /* breit: Pille steht schon in der Seitenleiste */
 @media (max-width:480px){.top .topnet{padding:5px}.top .topnet span{display:none}}   /* Handy: im Song-Kopf nur der farbige Punkt (Titel bleibt lesbar) */
 .offstat{flex-basis:100%;margin-top:2px}
+.tlnow{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.tlcur{font-size:2.6rem;font-weight:800;color:var(--accent);min-width:3.2em;line-height:1.1}
+.tlnext{font-size:1.15rem;color:var(--muted);flex:1;min-width:6em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tlkb .kbd{height:52px;width:auto;max-width:100%}
+.tlbar{height:4px;background:var(--border);border-radius:2px;margin:8px 0;overflow:hidden}.tlbar i{display:block;height:100%;width:0;background:var(--accent)}
+.tlstrip{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.tlc{flex:none;display:flex;flex-direction:column;align-items:center;min-width:52px;padding:4px 8px;min-height:44px}.tlc small{font-size:.68rem;color:var(--muted);font-weight:400}
+.tlc.cur{background:var(--accent);color:#fff;border-color:var(--accent)}.tlc.cur small{color:inherit}
+.tltap{width:100%;min-height:64px;font-size:1.2rem}.tltap .muted{font-weight:400;font-size:.9rem}
+.tlpick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tledit{display:flex;flex-direction:column;gap:4px;max-height:55dvh;overflow:auto}
+.tlrow{display:flex;gap:6px;align-items:center}.tlrow .tlt{width:6.5em}.tlrow .tlch{width:6em}
+@media (max-width:560px){.tlcur{font-size:2rem}.tlrow button{padding:0 8px}}
 .syncchip{min-height:36px;padding:0 10px;font-size:.8rem;border-radius:999px;color:var(--muted);flex:none}
 .syncchip.ok{color:var(--ok);border-color:var(--ok)}
 .syncchip.warn{color:var(--warn);border-color:var(--warn)}
@@ -562,7 +575,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.22.0';
+const APP_VERSION = '1.23.0';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -684,6 +697,7 @@ function newSong(p = {}) {
     sound:{ split:'', left:'', right:'', drawbars:'', notes:'' },
     audioShift:0,            // Tonhöhe des Playbacks in Halbtönen (v1.6.0)
     groove:'rock',           // Drum-Groove zum Mitspielen (v1.12.0)
+    tl:{ ev:[] },            // Akkord-Zeitleiste (v1.23.0): [[Sekunde im Audio, Akkord], …] – wie Chordify, selbst eingeklopft
     ugUrl:'',                // eigener Ultimate-Guitar-Link (v1.14.0), z. B. Pro-/Official-Tab
     form:[],                 // Ablaufplan (v1.12.0): [{id, sect, bars, dyn, role, note}]
     countBy:'', ending:'',   // wer zählt ein, wie endet der Song
@@ -745,6 +759,7 @@ function cleanSong(r) {
     audioShift: Number.isInteger(r.audioShift) && Math.abs(r.audioShift) <= 12 ? r.audioShift : 0,
     groove: Object.prototype.hasOwnProperty.call(GROOVES, r.groove) ? r.groove : 'rock',
     ugUrl: ugUrl(r.ugUrl),
+    tl: { ev: cleanTl(r.tl) },
     form: (Array.isArray(r.form) ? r.form : []).filter(x => x && typeof x === 'object').slice(0, 60).map(x => ({ id: typeof x.id === 'string' && /^[\w-]{1,40}$/.test(x.id) ? x.id : uid(), sect:str(x.sect, 40), bars: Number.isInteger(x.bars) && x.bars > 0 && x.bars <= 256 ? x.bars : null,
       dyn: ['', 'leise', 'mittel', 'voll'].includes(x.dyn) ? x.dyn : '', role: FORM_ROLES.includes(x.role) ? x.role : '', note:str(x.note, 120) })),
     countBy: str(r.countBy, 60), ending: str(r.ending, 120),
@@ -1516,7 +1531,7 @@ const Player = {
       if (tr === m || tr.el.ended) continue;
       if (Math.abs(tr.el.currentTime - t) > 0.08 && t < (tr.el.duration || Infinity)) { try { tr.el.currentTime = t; } catch {} }
     }
-    UI.time(); UI.follow();
+    UI.time(); UI.follow(); UI.tlTick();
   },
   onEnded() { const lp = this.song.loop; if (lp.a != null && lp.b == null) { this.seek(lp.a); for (const tr of Object.values(this.tracks)) tr.el.play().catch(() => {}); } else this.pause(); }
 };
@@ -2507,6 +2522,38 @@ const REP_RE = /^\(?\s*(?:[x×]\s*(\d{1,2})|(\d{1,2})\s*[x×])\s*\)?$/i, REP_TAI
      The world was on …          → { t:'flow', parts, ly:'Textzeile', cols:[[Spalte, Akkord], …] }
    Erkannt, sobald im Blatt mindestens eine Akkordzeile direkt über einer Textzeile steht. Textzeilen ohne Akkorde
    darüber werden dann als { t:'lyr' } angezeigt. [ch]…[/ch]- und [tab]-Markierungen aus UG-Kopien werden entfernt. */
+/* ---------- Akkord-Zeitleiste (v1.23.0, «wie Chordify») ----------
+   Zeitpunkte der Akkordwechsel im Audio (Sekunden, gilt für Original und Stems). Erzeugt durch «Einklopfen»: beim Abhören
+   bei jedem Wechsel tippen; die Akkordfolge kommt aus dem Akkordblatt (Wiederholungen ausgeschrieben) oder wird angetippt. */
+const TL_LAG = 0.1;   // Tipp-Verzögerung (s), wird beim Einklopfen abgezogen
+function cleanTl(t) {
+  const ev = t && Array.isArray(t.ev) ? t.ev : [];
+  return ev.filter(e => Array.isArray(e) && typeof e[0] === 'number' && isFinite(e[0]) && e[0] >= 0 && e[0] < 36000 && typeof e[1] === 'string')
+    .map(e => [Math.round(e[0] * 100) / 100, e[1].trim().slice(0, 16)]).filter(e => e[1] && (/^N\.?C\.?$/i.test(e[1]) || isChordTok(e[1])))
+    .sort((a, b) => a[0] - b[0]).slice(0, 3000);
+}
+// Akkordfolge aus dem Blatt, Wiederholungen ausgeschrieben (Vorschlag beim Einklopfen)
+function tlSeq(s) {
+  const out = [];
+  for (const r of parseChords(s.chords)) {
+    const n = Math.min(16, Math.max(1, parseInt(r.rep, 10) || 1));
+    const toks = r.t === 'bars' ? r.bars.join(' ').split(/\s+/) : r.t === 'flow' ? r.parts : [];
+    const ch = toks.map(x => x.trim().replace(/^\(|\)$/g, '')).filter(x => x && isChordTok(x));
+    for (let k = 0; k < n; k++) out.push(...ch);
+  }
+  return out;
+}
+const tlIdx = (ev, t) => { let lo = 0, hi = ev.length - 1, i = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (ev[m][0] <= t + 0.001) { i = m; lo = m + 1; } else hi = m - 1; } return i; };
+const tlDisp = (s, c) => { const st = s.transpose || 0; return st && isChordTok(c) ? trToken(c.replace(/♯/g, '#').replace(/♭/g, 'b'), st, useFlats(s, st)) : c; };
+const fmtT = t => { const m = Math.floor(t / 60), x = t - m * 60; return m + ':' + (x < 10 ? '0' : '') + x.toFixed(1); };
+const parseT = v => { const m = String(v).trim().match(/^(?:(\d+):)?(\d+(?:[.,]\d+)?)$/); return m ? (m[1] ? +m[1] * 60 : 0) + parseFloat(m[2].replace(',', '.')) : null; };
+function tlKbd(c) {
+  const ch = parseChord(c); if (!ch) return '';
+  const v = voicing(ch, null); if (!v) return '';
+  const bassN = 36 + ((ch.bass + 12) % 12) + (ch.bass < 4 ? 12 : 0);
+  return kbdSvg(36, 84, [bassN, ...v], 'tlk');
+}
+
 const isChordTok = x => { const m = x.replace(/♯/g, '#').replace(/♭/g, 'b').match(CHORD_RE); return !!m && QUALITY_RE.test(m[2]); };
 const isRepTok = x => /^\(?\s*(?:[x×]\s*\d{1,2}|\d{1,2}\s*[x×])\s*\)?$/i.test(x);
 function isChordLine(l) {
@@ -2733,7 +2780,17 @@ const App = {
   // Weiter/zurück per Wischen, Taste oder Pedal: erst durch die Seiten des Notenblatts, dann zum nächsten Song
   stageStep(d) { if (Viewer.el && Viewer.stage && Viewer.go(d)) return; if (ChordPages.go(d)) return; this.stageGo(d, d < 0); },
   stageExit() { location.hash = this.stageFrom === 'list' ? '#/' : '#/song/' + encodeURIComponent(this.songId); },
+  tlTap(chord) {   // Akkordwechsel jetzt (Einklopfen)
+    const s = this.current(), R = this.tlRec; if (!s || !R) return;
+    const c = chord || R.seq[R.pos]; if (!c) return;
+    const t = Math.max(0, Math.round((Player.time() - TL_LAG) * 100) / 100), ev = s.tl.ev;
+    while (ev.length && ev[ev.length - 1][0] >= t) { ev.pop(); R.n = Math.max(0, R.n - 1); }   // nach Zurückspulen: spätere ersetzen
+    ev.push([t, c]); R.n++; (R.hist || (R.hist = [])).push(R.pos);
+    if (chord) { const k = R.seq.indexOf(chord, R.pos); R.pos = k >= 0 && k - R.pos <= 2 ? k + 1 : R.pos + 1; } else R.pos++;
+    Store.touch(s); UI.tl();
+  },
   onKey(e) {
+    if (this.tlRec && (e.key === ' ' || e.key === 'Enter') && !(e.target.closest && e.target.closest('input,textarea,select,button,dialog'))) { e.preventDefault(); this.tlTap(); return; }
     if (e.key === 'Enter' && e.target && e.target.id === 'rnIn') { e.preventDefault(); const b = $('[data-act=rnAdd]'); if (b) b.click(); return; }
     if ($('#dlg').open) return;
     if (!this.stage) {   // geöffnetes Notenblatt: Pfeiltasten/Bild↑↓ blättern, Esc schliesst
@@ -2880,6 +2937,18 @@ const App = {
         if (Metro.on) Metro.stop(); else if (!song.bpm) toast('Für das Metronom zuerst BPM beim Song eintragen.');
         else if (Grid.ok(song) && Player.master()) Metro.startSynced(song); else Metro.start(song.bpm * Player.rate);
         UI.grid(); break;
+      // ----- Akkord-Zeitleiste (v1.23.0) -----
+      case 'tlRec': {
+        if (!Player.master()) { toast('Zuerst im Tab «Audio» eine Datei laden.'); break; }
+        if (song.tl.ev.length && !confirm('Bestehende Zeitleiste ersetzen? (Bearbeiten erlaubt auch Korrekturen ab einer Stelle.)')) break;
+        song.tl.ev = []; this.tlRec = { seq:tlSeq(song), pos:0, n:0 };
+        Player.seek(0); if (!Player.playing) Player.play(); UI.tl(); break; }
+      case 'tlTap': this.tlTap(); break;
+      case 'tlPick': this.tlTap(el.dataset.c); break;
+      case 'tlUndo': { const R = this.tlRec; if (!R || !R.n) break; song.tl.ev.pop(); R.n--; R.pos = R.hist && R.hist.length ? R.hist.pop() : Math.max(0, R.pos - 1); Store.touch(song); UI.tl(); break; }
+      case 'tlDone': { this.tlRec = null; song.tl.ev = cleanTl(song.tl); Store.touch(song); UI.tl(); toast(song.tl.ev.length + ' Akkordwechsel gespeichert.'); break; }
+      case 'tlSeek': { const e = song.tl.ev[+el.dataset.i]; if (e) { Player.seek(e[0]); UI.tlTick(true); } break; }
+      case 'tlEdit': Dialogs.tlEdit(song); break;
       case 'gridTap': {   // auf eine «1» tippen → Startpunkt des Takt-Rasters
         if (!song.bpm) { toast('Zuerst BPM beim Song eintragen (Bearbeiten → BPM oder Tap).'); break; }
         if (!Player.master()) { toast('Zuerst eine Audiodatei laden (Tab «Audio»).'); break; }
@@ -3201,6 +3270,7 @@ const UI = {
       </nav>
 
       <section data-pane="noten">
+        <div class="card" id="tlCard"></div>
         <div class="card">
           <div class="row" style="justify-content:space-between;margin-bottom:10px">
             <h3 style="margin:0">Rechte Hand · Akkorde</h3>
@@ -3395,7 +3465,7 @@ const UI = {
       </div>`;
     const hh = () => { const t = $('#main .top'); if (t) document.documentElement.style.setProperty('--hh', t.offsetHeight + 'px'); };
     hh(); requestAnimationFrame(hh);
-    this.header(); this.tabs(); this.chords(); Bass.render(s); this.stems(); this.links(); this.spotify(); this.suggest(); this.info(); this.transport(); this.marks(); this.grid(); this.shift(); this.groove(); this.ug(); this.form(); this.rnotes(); this.sound(); this.sheets();
+    this.header(); this.tabs(); this.chords(); Bass.render(s); this.stems(); this.links(); this.spotify(); this.suggest(); this.info(); this.transport(); this.marks(); this.grid(); this.shift(); this.groove(); this.ug(); this.form(); this.tl(); this.rnotes(); this.sound(); this.sheets();
     const vd = $('#vDet'); if (vd) vd.addEventListener('toggle', () => this.voicings());
     if (liveSheets(s).length) Sheets.scan(s);
     App.wakeUI();
@@ -3540,6 +3610,7 @@ const UI = {
       <div class="row" style="margin-top:12px"><button data-act="edit">Angaben bearbeiten</button></div>`;
   },
   transport() {
+    if (!App.tlRec) setTimeout(() => this.tl(), 0);   // Zeitleiste: «Einklopfen» erst mit Audio
     if (!$('#seek')) return; const d = Player.duration();
     $('#seek').max = d || 0; $('#tDur').textContent = d ? fmt(d) : '–:––';
     $('#seek').disabled = !d; this.time(); this.rate(); this.loop(); this.playBtn();
@@ -3634,6 +3705,43 @@ const UI = {
       ${ok ? `<button data-act="gridNudge" data-d="-0.02" aria-label="Raster 20 ms früher">◀</button><button data-act="gridNudge" data-d="0.02" aria-label="Raster 20 ms später">▶</button><button data-act="gridBeats" title="Taktart wechseln">${s.grid.beats}/4</button><button class="ghost" data-act="gridClr" aria-label="Takt-Raster entfernen">✕</button>` : ''}
       <button data-act="follow" class="${Store.data.settings.follow ? 'on' : ''}" aria-pressed="${!!Store.data.settings.follow}" title="Aktuellen Takt im Akkordraster hervorheben">Mitlaufen</button>`);
   },
+  /* ----- Akkord-Zeitleiste (v1.23.0) ----- */
+  tl() {
+    const s = App.current(), el = $('#tlCard'); if (!s || !el) return;
+    const ev = s.tl.ev, rec = App.tlRec, hasAudio = !!Player.master();
+    let h = '<div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0">Akkord-Zeitleiste</h3><div class="row">';
+    if (rec) h += '<span class="small muted">Einklopfen läuft</span>';
+    else {
+      if (ev.length) h += '<button data-act="tlEdit">Bearbeiten</button>';
+      h += `<button data-act="tlRec" ${hasAudio ? '' : 'disabled title="Zuerst im Tab «Audio» eine Datei laden"'}>${ev.length ? 'Neu einklopfen' : 'Einklopfen'}</button>`;
+    }
+    h += '</div></div>';
+    if (rec) {
+      const nx = rec.seq[rec.pos], uniq = [...new Set(rec.seq.length ? rec.seq : ev.map(e => e[1]))];
+      h += `<p class="small muted" style="margin:0 0 8px">Song läuft – bei jedem Akkordwechsel tippen (oder Leertaste). ${rec.seq.length ? 'Die Folge kommt aus deinem Akkordblatt; weicht sie ab, den richtigen Akkord unten antippen.' : 'Kein Akkordblatt: den jeweiligen Akkord unten antippen.'}</p>
+        <button class="primary tltap" data-act="tlTap" ${nx ? '' : 'disabled'}>Wechsel ▸ <b>${esc(nx ? tlDisp(s, nx) : '–')}</b>${rec.seq[rec.pos + 1] ? ` <span class="muted">dann ${esc(tlDisp(s, rec.seq[rec.pos + 1]))}</span>` : ''}</button>
+        <div class="tlpick">${uniq.map(c => `<button class="chip" data-act="tlPick" data-c="${esc(c)}">${esc(tlDisp(s, c))}</button>`).join('')}<button class="chip" data-act="tlPick" data-c="N.C.">N.C.</button></div>
+        <div class="row" style="margin-top:8px"><button data-act="tlUndo" ${rec.n ? '' : 'disabled'}>↶ Rückgängig</button><button class="primary" data-act="tlDone">Fertig</button><span class="small muted">${rec.n} Wechsel erfasst</span></div>`;
+    }
+    if (ev.length) {
+      h += `<div class="tlnow"><div class="tlcur" id="tlCur"></div><div class="tlnext" id="tlNext"></div><div class="tlkb" id="tlKb"></div></div><div class="tlbar"><i id="tlProg"></i></div>
+        <div class="tlstrip" id="tlStrip">${ev.map((e, i) => `<button class="tlc" data-act="tlSeek" data-i="${i}"><b>${esc(tlDisp(s, e[1]))}</b><small>${fmtT(e[0])}</small></button>`).join('')}</div>`;
+    } else if (!rec) h += `<p class="small muted" style="margin:0">Wie Chordify: Die Akkorde laufen zur Musik mit – aktueller Akkord gross, der nächste daneben, mit Griff. Dafür einmal «Einklopfen»: den Song abspielen und bei jedem Akkordwechsel tippen.${hasAudio ? '' : ' Zuerst im Tab «Audio» eine Datei laden.'}</p>`;
+    setHtml(el, h); this._tli = -2; this.tlTick(true);
+  },
+  tlTick(force) {
+    const s = App.current(); if (!s || !$('#tlCur')) return;
+    const ev = s.tl.ev, t = Player.time(), i = tlIdx(ev, t);
+    const cur = ev[i], nxt = ev[i + 1], p = $('#tlProg');
+    if (p) { const a = cur ? cur[0] : 0, b = nxt ? nxt[0] : (Player.master() ? Player.master().el.duration || a + 1 : a + 1); p.style.width = Math.max(0, Math.min(100, (t - a) / Math.max(0.01, b - a) * 100)) + '%'; }
+    if (!force && i === this._tli) return; this._tli = i;
+    $('#tlCur').textContent = cur ? tlDisp(s, cur[1]) : (ev.length ? '·' : '');
+    $('#tlNext').textContent = nxt ? '→ ' + [nxt, ev[i + 2]].filter(Boolean).map(e => tlDisp(s, e[1])).join('  ') : '';
+    setHtml($('#tlKb'), cur ? tlKbd(tlDisp(s, cur[1])) : '');
+    const st = $('#tlStrip'); if (!st) return;
+    st.querySelectorAll('.tlc.cur').forEach(x => x.classList.remove('cur'));
+    const b = st.querySelector(`.tlc[data-i="${i}"]`); if (b) { b.classList.add('cur'); const l = b.offsetLeft - st.clientWidth / 2 + b.clientWidth / 2; st.scrollTo({ left: l, behavior: Player.playing ? 'smooth' : 'auto' }); }
+  },
   follow(force) {
     const s = App.current(), out = $('#chordOut'); if (!s || !out) return;
     const f = Store.data.settings.follow && Player.master() ? followCell(s, Player.time()) : null, key = f && f.cell ? f.cell.r + ':' + f.cell.c : '';
@@ -3705,6 +3813,49 @@ function statusBadge(s) {
 /* ---------- Dialoge ---------- */
 const Dialogs = {
   taps:[],
+  // v1.23.0: Akkord-Zeitleiste bearbeiten – Zeit/Akkord ändern, auf aktuelle Position setzen, löschen, einfügen, verschieben, am Takt-Raster einrasten
+  tlEdit(song) {
+    const d = $('#dlg'); d.classList.add('big');
+    const grid = song.grid.offset != null && song.bpm ? 60 / song.bpm : 0;
+    const draw = () => {
+      const ev = song.tl.ev;
+      d.innerHTML = (`<form id="tlForm" novalidate><h2>Akkord-Zeitleiste · ${esc(song.title)}</h2>
+        <p class="small muted">Zeit als m:ss.s. «⟲ jetzt» setzt den Wechsel auf die aktuelle Abspielposition, ▶ spielt ab 1 s davor. Akkorde in Originaltonart.</p>
+        <div class="row" style="margin-bottom:8px"><button type="button" data-v="shift" data-d="-0.1">Alle −0,1 s</button><button type="button" data-v="shift" data-d="0.1">Alle +0,1 s</button>
+          <button type="button" data-v="snap" ${grid ? '' : 'disabled title="Dafür Takt-Raster (1 tippen) und BPM setzen"'}>Am Schlag einrasten</button><button type="button" data-v="add">+ Wechsel bei ${fmtT(Player.time())}</button>
+          <button type="button" class="danger" data-v="clear" ${ev.length ? '' : 'disabled'}>Alles löschen</button></div>
+        <div class="tledit">${ev.map((e, i) => `<div class="tlrow" data-i="${i}"><input class="tlt" value="${fmtT(e[0])}" inputmode="decimal" aria-label="Zeit"><input class="tlch" value="${esc(e[1])}" autocapitalize="off" spellcheck="false" aria-label="Akkord">
+          <button type="button" data-v="play" title="Ab 1 s davor abspielen">▶</button><button type="button" data-v="now" title="Auf aktuelle Position setzen">⟲ jetzt</button><button type="button" class="ghost danger" data-v="del" aria-label="Löschen">✕</button></div>`).join('') || '<p class="small muted">Keine Wechsel.</p>'}</div>
+        <div class="actions"><button type="submit" class="primary">Fertig</button></div></form>`);
+      d._h = null;
+    };
+    const save = () => { song.tl.ev = cleanTl(song.tl); Store.touch(song); UI.tl(); };
+    draw();
+    d.onclick = e => {
+      const b = e.target.closest('[data-v]'); if (!b || !d.contains(b)) return;
+      const row = b.closest('.tlrow'), i = row ? +row.dataset.i : -1, ev = song.tl.ev;
+      switch (b.dataset.v) {
+        case 'play': Player.seek(Math.max(0, ev[i][0] - 1)); if (!Player.playing) Player.play(); return;
+        case 'now': ev[i][0] = Math.max(0, Player.time()); break;
+        case 'del': ev.splice(i, 1); break;
+        case 'shift': ev.forEach(x => { x[0] = Math.max(0, x[0] + +b.dataset.d); }); break;
+        case 'snap': ev.forEach(x => { x[0] = Math.max(0, song.grid.offset + Math.round((x[0] - song.grid.offset) / grid) * grid); }); break;
+        case 'add': { const t = Player.time(), k = tlIdx(ev, t); ev.push([t, (ev[k] || ev[0] || [0, tlSeq(song)[0] || 'C'])[1]]); break; }
+        case 'clear': if (!confirm('Ganze Zeitleiste löschen?')) return; song.tl.ev = []; break;
+        default: return;
+      }
+      save(); draw();
+    };
+    d.onchange = e => {
+      const row = e.target.closest('.tlrow'); if (!row) return; const x = song.tl.ev[+row.dataset.i];
+      if (e.target.classList.contains('tlt')) { const t = parseT(e.target.value); if (t == null) { toast('Zeit als m:ss.s eingeben, z. B. 1:23.4'); return; } x[0] = t; }
+      else { const c = e.target.value.trim(); if (!(isChordTok(c) || /^N\.?C\.?$/i.test(c))) { toast('Akkord nicht erkannt: ' + c); return; } x[1] = c; }
+      save(); setTimeout(draw, 0);   // nicht während change/blur neu zeichnen
+    };
+    d.onsubmit = e => { e.preventDefault(); d.close(); };
+    d.addEventListener('close', () => { d.classList.remove('big'); d.onclick = d.onchange = d.onsubmit = null; }, { once:true });
+    if (!d.open) d.showModal();
+  },
   // v1.17.5: beim ersten Video in der App einmal pro Gerät nach der YouTube-Anmeldung fragen
   ytLogin(go) {
     const d = $('#dlg');
