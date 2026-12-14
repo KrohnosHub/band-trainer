@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-wTCopSR0vUyFfrzmI2EKGm9NrjERGqwx6KvW605/AME='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-Zx5INlvETP/weLqRHHc725pC+koZ751h6STWyWFaFxw='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#121416">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -578,7 +578,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.23.1';
+const APP_VERSION = '1.23.2';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -3729,8 +3729,8 @@ const UI = {
     if (ev.length) {
       h += `<div class="tlnow"><div class="tlcur" id="tlCur"></div><div class="tlnext" id="tlNext"></div><div class="tlkb" id="tlKb"></div></div><div class="tlbar"><i id="tlProg"></i></div>
         <div class="tlstrip" id="tlStrip">${ev.map((e, i) => `<button class="tlc" data-act="tlSeek" data-i="${i}"><b>${esc(tlDisp(s, e[1]))}</b><small>${fmtT(e[0])}</small></button>`).join('')}</div>`;
-    } else if (!rec) h += `<p class="small muted" style="margin:0">Wie Chordify: Die Akkorde laufen zur Musik mit – aktueller Akkord gross, der nächste daneben, mit Griff. Dafür einmal «Einklopfen»: den Song abspielen und bei jedem Akkordwechsel tippen.${hasAudio ? '' : ' Zuerst im Tab «Audio» eine Datei laden.'}</p>`;
-    setHtml(el, h); el.classList.toggle('tlfix', !!(ev.length || rec)); this._tli = -2; this.tlTick(true);
+    } else if (!rec) h += `<p class="small muted" style="margin:0">Noch keine Zeitleiste – «Einklopfen»: Song abspielen und bei jedem Akkordwechsel tippen.${hasAudio ? '' : ' Zuerst im Tab «Audio» eine Datei laden.'}</p>`;
+    setHtml(el, h); el.classList.add('tlfix'); this._tli = -2; this.tlTick(true);   // v1.23.2: immer oben fixiert (auch ohne Wechsel)
   },
   tlTick(force) {
     const s = App.current(); if (!s || !$('#tlCur')) return;

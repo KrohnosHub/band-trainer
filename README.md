@@ -112,6 +112,9 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.23.2 – Zeitleiste immer fixiert
+- Die Karte «Akkord-Zeitleiste» bleibt jetzt immer oben stehen, auch solange noch keine Wechsel eingeklopft sind (Hinweistext gekürzt).
+
 ### v1.23.1 – Zeitleiste bleibt oben
 - Die Akkord-Zeitleiste bleibt beim Scrollen oben fixiert (unter den Tabs); Akkorde und Liedtext scrollen darunter durch. Am Handy ist sie dabei kompakter (ohne Überschrift, kleinere Klaviatur); bei sehr wenig Höhe (Handy quer) scrollt sie normal mit. Das mitlaufende Akkordraster hält die aktuelle Zeile unterhalb der Zeitleiste sichtbar.
 

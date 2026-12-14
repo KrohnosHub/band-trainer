@@ -8,6 +8,9 @@ module.exports = async () => {
       const pg = await open(b, { width: 1280, height: 800 }, { hash: '#/song/seed-01' }); await pg.waitForSelector('#sTitle');
       await pg.evaluate(() => { const s = App.current(); s.chords = '[Intro]\n| Am | F |  (x2)\n[Verse]\nC  G'; s.transpose = 0; s.bpm = 120; s.grid.offset = 0; Store.touch(s); UI.chords(); UI.tl(); });
       ok(await pg.locator('#tlCard [data-act=tlRec]').isDisabled(), 'ohne Audio gesperrt');
+      await pg.evaluate(() => { const s = App.current(); s.chords = Array.from({ length: 80 }, () => '| Am | F |').join('\n'); Store.touch(s); UI.chords(); window.scrollTo(0, 2000); }); await pg.waitForTimeout(200);
+      ok(await pg.evaluate(() => { const r = document.querySelector('#tlCard').getBoundingClientRect(), tb = document.querySelector('#main .tabs').getBoundingClientRect(); return r.top >= tb.bottom - 1 && r.top < tb.bottom + 20; }), 'auch ohne Wechsel oben fixiert');
+      await pg.evaluate(() => { const s = App.current(); s.chords = '[Intro]\n| Am | F |  (x2)\n[Verse]\nC  G'; Store.touch(s); UI.chords(); window.scrollTo(0, 0); });
       eq(await pg.evaluate(() => tlSeq(App.current())), ['Am', 'F', 'Am', 'F', 'C', 'G'], 'Folge mit Wiederholung');
       await pg.click('[data-act=tab][data-tab=audio]');
       await pg.setInputFiles('#file-original', { name: 'o.wav', mimeType: 'audio/wav', buffer: wav(8, 8000, 220) }); await pg.waitForFunction(() => Player.tracks.original);
@@ -34,7 +37,7 @@ module.exports = async () => {
       await pg.evaluate(() => window.scrollTo(0, 0));
       // Transponieren +2
       await pg.evaluate(() => { const s = App.current(); s.transpose = 2; Store.touch(s); UI.tl(); });
-      eq(await pg.textContent('#tlCur'), 'G');
+      await pg.waitForFunction(() => document.querySelector('#tlCur').textContent === 'G', null, { timeout: 3000 });
       await pg.evaluate(() => { const s = App.current(); s.transpose = 0; Store.touch(s); UI.tl(); });
       // Bearbeiten: Zeit setzen, Akkord ändern, einrasten (120 BPM → 0,5 s), löschen
       await pg.click('[data-act=tlEdit]'); await pg.waitForSelector('#tlForm');
