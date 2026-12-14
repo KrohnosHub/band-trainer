@@ -27,6 +27,11 @@ module.exports = async () => {
       await pg.click('.tlc[data-i="1"]'); await pg.waitForTimeout(100);
       eq(await pg.evaluate(() => [document.querySelector('#tlCur').textContent, document.querySelector('.tlc.cur').dataset.i]), ['F', '1']);
       { const nx = await pg.textContent('#tlNext'); ok(/Am/.test(nx), 'nächster Akkord: ' + nx); } ok(await pg.locator('#tlKb svg').count() === 1, 'Griff');
+      // v1.23.1: bleibt beim Scrollen oben
+      await pg.evaluate(() => { const s = App.current(); s.chords = Array.from({ length: 80 }, (_, i) => '| Am | F | C | G |').join('\n'); Store.touch(s); UI.chords(); window.scrollTo(0, 2000); });
+      await pg.waitForTimeout(200);
+      ok(await pg.evaluate(() => { const r = document.querySelector('#tlCard').getBoundingClientRect(), tb = document.querySelector('#main .tabs').getBoundingClientRect(); return document.querySelector('#tlCard').classList.contains('tlfix') && r.top >= tb.bottom - 1 && r.top < tb.bottom + 20; }), 'Zeitleiste fixiert unter den Tabs');
+      await pg.evaluate(() => window.scrollTo(0, 0));
       // Transponieren +2
       await pg.evaluate(() => { const s = App.current(); s.transpose = 2; Store.touch(s); UI.tl(); });
       eq(await pg.textContent('#tlCur'), 'G');

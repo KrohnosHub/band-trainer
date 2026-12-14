@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-aoHf6RBfP4mYtQFANL9kGeONsWPdsaHJAVzVbLkf5k8='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-wTCopSR0vUyFfrzmI2EKGm9NrjERGqwx6KvW605/AME='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#121416">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -322,6 +322,9 @@ dialog .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;fl
 @media (min-width:900px){.top .topnet{display:none}}   /* breit: Pille steht schon in der Seitenleiste */
 @media (max-width:480px){.top .topnet{padding:5px}.top .topnet span{display:none}}   /* Handy: im Song-Kopf nur der farbige Punkt (Titel bleibt lesbar) */
 .offstat{flex-basis:100%;margin-top:2px}
+.tlfix{position:sticky;top:calc(var(--hh,64px) + var(--th,64px));z-index:3;background:var(--surface);box-shadow:0 8px 12px -10px rgba(0,0,0,.6)}   /* v1.23.1: bleibt oben, Akkorde scrollen darunter */
+@media (max-width:560px){.tlfix{padding:8px 10px}.tlfix h3{display:none}.tlfix .tlkb .kbd{height:38px}.tlfix .tlnow{gap:10px}.tlfix .tlbar{margin:4px 0}.tlfix .tlc{min-height:38px;padding:2px 6px}}
+@media (max-height:540px){.tlfix{position:static}}   /* Handy quer: zu wenig Höhe zum Fixieren */
 .tlnow{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .tlcur{font-size:2.6rem;font-weight:800;color:var(--accent);min-width:3.2em;line-height:1.1}
 .tlnext{font-size:1.15rem;color:var(--muted);flex:1;min-width:6em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -575,7 +578,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.23.0';
+const APP_VERSION = '1.23.1';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -2695,7 +2698,7 @@ const App = {
     window.addEventListener('resize', debounce(() => { if (window.innerWidth === lastW) return; lastW = window.innerWidth; const s = this.current(); if (s && !this.stage && !Bass.playing) Bass.render(s); }, 300));
     window.addEventListener('resize', debounce(() => Viewer.render(), 200));
     window.addEventListener('resize', debounce(() => { if (this.stage && $('#stageChords')) ChordPages.build('keep'); }, 200));
-    window.addEventListener('resize', debounce(() => { const t = $('#main .top'); if (t) document.documentElement.style.setProperty('--hh', t.offsetHeight + 'px'); }, 150));   // Notenblatt an neue Fenstergrösse/Drehung anpassen
+    window.addEventListener('resize', debounce(() => { const t = $('#main .top'), tb = $('#main .tabs'); if (t) document.documentElement.style.setProperty('--hh', t.offsetHeight + 'px'); if (tb) document.documentElement.style.setProperty('--th', (tb.offsetHeight + 8) + 'px'); }, 150));   // Notenblatt an neue Fenstergrösse/Drehung anpassen
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') Viewer.flush(); });
     window.addEventListener('pagehide', () => Viewer.flush());
     this.sort = ['title', 'artist', 'recent'].includes(LS.get('sort')) ? LS.get('sort') : 'title'; this.artist = '';
@@ -3463,7 +3466,7 @@ const UI = {
           </div>
         </div>
       </div>`;
-    const hh = () => { const t = $('#main .top'); if (t) document.documentElement.style.setProperty('--hh', t.offsetHeight + 'px'); };
+    const hh = () => { const t = $('#main .top'), tb = $('#main .tabs'); if (t) document.documentElement.style.setProperty('--hh', t.offsetHeight + 'px'); if (tb) document.documentElement.style.setProperty('--th', (tb.offsetHeight + 8) + 'px'); };
     hh(); requestAnimationFrame(hh);
     this.header(); this.tabs(); this.chords(); Bass.render(s); this.stems(); this.links(); this.spotify(); this.suggest(); this.info(); this.transport(); this.marks(); this.grid(); this.shift(); this.groove(); this.ug(); this.form(); this.tl(); this.rnotes(); this.sound(); this.sheets();
     const vd = $('#vDet'); if (vd) vd.addEventListener('toggle', () => this.voicings());
@@ -3727,7 +3730,7 @@ const UI = {
       h += `<div class="tlnow"><div class="tlcur" id="tlCur"></div><div class="tlnext" id="tlNext"></div><div class="tlkb" id="tlKb"></div></div><div class="tlbar"><i id="tlProg"></i></div>
         <div class="tlstrip" id="tlStrip">${ev.map((e, i) => `<button class="tlc" data-act="tlSeek" data-i="${i}"><b>${esc(tlDisp(s, e[1]))}</b><small>${fmtT(e[0])}</small></button>`).join('')}</div>`;
     } else if (!rec) h += `<p class="small muted" style="margin:0">Wie Chordify: Die Akkorde laufen zur Musik mit – aktueller Akkord gross, der nächste daneben, mit Griff. Dafür einmal «Einklopfen»: den Song abspielen und bei jedem Akkordwechsel tippen.${hasAudio ? '' : ' Zuerst im Tab «Audio» eine Datei laden.'}</p>`;
-    setHtml(el, h); this._tli = -2; this.tlTick(true);
+    setHtml(el, h); el.classList.toggle('tlfix', !!(ev.length || rec)); this._tli = -2; this.tlTick(true);
   },
   tlTick(force) {
     const s = App.current(); if (!s || !$('#tlCur')) return;
@@ -3752,7 +3755,7 @@ const UI = {
     if (!key) return;
     const el = out.querySelector(`.bar[data-r="${f.cell.r}"][data-c="${f.cell.c}"]`); if (!el) return;
     el.classList.add('cur');
-    if (Player.playing && App.tab === 'noten') { const r = el.getBoundingClientRect(), top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh')) || 60) + 60, bot = window.innerHeight - 170; if (r.top < top || r.bottom > bot) window.scrollBy({ top:r.top - top - 20, behavior:'smooth' }); }
+    if (Player.playing && App.tab === 'noten') { const r = el.getBoundingClientRect(), top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh')) || 60) + 60 + ($('#tlCard.tlfix') ? $('#tlCard').offsetHeight : 0), bot = window.innerHeight - 170; if (r.top < top || r.bottom > bot) window.scrollBy({ top:r.top - top - 20, behavior:'smooth' }); }
   },
   loop() {
     this.marks();

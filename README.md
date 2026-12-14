@@ -112,6 +112,9 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.23.1 – Zeitleiste bleibt oben
+- Die Akkord-Zeitleiste bleibt beim Scrollen oben fixiert (unter den Tabs); Akkorde und Liedtext scrollen darunter durch. Am Handy ist sie dabei kompakter (ohne Überschrift, kleinere Klaviatur); bei sehr wenig Höhe (Handy quer) scrollt sie normal mit. Das mitlaufende Akkordraster hält die aktuelle Zeile unterhalb der Zeitleiste sichtbar.
+
 ### v1.23.0 – Akkord-Zeitleiste (wie Chordify)
 - Neue Karte oben im Tab «Noten»: Die Akkorde laufen zur Musik mit – aktueller Akkord gross, die nächsten zwei daneben, Fortschrittsbalken bis zum nächsten Wechsel und der Griff auf der Mini-Klaviatur (links Bass, rechts Voicing). Darunter alle Wechsel als Leiste zum Antippen (springt zur Stelle). Transponieren gilt auch hier.
 - «Einklopfen»: Song abspielen und bei jedem Akkordwechsel tippen (oder Leertaste). Die Akkordfolge kommt aus dem Akkordblatt (Wiederholungen wie «x4» ausgeschrieben); weicht der Song ab, den richtigen Akkord antippen. Rückgängig, Zurückspulen ersetzt spätere Wechsel; 0,1 s Tipp-Verzögerung wird abgezogen.
