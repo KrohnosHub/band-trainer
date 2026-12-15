@@ -15,7 +15,14 @@ module.exports = async () => {
       await pg.click('[data-act=tab][data-tab=audio]');
       await pg.setInputFiles('#file-original', { name: 'o.wav', mimeType: 'audio/wav', buffer: wav(8, 8000, 220) }); await pg.waitForFunction(() => Player.tracks.original);
       await pg.click('[data-act=tab][data-tab=noten]'); await pg.waitForSelector('#tlCard [data-act=tlRec]:not([disabled])');
-      await pg.click('#tlCard [data-act=tlRec]'); await pg.waitForFunction(() => Player.playing);
+      await pg.click('#tlCard [data-act=tlRec]');
+      // v1.25.1: zuerst Bedienung ohne Abspielen, dann Start mit Einzähler (1 Takt bei 120 BPM ≈ 2 s)
+      eq(await pg.evaluate(() => [Player.playing, Player.counting]), [false, false]);
+      ok(await pg.locator('[data-act=tlGo]').isVisible(), 'Start-Knopf'); ok(await pg.locator('[data-act=tlTap]').isDisabled(), 'Tippen vor dem Start gesperrt');
+      await pg.click('[data-act=tlGo]'); await pg.waitForFunction(() => Player.counting);
+      ok(/Einzählen/.test(await pg.innerText('#tlCard')), 'Einzählen angezeigt');
+      await pg.waitForFunction(() => Player.playing && !Player.counting, null, { timeout: 6000 });
+      await pg.waitForFunction(() => !document.querySelector('[data-act=tlTap]').disabled);
       { const tx = await pg.innerText('[data-act=tlTap]'); ok(/Wechsel ▸\s*Am/.test(tx), 'Tipp-Knopf: ' + tx); }
       await pg.waitForTimeout(400); await pg.click('[data-act=tlTap]');
       await pg.waitForTimeout(400); await pg.keyboard.press('Space');                 // Leertaste = Wechsel (F)

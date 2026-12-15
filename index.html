@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-lf9TE/d/ToH/8fAt64pQ6bwOmf+ri4McbuNxwTTNAeg='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-Qo2JaaC8Z/qanElc42ykciLSCu2+mlE2bcwcyShGbsA='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#121416">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -585,7 +585,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.25.0';
+const APP_VERSION = '1.25.1';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -1504,13 +1504,14 @@ const Player = {
       if (t.gain) t.gain.gain.value = v; else { t.el.muted = !m.on; try { t.el.volume = m.vol; } catch {} }
     }
   },
-  async play() {
+  async play(opt = {}) {
     const m = this.master();
     if (!m) { toast('Noch keine Audiodatei geladen – Tab «Audio».'); return; }
     if (this.playing || this.counting) return;
     this.ensureGraph();
-    if (Store.data.settings.countIn) {
-      if (this.song.bpm) { this.counting = true; this._abortCount = false; UI.playBtn(); await Metro.countIn(this.song.bpm * this.rate); this.counting = false; if (this._abortCount) { UI.playBtn(); return; } }
+    if (Store.data.settings.countIn || opt.countIn) {   // opt.countIn: immer einzählen (Einklopfen, v1.25.1), ohne BPM mit 100
+      const bpm = this.song.bpm || (opt.countIn ? 100 : 0);
+      if (bpm) { this.counting = true; this._abortCount = false; UI.playBtn(); await Metro.countIn(bpm * this.rate); this.counting = false; if (this._abortCount) { UI.playBtn(); if (opt.onAbort) opt.onAbort(); return; } }
       else toast('Einzähler braucht eine BPM-Angabe beim Song.');
     }
     let t = m.el.currentTime; const lp = this.song.loop;
@@ -2943,8 +2944,16 @@ const App = {
   // Weiter/zurück per Wischen, Taste oder Pedal: erst durch die Seiten des Notenblatts, dann zum nächsten Song
   stageStep(d) { if (Viewer.el && Viewer.stage && Viewer.go(d)) return; if (ChordPages.go(d)) return; this.stageGo(d, d < 0); },
   stageExit() { location.hash = this.stageFrom === 'list' ? '#/' : '#/song/' + encodeURIComponent(this.songId); },
+  tlGo() {   // v1.25.1: Start mit Einzähler (1 Takt à 4 Viertel im Song-Tempo)
+    const R = this.tlRec; if (!R || R.go) return;
+    R.go = true; R.counting = true; UI.tl();
+    if (!this.current().bpm) toast('Keine BPM beim Song – Einzähler mit 100 BPM.');
+    Player.play({ countIn:true, onAbort:() => { R.go = false; R.counting = false; if (this.tlRec === R) UI.tl(); } }).then(() => { R.counting = false; if (this.tlRec === R) UI.tl(); });
+  },
   tlTap(chord) {   // Akkordwechsel jetzt (Einklopfen)
     const s = this.current(), R = this.tlRec; if (!s || !R) return;
+    if (!R.go) { this.tlGo(); return; }   // vor dem Start: Leertaste/Tipp startet
+    if (R.counting || !Player.playing) return;
     const c = chord || R.seq[R.pos]; if (!c) return;
     const t = Math.max(0, Math.round((Player.time() - TL_LAG) * 100) / 100), ev = s.tl.ev;
     while (ev.length && ev[ev.length - 1][0] >= t) { ev.pop(); R.n = Math.max(0, R.n - 1); }   // nach Zurückspulen: spätere ersetzen
@@ -3107,8 +3116,10 @@ const App = {
       case 'tlRec': {
         if (!Player.master()) { toast('Zuerst im Tab «Audio» eine Datei laden.'); break; }
         if (song.tl.ev.length && !confirm('Bestehende Zeitleiste ersetzen? (Bearbeiten erlaubt auch Korrekturen ab einer Stelle.)')) break;
-        song.tl.ev = []; this.tlRec = { seq:tlSeq(song), pos:0, n:0 };
-        Player.seek(0); if (!Player.playing) Player.play(); UI.tl(); break; }
+        song.tl.ev = []; this.tlRec = { seq:tlSeq(song), pos:0, n:0, go:false };
+        if (Player.playing) Player.pause(); Player.seek(0); UI.tl(); break; }
+      case 'tlGo': this.tlGo(); break;
+      case 'tlCancel': { this.tlRec = null; if (Player.counting) Player._abortCount = true; if (Player.playing) Player.pause(); song.tl.ev = cleanTl(song.tl); Store.touch(song); UI.tl(); break; }
       case 'tlTap': this.tlTap(); break;
       case 'tlPick': this.tlTap(el.dataset.c); break;
       case 'tlUndo': { const R = this.tlRec; if (!R || !R.n) break; song.tl.ev.pop(); R.n--; R.pos = R.hist && R.hist.length ? R.hist.pop() : Math.max(0, R.pos - 1); Store.touch(song); UI.tl(); break; }
@@ -3885,10 +3896,14 @@ const UI = {
     h += '</div></div>';
     if (rec) {
       const nx = rec.seq[rec.pos], uniq = [...new Set(rec.seq.length ? rec.seq : ev.map(e => e[1]))];
-      h += `<p class="small muted" style="margin:0 0 8px">Song läuft – bei jedem Akkordwechsel tippen (oder Leertaste). ${rec.seq.length ? 'Die Folge kommt aus deinem Akkordblatt; weicht sie ab, den richtigen Akkord unten antippen.' : 'Kein Akkordblatt: den jeweiligen Akkord unten antippen.'}</p>
-        <button class="primary tltap" data-act="tlTap" ${nx ? '' : 'disabled'}>Wechsel ▸ <b>${esc(nx ? tlDisp(s, nx) : '–')}</b>${rec.seq[rec.pos + 1] ? ` <span class="muted">dann ${esc(tlDisp(s, rec.seq[rec.pos + 1]))}</span>` : ''}</button>
+      const bpm = s.bpm || 100;
+      h += !rec.go ? `<p class="small muted" style="margin:0 0 8px">Bereit? Nach «Start» zählt die App einen Takt ein (4 Schläge, ${bpm} BPM${s.bpm ? '' : ' – keine BPM beim Song'}), dann beginnt der Song. Bei jedem Akkordwechsel auf den grossen Knopf tippen (oder Leertaste). ${rec.seq.length ? 'Die Folge kommt aus deinem Akkordblatt; weicht sie ab, den richtigen Akkord unten antippen.' : 'Kein Akkordblatt: den jeweiligen Akkord unten antippen.'}</p>
+        <button class="primary tltap" data-act="tlGo">▶ Start mit Einzähler</button>`
+        : `<p class="small muted" style="margin:0 0 8px">${rec.counting ? 'Einzählen … 1 – 2 – 3 – 4' : 'Song läuft – bei jedem Akkordwechsel tippen (oder Leertaste).'}</p>`;
+      h += `<button class="${rec.go ? 'primary ' : ''}tltap" data-act="tlTap" ${nx && rec.go && !rec.counting ? '' : 'disabled'}>${rec.go ? 'Wechsel' : 'Erster Akkord'} ▸ <b>${esc(nx ? tlDisp(s, nx) : '–')}</b>${rec.seq[rec.pos + 1] ? ` <span class="muted">dann ${esc(tlDisp(s, rec.seq[rec.pos + 1]))}</span>` : ''}</button>`;
+      h += `
         <div class="tlpick">${uniq.map(c => `<button class="chip" data-act="tlPick" data-c="${esc(c)}">${esc(tlDisp(s, c))}</button>`).join('')}<button class="chip" data-act="tlPick" data-c="N.C.">N.C.</button></div>
-        <div class="row" style="margin-top:8px"><button data-act="tlUndo" ${rec.n ? '' : 'disabled'}>↶ Rückgängig</button><button class="primary" data-act="tlDone">Fertig</button><span class="small muted">${rec.n} Wechsel erfasst</span></div>`;
+        <div class="row" style="margin-top:8px"><button data-act="tlUndo" ${rec.n ? '' : 'disabled'}>↶ Rückgängig</button><button class="primary" data-act="tlDone" ${rec.n ? '' : 'disabled'}>Fertig</button><button data-act="tlCancel">Abbrechen</button><span class="small muted">${rec.n} Wechsel erfasst</span></div>`;
     }
     if (ev.length) {
       h += `<div class="tlnow"><div class="tlcur" id="tlCur"></div><div class="tlnext" id="tlNext"></div><div class="tlkb" id="tlKb"></div></div><div class="tlbar"><i id="tlProg"></i></div>

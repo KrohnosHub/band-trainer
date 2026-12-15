@@ -112,6 +112,9 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.25.1 – Einklopfen mit Einzähler
+- «Einklopfen» startet den Song nicht mehr sofort: Zuerst erscheint die Bedienung mit der Akkordfolge, dann «▶ Start mit Einzähler» (oder Leertaste). Die App zählt einen Takt ein (4 Schläge im Song-Tempo, ohne BPM-Angabe mit 100 BPM), danach beginnt der Song. Während des Einzählens zählen Tipps noch nicht. Neu auch «Abbrechen».
+
 ### v1.25.0 – Neue Klänge ohne Samples
 - Neu für Setups und Layer: **E-Piano**, **Wurlitzer**, **Synth-Bass**, **Bass gezupft**, **Strings** und **Chor**. Sie entstehen per Synthese im Browser: keine Audiodateien, keine Lizenzfragen, kaum Speicherplatz.
 - Neu: **Hammond Jazz** und **Hammond hell** als Registrierungs-Presets. Die Hammond wie bisher folgt den Registerzügen des Sound-Setups.
