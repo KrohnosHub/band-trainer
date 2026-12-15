@@ -112,6 +112,19 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.25.0 – Neue Klänge ohne Samples
+- Neu für Setups und Layer: **E-Piano**, **Wurlitzer**, **Synth-Bass**, **Bass gezupft**, **Strings** und **Chor**. Sie entstehen per Synthese im Browser: keine Audiodateien, keine Lizenzfragen, kaum Speicherplatz.
+- Neu: **Hammond Jazz** und **Hammond hell** als Registrierungs-Presets. Die Hammond wie bisher folgt den Registerzügen des Sound-Setups.
+- Die Klänge sind Ausgangspunkte: Klangfarbe und Lautstärke müssen nach Gehör angepasst werden (Werte im Block «SYNTH» und «HAM_PRESET»).
+- Bestehende Setups, die «Synth-Bass» oder «Strings» verwenden, nutzen beim Übernehmen die neuen Klänge.
+
+### v1.24.0 – Keyboard-Setup: Setups, Zonen, Layer, MIDI
+- Neu im Song (Sound-Setup, Button «Keyboard-Setup bearbeiten») und im Auftrittsmodus (Leiste unter dem Song-Kopf): mehrere **Setups pro Song** (z. B. Strophe, Refrain, Solo), mit ‹ › umschalten, ohne den Song zu verlassen.
+- **Zonen** mit Bereich Von–Bis, Oktavlage (−2 … +2) und Lautstärke. Überlappende Zonen schichten sich.
+- **Layer:** pro Zone beliebig viele Klänge (Klavier, Orgel, Hammond) gleichzeitig.
+- **MIDI-Eingang** über Web MIDI (Chrome auf Android und Desktop; auf iPhone/iPad nicht verfügbar). «Klang & MIDI» startet den Klang und verbindet die Geräte. Sustain-Pedal (CC 64) und Panic (CC 123) werden unterstützt.
+- Tastatur zum Testen im Auftrittsmodus: A W S E D F T G Z H U J K (ab C3), Pfeiltasten wechseln Songs.
+- Bestehende Songs werden automatisch übernommen: Split, Links und Rechts ergeben das erste Setup «Standard».
 ### v1.23.2 – Zeitleiste immer fixiert
 - Die Karte «Akkord-Zeitleiste» bleibt jetzt immer oben stehen, auch solange noch keine Wechsel eingeklopft sind (Hinweistext gekürzt).
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-Zx5INlvETP/weLqRHHc725pC+koZ751h6STWyWFaFxw='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-lf9TE/d/ToH/8fAt64pQ6bwOmf+ri4McbuNxwTTNAeg='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#121416">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -412,6 +412,13 @@ table.lex tr.lexk td{border-top:0;padding-top:0}
 .bsug select{width:auto;min-height:34px;padding:4px 8px}
 .ssound{font-size:1rem;color:var(--accent);font-weight:600;margin:2px 0 8px;display:flex;flex-wrap:wrap;gap:4px 12px}
 .ssound span{color:var(--muted);font-weight:400}
+.kbdbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.kbdbar .kbdname{font-weight:600;max-width:100%}
+.kbdbar button.on{border-color:var(--accent)}
+.kbdt select,.kbdt input[type=text]{max-width:100%}
+.kbdt td{vertical-align:top;padding:4px 6px 4px 0}
+.chk{display:inline-flex;align-items:center;gap:4px;margin:0 10px 4px 0;white-space:nowrap}
+#kbdLast{font-weight:600}
 #abcOut .bcur,#abcOut .bcur path{fill:var(--accent)!important;stroke:var(--accent)}
 #abcOut .bsel,#abcOut .bsel path{fill:#2b7bd8!important}
 #abcOut .abcjs-note,#abcOut .abcjs-rest{cursor:pointer}
@@ -578,7 +585,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.23.2';
+const APP_VERSION = '1.25.0';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -698,6 +705,7 @@ function newSong(p = {}) {
     loop:{ a:null, b:null },
     grid:{ offset:null, beats:4 },   // Takt-Raster (v1.4.0): Zeitpunkt der ersten «1» im Audio (s) + Schläge pro Takt; Tempo = BPM
     sound:{ split:'', left:'', right:'', drawbars:'', notes:'' },
+    kbd:null,                // Keyboard-Setup (v1.24.0): {cur, setups:[{id,name,zones:[{id,name,on,lo,hi,oct,vol,layers:[…]}]}]}; ohne Eintrag wird es aus «sound» abgeleitet
     audioShift:0,            // Tonhöhe des Playbacks in Halbtönen (v1.6.0)
     groove:'rock',           // Drum-Groove zum Mitspielen (v1.12.0)
     tl:{ ev:[] },            // Akkord-Zeitleiste (v1.23.0): [[Sekunde im Audio, Akkord], …] – wie Chordify, selbst eingeklopft
@@ -767,6 +775,7 @@ function cleanSong(r) {
       dyn: ['', 'leise', 'mittel', 'voll'].includes(x.dyn) ? x.dyn : '', role: FORM_ROLES.includes(x.role) ? x.role : '', note:str(x.note, 120) })),
     countBy: str(r.countBy, 60), ending: str(r.ending, 120),
     rnotes: (Array.isArray(r.rnotes) ? r.rnotes : []).filter(x => x && typeof x === 'object' && x.text).slice(0, 200).map(x => ({ id: typeof x.id === 'string' && /^[\w-]{1,40}$/.test(x.id) ? x.id : uid(), d: /^\d{4}-\d{2}-\d{2}$/.test(x.d) ? x.d : new Date().toISOString().slice(0, 10), text:str(x.text, 500), done:!!x.done })),
+    kbd: cleanKbd(r.kbd),
     sound: { split:str(r.sound && r.sound.split, 12), left:str(r.sound && r.sound.left, 60), right:str(r.sound && r.sound.right, 60), drawbars:String((r.sound && r.sound.drawbars) || '').replace(/[^0-8]/g, '').slice(0, 9), notes:str(r.sound && r.sound.notes, 300) },
     marks: (Array.isArray(r.marks) ? r.marks : []).filter(m => m && typeof m.t === 'number' && isFinite(m.t) && m.t >= 0).slice(0, 60)
       .map(m => ({ id: typeof m.id === 'string' && /^[\w-]{1,40}$/.test(m.id) ? m.id : uid(), name: str(m.name, 40) || 'Abschnitt', t: m.t })).sort((a, b) => a.t - b.t),
@@ -1752,6 +1761,17 @@ function bassSuggest(song, style) {
    vom Service Worker zwischengespeichert (offline verfügbar). */
 const SND_INST = { piano:'Klavier', organ:'Orgel (leise)', guitar:'Gitarre', hammond:'Hammond' };
 const midiHz = m => 440 * Math.pow(2, (m - 69) / 12);
+// v1.25.0: Synthese-Klänge (ohne Samples). atk/pk/dec/rel = Hüllkurve, lp = Tiefpass [Start, Ziel] Hz, parts = Teiltöne [Wellenform, Frequenz, Pegel]
+const SYNTH = {
+  epiano:    { atk:.004, pk:.8, dec:[.9,.3], rel:.15, lp:[6000,6000], parts:f => [['sine',f,1],['sine',2*f,.18],['triangle',4*f,.05]] },
+  wurli:     { atk:.003, pk:.7, dec:[.35,.15], rel:.12, lp:[4000,3000], parts:f => [['triangle',f,.9],['sine',2*f,.2]] },
+  bass:      { atk:.005, pk:.9, dec:[2.5,.7], rel:.08, lp:[2400,500], parts:f => [['sawtooth',f,.6],['sine',f/2,.6]] },
+  bassPluck: { atk:.003, pk:.9, dec:[.25,.1], rel:.1, lp:[1400,300], parts:f => [['sawtooth',f,.6],['sine',f/2,.5]] },
+  strings:   { atk:.3, pk:.45, dec:null, rel:.3, lp:[2800,2800], parts:f => [['sawtooth',f*.994,.25],['sawtooth',f,.25],['sawtooth',f*1.006,.25]] },
+  choir:     { atk:.45, pk:.5, dec:null, rel:.4, lp:[1300,1300], parts:f => [['sine',f,1],['sine',2*f,.4],['sine',3*f,.2]] }
+};
+// Hammond-Registrierungen als Startwerte (9 Zugriegel 0–8); «Hammond» selbst folgt dem Sound-Setup des Songs
+const HAM_PRESET = { hammondJ:'806000000', hammondB:'888888000' };
 const Sound = {
   ctx:null, smp:{ piano:new Map(), organ:new Map() }, loading:new Map(), voices:[],
   inst() { const v = LS.get('instr'); return SND_INST[v] ? v : 'piano'; },
@@ -1784,7 +1804,7 @@ const Sound = {
       const st = Math.max(t0, c.currentTime);
       if (inst === 'piano') { g.gain.setValueAtTime(vol * 1.6, st); g.gain.setTargetAtTime(0, end, 0.25); }
       else { g.gain.setValueAtTime(0, st); g.gain.linearRampToValueAtTime(vol * 1.5, st + 0.06); g.gain.setValueAtTime(vol * 1.5, end); g.gain.setTargetAtTime(0, end, 0.12); }
-      src.connect(g); src.start(st); src.stop(end + 1.5); return;
+      src.connect(g); src.start(st); src.stop(end + 1.5); g._srcs = [src]; return g;
     }
     if (inst === 'guitar') {   // Karplus-Strong
       const sr = c.sampleRate, f = midiHz(m), N = Math.max(2, Math.round(sr / f)), len = Math.floor(sr * Math.min(4, dur + 1.2)), d = new Float32Array(len);
@@ -1794,10 +1814,11 @@ const Sound = {
       for (let i = N; i < len; i++) d[i] = damp * 0.5 * (d[i - N] + d[Math.max(0, i - N - 1)]);
       let pk = 1e-6; for (let i = 0; i < len; i++) pk = Math.max(pk, Math.abs(d[i])); for (let i = 0; i < len; i++) d[i] /= pk;
       const b = c.createBuffer(1, len, sr); b.copyToChannel(d, 0); const src = c.createBufferSource(); src.buffer = b;
-      g.gain.setValueAtTime(vol * 1.4, t0); g.gain.setTargetAtTime(0, end, 0.08); src.connect(g); src.start(t0); src.stop(end + 0.6); return;
+      g.gain.setValueAtTime(vol * 1.4, t0); g.gain.setTargetAtTime(0, end, 0.08); src.connect(g); src.start(t0); src.stop(end + 0.6); g._srcs = [src]; return g;
     }
+    if (SYNTH[inst]) return this.synth(inst, m, t0, end, vol, g);
     // Hammond: Registerzüge als Teiltöne über f/2 (16′=1, 5⅓′=3, 8′=2, 4′=4, 2⅔′=6, 2′=8, 1⅗′=10, 1⅓′=12, 1′=16), 3 dB je Stufe
-    const draw = /^[0-8]{9}$/.test(this.drawbars || '') ? this.drawbars : '888000000', H = [1, 3, 2, 4, 6, 8, 10, 12, 16], amps = new Array(17).fill(0);
+    const draw = HAM_PRESET[inst] || (/^[0-8]{9}$/.test(this.drawbars || '') ? this.drawbars : '888000000'), H = [1, 3, 2, 4, 6, 8, 10, 12, 16], amps = new Array(17).fill(0);
     [...draw].forEach((v, i) => { if (+v) amps[H[i]] += Math.pow(10, (+v - 8) * 3 / 20); });
     const key = 'hm' + draw; this._pw = this._pw || {}; if (!this._pw[key] || this._pwCtx !== c) { this._pwCtx = c; this._pw = {}; this._pw[key] = c.createPeriodicWave(new Float32Array(17), new Float32Array(amps), { disableNormalization:false }); }
     const o = c.createOscillator(), lfo = c.createOscillator(), lg = c.createGain(); o.setPeriodicWave(this._pw[key]); o.frequency.value = midiHz(m) / 2;
@@ -1808,8 +1829,35 @@ const Sound = {
     nz.buffer = nb; const ng = c.createGain(); ng.gain.value = vol * 0.25; nz.connect(ng); ng.connect(g);   // Tastenklick
     g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol * 0.9, t0 + 0.008); g.gain.setValueAtTime(vol * 0.9, end); g.gain.setTargetAtTime(0, end, 0.02);
     o.connect(g); pc.connect(pg); pg.connect(g);
-    [o, lfo, pc].forEach(x => { x.start(t0); x.stop(end + 0.3); }); nz.start(t0);
+    [o, lfo, pc].forEach(x => { x.start(t0); x.stop(end + 0.3); }); nz.start(t0); g._srcs = [o, lfo, pc, nz]; return g;
   },
+  // Synthese ohne Samples (v1.25.0): E-Piano, Wurlitzer, Synth-Bass, gezupfter Bass, Strings, Chor. Lizenzfrei und klein;
+  // Klangfarbe nach Gehör anpassen (Parameter im Block SYNTH). Oszillatoren plus Tiefpass mit Hüllkurve.
+  synth(inst, m, t0, end, vol, g) {
+    const c = this.ctx, P = SYNTH[inst], f = midiHz(m), srcs = [];
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.8;
+    lp.frequency.setValueAtTime(P.lp[0], t0); lp.frequency.setTargetAtTime(P.lp[1], t0, 0.25); lp.connect(g);
+    const add = (type, hz, gain) => { const o = c.createOscillator(), og = c.createGain(); o.type = type; o.frequency.value = hz; og.gain.value = gain; o.connect(og); og.connect(lp); o.start(t0); srcs.push(o); };
+    P.parts(f).forEach(([type, hz, gain]) => add(type, hz, gain));
+    const peak = vol * P.pk * 0.9;
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(peak, t0 + P.atk);
+    if (P.dec) g.gain.setTargetAtTime(peak * P.dec[1], t0 + P.atk, P.dec[0]);
+    g.gain.setTargetAtTime(0, end, P.rel);
+    srcs.forEach(o => o.stop(end + P.rel * 6 + 0.2));
+    g._srcs = srcs; return g;
+  },
+  // Live-Ton (v1.24.0): hält, bis rel() ihn ausklingen lässt. Gibt ein Promise auf den Ausgang zurück; live gespielte Töne
+  // zählen nicht zu Sound.stop() (Akkord-Vorhören), damit ein Akkord-Tippen den gespielten Ton nicht abwürgt.
+  live(inst, m, vol) {
+    if (!this.ctx) return Promise.resolve(null);
+    return this.note(inst, m, this.ctx.currentTime, 60, vol).then(g => { if (g) this.voices = this.voices.filter(x => x !== g); return g; });
+  },
+  rel(g) {
+    const c = this.ctx; if (!c || !g) return; const t = c.currentTime;
+    g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.setTargetAtTime(0, t, 0.05);
+    (g._srcs || []).forEach(s => { try { s.stop(t + 0.3); } catch (e) {} });
+  },
+  release(p) { return p.then(g => this.rel(g)).catch(() => {}); },
   // Akkord abspielen: zuerst zusammen, danach (optional) einzeln aufsteigend, damit man die Töne hört
   async chord(midis, opt) {
     const o = Object.assign({ inst:this.inst(), arp:true }, opt || {}), c = this.ac(); if (!c || !midis.length) return;
@@ -1820,6 +1868,117 @@ const Sound = {
     if (o.arp) ms.forEach((m, i) => this.note(o.inst, m, t + 1.9 + i * 0.42, 0.5, 0.3));
   }
 };
+
+/* ---------- Keyboard-Setup (v1.24.0) ----------
+   Pro Song mehrere Setups (z. B. Strophe, Refrain, Solo). Ein Setup hat Zonen mit Tastenbereich (Von–Bis), Oktavlage,
+   Lautstärke und mehreren Klängen («Layer»), die gleichzeitig klingen. Überlappen sich Zonen, schichten sie sich.
+   Eingang: MIDI über Web MIDI (Chrome auf Android und Desktop) oder die Tastatur (A–Ö) zum Testen. */
+const KEY_INST = { piano:'Klavier', epiano:'E-Piano', wurli:'Wurlitzer', organ:'Orgel (leise)', hammond:'Hammond', hammondJ:'Hammond Jazz', hammondB:'Hammond hell', bass:'Synth-Bass', bassPluck:'Bass gezupft', strings:'Strings', choir:'Chor' };
+const KBD_MAX_SETUPS = 12, KBD_MAX_ZONES = 6, KBD_MAX_LAYERS = 4;
+const KBD_PC = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
+// «C3», «F#3», «Bb2» → MIDI-Nummer (21–108) oder null
+function parseNote(s) {
+  const m = String(s || '').trim().match(/^([A-Ga-g])([#♯b♭]?)(-?\d)$/); if (!m) return null;
+  const pc = KBD_PC[m[1].toUpperCase()] + (/[#♯]/.test(m[2]) ? 1 : /[b♭]/.test(m[2]) ? -1 : 0);
+  const v = (+m[3] + 1) * 12 + pc; return v >= 21 && v <= 108 ? v : null;
+}
+const kbdName = n => NOTE_NAMES[n % 12] + (Math.floor(n / 12) - 1);   // 60 → C4
+function cleanKbd(r) {
+  if (!r || typeof r !== 'object' || !Array.isArray(r.setups)) return null;
+  const note = v => Number.isInteger(v) && v >= 21 && v <= 108 ? v : null;
+  const id = v => typeof v === 'string' && /^[\w-]{1,40}$/.test(v) ? v : uid();
+  const setups = r.setups.filter(x => x && typeof x === 'object').slice(0, KBD_MAX_SETUPS).map(x => ({
+    id: id(x.id), name: String(x.name || 'Setup').slice(0, 40),
+    zones: (Array.isArray(x.zones) ? x.zones : []).filter(z => z && typeof z === 'object').slice(0, KBD_MAX_ZONES).map(z => {
+      let lo = note(z.lo), hi = note(z.hi); if (lo == null) lo = 21; if (hi == null) hi = 108; if (lo > hi) [lo, hi] = [hi, lo];
+      return { id: id(z.id), name: String(z.name || 'Zone').slice(0, 30), on: !!z.on, lo, hi,
+        oct: [-2, -1, 0, 1, 2].includes(z.oct) ? z.oct : 0, vol: typeof z.vol === 'number' && z.vol >= 0 && z.vol <= 1 ? z.vol : 0.8,
+        layers: (Array.isArray(z.layers) ? z.layers : []).filter(k => Object.prototype.hasOwnProperty.call(KEY_INST, k)).slice(0, KBD_MAX_LAYERS) };
+    }) }));
+  if (!setups.length) return null;
+  return { cur: Number.isInteger(r.cur) && r.cur >= 0 && r.cur < setups.length ? r.cur : 0, setups };
+}
+const KbdSetup = {
+  zone(o = {}) { return Object.assign({ id: uid(), name: 'Zone', on: true, lo: 48, hi: 84, oct: 0, vol: 0.8, layers: ['piano'] }, o); },
+  // Altes Sound-Feld (Split, Links, Rechts) als erstes Setup übernehmen, damit bestehende Songs ohne Handarbeit funktionieren
+  fromSound(o = {}) {
+    const instFor = s => /hammond/i.test(s || '') ? 'hammond' : /orgel/i.test(s || '') ? 'organ' : /synth|moog/i.test(s || '') ? 'bass' : /bass/i.test(s || '') ? 'bassPluck' : /strings/i.test(s || '') ? 'strings' : /wurli/i.test(s || '') ? 'wurli' : /rhodes|e-piano/i.test(s || '') ? 'epiano' : 'piano';
+    const sp = parseNote(o.split), zones = [];
+    if (sp && sp > 21 && sp < 108) zones.push(this.zone({ name:'Links', lo:21, hi:sp - 1, layers:[instFor(o.left)] }), this.zone({ name:'Rechts', lo:sp, hi:108, layers:[instFor(o.right)] }));
+    else zones.push(this.zone({ name:'Rechts', lo:21, hi:108, layers:[instFor(o.right)] }));
+    return { cur: 0, setups: [{ id: uid(), name: 'Standard', zones }] };
+  },
+  get(song) { if (!song.kbd) song.kbd = this.fromSound(song.sound); return song.kbd; },
+  active(song) { const k = this.get(song); return k.setups[Math.min(k.cur, k.setups.length - 1)]; },
+  // Welche Klänge spielen bei dieser Taste? Liefert je Zone und Layer einen Eintrag.
+  voices(setup, n, vel = 100) {
+    const out = []; if (!setup) return out;
+    setup.zones.forEach((z, zi) => {
+      if (!z.on || n < z.lo || n > z.hi) return;
+      const m = Math.max(0, Math.min(127, n + 12 * z.oct));
+      z.layers.forEach(inst => out.push({ zi, inst, m, vol: (vel / 127) * z.vol }));
+    });
+    return out;
+  },
+  step(song, d) { const k = this.get(song), n = k.setups.length; k.cur = (k.cur + d + n) % n; Store.touch(song); }
+};
+// MIDI-Eingang und Tastatur-Test: Stimmen je Taste merken, damit das Loslassen den richtigen Ton beendet
+const Keys = {
+  access: null, pedal: false, held: new Map(), sustained: [], status: 'nicht verbunden', lastTxt: '',
+  async enable() {   // Button «Klang & MIDI»: Klang startet erst nach einer Tippgeste
+    Sound.ac();
+    if (!navigator.requestMIDIAccess) { this.setStatus('Web MIDI fehlt – Chrome auf Android oder Desktop nutzen'); return; }
+    if (!this.access) {
+      try { this.access = await navigator.requestMIDIAccess({ sysex:false }); this.access.onstatechange = () => this.attach(); }
+      catch (e) { this.setStatus('MIDI verweigert: ' + e.message); return; }
+    }
+    this.attach();
+  },
+  attach() {
+    const ins = [...this.access.inputs.values()];
+    ins.forEach(i => { i.onmidimessage = ev => this.onMsg(ev.data); });
+    this.setStatus(ins.length ? ins.length + ' Eingang/Eingänge: ' + ins.map(i => i.name).join(', ') : 'Kein MIDI-Gerät erkannt');
+  },
+  setStatus(t) { this.status = t; const el = $('#kbdMidi'); if (el) el.textContent = t; const b = $('#kbdOnBtn'); if (b && Sound.ctx) b.classList.add('on'); },
+  onMsg(d) {
+    const cmd = d[0] & 0xF0;
+    if (cmd === 0x90 && d[2] > 0) this.on(d[1], d[2]);
+    else if (cmd === 0x80 || cmd === 0x90) this.off(d[1]);
+    else if (cmd === 0xB0 && d[1] === 64) this.setPedal(d[2] >= 64);
+    else if (cmd === 0xB0 && d[1] === 123) this.panic();
+  },
+  on(n, vel) {
+    if (!Sound.ctx) { toast('Erst «Klang & MIDI» drücken.'); return; }
+    const song = App.current(); if (!song) return;
+    const vs = KbdSetup.voices(KbdSetup.active(song), n, vel);
+    if (!this.held.has(n)) this.held.set(n, []);
+    vs.forEach(v => this.held.get(n).push(Sound.live(v.inst, v.m, 0.35 * v.vol)));
+    this.show(n, vs.length);
+  },
+  show(n, count) {
+    this.lastTxt = kbdName(n) + (count ? ' → ' + count + ' Klang/Klänge' : ' → keine Zone');
+    const el = $('#kbdLast'); if (el) el.textContent = this.lastTxt;
+  },
+  off(n) {
+    const arr = this.held.get(n); if (!arr) return; this.held.delete(n);
+    if (this.pedal) this.sustained.push(...arr); else arr.forEach(p => Sound.release(p));
+  },
+  setPedal(on) { this.pedal = on; if (!on) this.sustained.splice(0).forEach(p => Sound.release(p)); },
+  panic() { this.held.forEach(arr => arr.forEach(p => Sound.release(p))); this.held.clear(); this.sustained.splice(0).forEach(p => Sound.release(p)); }
+};
+// Tastatur zum Testen: A W S E D F T G Z H U J K (Oktave ab C3), Pfeile wechseln Songs
+const KEYMAP = { a:48, w:49, s:50, e:51, d:52, f:53, t:54, g:55, y:56, z:56, h:57, u:58, j:59, k:60, o:61, l:62, p:63, 'ö':64 };
+// Wird aus App.init() gebunden (nicht beim Laden), damit Startfehler wie gewohnt auf die Notseite führen
+function bindKeysKeyboard() {
+  document.addEventListener('keydown', e => {
+    if (e.repeat || !App.stage || ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    const n = KEYMAP[e.key.toLowerCase()]; if (n !== undefined) Keys.on(n, 100);
+  });
+  document.addEventListener('keyup', e => {
+    if (!App.stage || ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    const n = KEYMAP[e.key.toLowerCase()]; if (n !== undefined) Keys.off(n);
+  });
+}
 
 /* ---------- Drum-Groove zum Mitspielen (v1.12.0) ----------
    Synthetisches Schlagzeug (Bassdrum, Snare, Hi-Hat) im Songtempo – zum Üben der linken Hand «auf die Bassdrum».
@@ -2689,6 +2848,7 @@ const App = {
     document.addEventListener('input', e => this.onInput(e));
     document.addEventListener('change', e => this.onChange(e));
     document.addEventListener('keydown', e => this.onKey(e));
+    bindKeysKeyboard();
     document.addEventListener('pointerdown', e => this.onDragStart(e));
     // Suchfeld erst beim Antippen beschreibbar machen – so füllt der Browser dort keine gespeicherten Zugangsdaten ein
     const unlockQ = e => { const t = e.target; if (t && t.id === 'q' && t.readOnly) t.readOnly = false; };
@@ -2847,6 +3007,9 @@ const App = {
       case 'back': location.hash = this.lexFrom || '#/'; this.lexFrom = null; break;
       case 'lexicon': this.lexFrom = location.hash && location.hash !== '#/akkorde' ? location.hash : '#/'; location.hash = '#/akkorde'; break;
       case 'lexRoot': this.lexRoot = el.dataset.r; UI.lexicon(); break;
+      case 'kbdStep': if (song) { KbdSetup.step(song, Number(el.dataset.d)); Keys.panic(); if (this.stage) UI.stage(); } break;
+      case 'kbdEdit': if (song) Dialogs.kbdEdit(song); break;
+      case 'kbdOn': Keys.enable(); break;
       case 'inst': Sound.setInst(el.dataset.i); $$('[data-act=inst]').forEach(b => b.classList.toggle('on', b.dataset.i === el.dataset.i)); Sound.chord([60, 64, 67], { arp:false }); break;
       case 'lexRow': { const r = el.closest('tr'); r.classList.toggle('open'); break; }
       case 'filter': this.filter = el.dataset.f; if (Store.list(this.filter)) this.lastList = this.filter; else if (this.filter === 'lists') this.lastList = null; this.reorder = false; UI.counts(); UI.listItems(); { const sl = $('#songList'); if (sl) sl.scrollTop = 0; } break;
@@ -3318,6 +3481,7 @@ const UI = {
             </div>
             <label class="f"><span>Sound-Notizen (Effekte, Lautstärke, Wechsel im Song)</span><input type="text" id="sdNotes" maxlength="300" placeholder="z. B. Leslie schnell im Refrain, Bass etwas leiser" value="${esc(s.sound.notes)}" autocomplete="off"></label>
             <div id="drawOut"></div>
+            <div class="row" style="margin-top:8px"><button data-act="kbdEdit">Keyboard-Setup bearbeiten (Setups, Zonen, Layer, MIDI)</button></div>
             <datalist id="splitList"><option value="B2"><option value="C3"><option value="E3"><option value="F#3"><option value="G3"></datalist>
             <datalist id="leftList"><option value="Synth-Bass"><option value="E-Bass (Finger)"><option value="E-Bass (Pick)"><option value="Fretless-Bass"><option value="Kontrabass"><option value="Moog-Bass"></datalist>
             <datalist id="rightList"><option value="Hammond-Orgel"><option value="E-Piano (Rhodes)"><option value="E-Piano (Wurlitzer)"><option value="Klavier"><option value="Clavinet"><option value="Strings"><option value="Synth-Pad"><option value="Brass"></datalist>
@@ -3788,7 +3952,14 @@ const UI = {
       </div>
       <div class="ssub">${esc([s.artist, s.bpm ? s.bpm + ' BPM' : '', s.key ? 'Tonart ' + keyLabel(s) : '', s.transpose ? trLabel(s.transpose) : '', unchecked && !sh ? 'Akkorde ungeprüft' : ''].filter(Boolean).join(' · '))}</div>
       ${soundSummary(s) || s.sound.notes ? `<div class="ssound">${esc(soundSummary(s))}${s.sound.notes ? `<span>${esc(s.sound.notes)}</span>` : ''}</div>` : ''}
-      ${s.countBy || s.ending ? `<div class="scount">${s.countBy ? `<span>Einzählen: <b>${esc(s.countBy)}</b></span>` : ''}${s.ending ? `<span>Schluss: <b>${esc(s.ending)}</b></span>` : ''}</div>` : ''}
+      <div class="kbdbar" role="group" aria-label="Keyboard-Setup">
+        <button data-act="kbdStep" data-d="-1" aria-label="Vorheriges Keyboard-Setup">‹</button>
+        <button data-act="kbdEdit" class="kbdname" title="Keyboard-Setup bearbeiten">🎹 ${esc(KbdSetup.active(s).name)} <span class="small muted">${KbdSetup.get(s).cur + 1}/${KbdSetup.get(s).setups.length}</span></button>
+        <button data-act="kbdStep" data-d="1" aria-label="Nächstes Keyboard-Setup">›</button>
+        <button id="kbdOnBtn" data-act="kbdOn" class="${Sound.ctx ? 'on' : ''}" title="Klang starten und MIDI-Eingang verbinden">Klang &amp; MIDI</button>
+        <span id="kbdLast" class="small muted">${esc(Keys.lastTxt)}</span>
+      </div>
+      ${s.countBy || s.ending ? `<div class="scount">${s.countBy ?`<span>Einzählen: <b>${esc(s.countBy)}</b></span>` : ''}${s.ending ? `<span>Schluss: <b>${esc(s.ending)}</b></span>` : ''}</div>` : ''}
       ${s.form.length ? `<div class="sform">${s.form.map(x => `<span class="fc2 d-${esc(x.dyn || 'x')}" title="${esc([x.dyn, x.role, x.note].filter(Boolean).join(' · '))}"><b>${esc(x.sect || '?')}</b>${x.bars ? `<i>${x.bars}</i>` : ''}${x.role ? `<em>${esc(x.role)}</em>` : ''}</span>`).join('<span class="farr">›</span>')}</div>` : ''}
       <div class="sbody">${sh ? '<div class="vembed" id="stageSheet"></div>' : `
         <div class="cpwrap" id="stageChords"></div>`}
@@ -3816,6 +3987,73 @@ function statusBadge(s) {
 /* ---------- Dialoge ---------- */
 const Dialogs = {
   taps:[],
+  // v1.24.0: Keyboard-Setup bearbeiten – Setups anlegen/kopieren/löschen, Zonen mit Bereich, Oktave, Lautstärke und Klängen (Layer)
+  kbdEdit(song) {
+    const d = $('#dlg'); d.classList.add('big');
+    const noteOpts = sel => Array.from({ length: 88 }, (_, i) => i + 21).map(n => `<option value="${n}" ${n === sel ? 'selected' : ''}>${kbdName(n)}</option>`).join('');
+    const draw = () => {
+      const k = KbdSetup.get(song), s = k.setups[k.cur];
+      d.innerHTML = `<form id="kbdForm" novalidate><h2>Keyboard-Setup · ${esc(song.title)}</h2>
+        <div class="row" style="margin-bottom:8px">
+          <select id="kbdSetSel" aria-label="Setup wählen">${k.setups.map((x, i) => `<option value="${i}" ${i === k.cur ? 'selected' : ''}>${i + 1}. ${esc(x.name)}</option>`).join('')}</select>
+          <input type="text" id="kbdSetName" class="grow" maxlength="40" value="${esc(s.name)}" aria-label="Name des Setups">
+          <button type="button" data-v="setAdd" ${k.setups.length >= KBD_MAX_SETUPS ? 'disabled' : ''}>+ Setup</button>
+          <button type="button" data-v="setDup">Kopieren</button>
+          <button type="button" class="danger" data-v="setDel" ${k.setups.length <= 1 ? 'disabled' : ''}>Löschen</button>
+        </div>
+        <div class="row" style="margin-bottom:8px">
+          <button type="button" data-v="sound" class="primary">Klang &amp; MIDI aktivieren</button>
+          <span class="small" id="kbdMidi">${esc(Keys.status)}</span>
+        </div>
+        <table class="kbdt"><thead><tr class="small"><th>An</th><th>Zone</th><th>Von</th><th>Bis</th><th>Oktave</th><th>Lautst.</th><th>Klänge (mehrere = Layer)</th><th></th></tr></thead><tbody>
+        ${s.zones.map((z, i) => `<tr data-i="${i}">
+          <td><input type="checkbox" data-f="on" ${z.on ? 'checked' : ''} aria-label="Zone an"></td>
+          <td><input type="text" data-f="name" maxlength="30" value="${esc(z.name)}" size="8"></td>
+          <td><select data-f="lo" aria-label="Von">${noteOpts(z.lo)}</select></td>
+          <td><select data-f="hi" aria-label="Bis">${noteOpts(z.hi)}</select></td>
+          <td><select data-f="oct" aria-label="Oktave">${[-2, -1, 0, 1, 2].map(o => `<option value="${o}" ${o === z.oct ? 'selected' : ''}>${o > 0 ? '+' : ''}${o}</option>`).join('')}</select></td>
+          <td><input type="range" min="0" max="1" step="0.05" data-f="vol" value="${z.vol}" aria-label="Lautstärke"></td>
+          <td>${Object.entries(KEY_INST).map(([kk, v]) => `<label class="chk"><input type="checkbox" data-f="layer" data-k="${kk}" ${z.layers.includes(kk) ? 'checked' : ''}>${v}</label>`).join('')}</td>
+          <td><button type="button" class="ghost danger" data-v="zoneDel" data-i="${i}" aria-label="Zone löschen">✕</button></td></tr>`).join('')}
+        </tbody></table>
+        <div class="row" style="margin-top:8px"><button type="button" data-v="zoneAdd" ${s.zones.length >= KBD_MAX_ZONES ? 'disabled' : ''}>+ Zone</button></div>
+        <p class="small muted">Zonen mit überlappendem Bereich schichten sich. Mehrere Häkchen bei einer Zone = mehrere Klänge gleichzeitig. Die Lautstärke gilt für alle Klänge der Zone.</p>
+        <div class="actions"><button type="submit" class="primary">Fertig</button></div></form>`;
+    };
+    const save = () => { Store.touch(song); if (App.stage) UI.stage(); };
+    draw();
+    d.onsubmit = e => { e.preventDefault(); d.close(); };
+    d.addEventListener('close', () => { d.classList.remove('big'); d.onclick = d.onchange = d.oninput = d.onsubmit = null; if (App.stage) UI.stage(); }, { once:true });
+    d.onclick = e => {
+      const b = e.target.closest('[data-v]'); if (!b || !d.contains(b)) return;
+      const k = KbdSetup.get(song), zi = b.dataset.i === undefined ? -1 : +b.dataset.i;
+      switch (b.dataset.v) {
+        case 'setAdd': k.setups.push({ id: uid(), name: 'Setup ' + (k.setups.length + 1), zones: [KbdSetup.zone({ name:'Zone 1' })] }); k.cur = k.setups.length - 1; break;
+        case 'setDup': { const c = JSON.parse(JSON.stringify(k.setups[k.cur])); c.id = uid(); c.name = c.name + ' (Kopie)'; k.setups.splice(k.cur + 1, 0, c); k.cur++; break; }
+        case 'setDel': if (k.setups.length > 1 && confirm('Setup «' + k.setups[k.cur].name + '» löschen?')) { k.setups.splice(k.cur, 1); k.cur = Math.max(0, k.cur - 1); } else return; break;
+        case 'zoneAdd': k.setups[k.cur].zones.push(KbdSetup.zone({ name: 'Zone ' + (k.setups[k.cur].zones.length + 1) })); break;
+        case 'zoneDel': k.setups[k.cur].zones.splice(zi, 1); break;
+        case 'sound': Keys.enable(); return;
+        default: return;
+      }
+      save(); draw();
+    };
+    d.onchange = d.oninput = e => {
+      const t = e.target, k = KbdSetup.get(song), s = k.setups[k.cur];
+      if (t.id === 'kbdSetSel') { k.cur = +t.value; save(); draw(); return; }
+      if (t.id === 'kbdSetName') { s.name = t.value.trim().slice(0, 40) || 'Setup'; save(); return; }
+      const row = t.closest('tr[data-i]'); if (!row) return;
+      const z = s.zones[+row.dataset.i], f = t.dataset.f; if (!z || !f) return;
+      if (f === 'on') z.on = t.checked;
+      else if (f === 'name') z.name = t.value.slice(0, 30);
+      else if (f === 'layer') z.layers = [...row.querySelectorAll('[data-f=layer]:checked')].map(x => x.dataset.k).slice(0, KBD_MAX_LAYERS);
+      else if (f === 'lo' || f === 'hi') { z[f] = +t.value; if (z.lo > z.hi) { [z.lo, z.hi] = [z.hi, z.lo]; draw(); } }
+      else if (f === 'oct') z.oct = +t.value;
+      else if (f === 'vol') z.vol = +t.value;
+      save();
+    };
+    if (!d.open) d.showModal();
+  },
   // v1.23.0: Akkord-Zeitleiste bearbeiten – Zeit/Akkord ändern, auf aktuelle Position setzen, löschen, einfügen, verschieben, am Takt-Raster einrasten
   tlEdit(song) {
     const d = $('#dlg'); d.classList.add('big');
