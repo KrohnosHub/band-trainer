@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-vzTZy5877w+X3gaQJwi3vUFGtHR1wpXrTt9zUauU+lU='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-8FesBcIUYeQgvW9GSqRKFHlOd0N2IQva4mwEZX5S5pQ='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#121416">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -617,7 +617,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.26.0';
+const APP_VERSION = '1.27.0';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -850,6 +850,19 @@ function listsFromStatus(songs) {
 }
 // v1.21.0: zuletzt geöffnete Songs (alle Geräte) – { songId: Zeitpunkt }, nur die letzten 14 Tage
 const RECENT_DAYS = 14;
+// Vorlagen für Keyboard-Setups (v1.27.0): synchronisiert wie Listen, Löschmarke «tpl:<id>»
+function cleanTpls(arr) {
+  if (!Array.isArray(arr)) return [];
+  const seen = new Set(), out = [];
+  for (const t of arr) {
+    if (!t || typeof t !== 'object' || typeof t.id !== 'string' || !/^[\w-]{1,40}$/.test(t.id) || seen.has(t.id)) continue;
+    const c = cleanKbd({ cur: 0, setups: [t.setup] }); if (!c) continue;
+    seen.add(t.id);
+    out.push({ id: t.id, name: String(t.name || c.setups[0].name).slice(0, 40), setup: c.setups[0],
+      created: typeof t.created === 'number' && isFinite(t.created) ? t.created : 0, updatedAt: typeof t.updatedAt === 'number' && isFinite(t.updatedAt) ? t.updatedAt : 0 });
+  }
+  return out.slice(0, 30);
+}
 function cleanRecent(r) { const out = {}, cut = Date.now() - RECENT_DAYS * 86400000; if (r && typeof r === 'object') for (const [id, t] of Object.entries(r)) if (typeof t === 'number' && isFinite(t) && t > cut && id.length < 80 && !UNSAFE_KEYS.has(id)) out[id] = t; return out; }
 function cleanData(raw) {
   raw = raw && typeof raw === 'object' ? raw : {};
@@ -863,7 +876,8 @@ function cleanData(raw) {
     lists: Array.isArray(raw.lists) ? (() => { const seen = new Set(); return raw.lists.filter(l => l && typeof l === 'object').map(cleanList).filter(l => !seen.has(l.id) && seen.add(l.id)); })() : null,
     settings: { theme: st.theme === 'light' ? 'light' : 'dark', chordSize:size(st.chordSize), stageSize:size(st.stageSize), countIn:!!st.countIn, follow:st.follow !== false, lyrics:st.lyrics !== false, bassSize: typeof st.bassSize === 'number' && isFinite(st.bassSize) ? Math.min(1.6, Math.max(0.4, st.bassSize)) : 0.7 },
     settingsAt: typeof raw.settingsAt === 'number' && isFinite(raw.settingsAt) ? raw.settingsAt : 0,
-    recent: cleanRecent(raw.recent)
+    recent: cleanRecent(raw.recent),
+    kbdTpl: cleanTpls(raw.kbdTpl)
   };
 }
 function seedData() {
@@ -874,7 +888,7 @@ function seedData() {
   songs.push(newSong({ id:'demo-blues', title:'Demo: 12-Takt-Blues in A', artist:'Eigenes Übungsbeispiel (kein echter Song)', bpm:100, key:'A', status:'demo', isDemo:true, updatedAt:0,
     notes:'Generisches Beispiel, um Akkord- und Bassanzeige zu zeigen. Links: Grundton–Quinte in Halben. Rechts: Dominantseptakkorde.',
     chords:DEMO_CHORDS, bassAbc:DEMO_ABC }));
-  return { schema:SCHEMA, songs, lists:listsFromStatus(songs), deleted:{}, settings:Object.assign({}, DEF_SETTINGS), settingsAt:0 };
+  return { schema:SCHEMA, songs, lists:listsFromStatus(songs), kbdTpl:[], deleted:{}, settings:Object.assign({}, DEF_SETTINGS), settingsAt:0 };
 }
 
 /* Zusammenführen zweier Stände (lokal/Drive/Import): pro Song gewinnt das neuere updatedAt,
@@ -928,13 +942,19 @@ function mergeData(a, b) {
   for (const l of lm.values()) { const t = deleted['list:' + l.id]; if (t != null) { if (t >= (l.updatedAt || 0)) continue; delete deleted['list:' + l.id]; } lists.push(l); }
   const ord = new Map([...(a.lists || []), ...(b.lists || [])].map((l, i) => [l.id, i]));
   lists.sort((p, q) => ((p.created || 0) - (q.created || 0)) || (ord.get(p.id) - ord.get(q.id)));
+  // Vorlagen: pro Vorlage das neuere updatedAt; Löschmarke «tpl:<id>» wie bei Listen
+  const tm = new Map();
+  for (const t of [...(a.kbdTpl || []), ...(b.kbdTpl || [])]) { const c = tm.get(t.id); if (!c || (t.updatedAt || 0) > (c.updatedAt || 0)) tm.set(t.id, JSON.parse(JSON.stringify(t))); }
+  const kbdTpl = [];
+  for (const t of tm.values()) { const td = deleted['tpl:' + t.id]; if (td != null) { if (td >= (t.updatedAt || 0)) continue; delete deleted['tpl:' + t.id]; } kbdTpl.push(t); }
+  kbdTpl.sort((p, q) => ((p.created || 0) - (q.created || 0)) || (p.id < q.id ? -1 : p.id > q.id ? 1 : 0));
   const bNewer = (b.settingsAt || 0) > (a.settingsAt || 0);
   const recent = cleanRecent(a.recent); for (const [id, t] of Object.entries(cleanRecent(b.recent))) recent[id] = Math.max(recent[id] || 0, t);
-  return { songs, lists, deleted, settings:Object.assign({}, DEF_SETTINGS, bNewer ? b.settings : a.settings), settingsAt:Math.max(a.settingsAt || 0, b.settingsAt || 0), recent };
+  return { songs, lists, kbdTpl, deleted, settings:Object.assign({}, DEF_SETTINGS, bNewer ? b.settings : a.settings), settingsAt:Math.max(a.settingsAt || 0, b.settingsAt || 0), recent };
 }
 /* Vergleichbare Textform (Schlüssel sortiert) – um zu erkennen, ob sich durch das Zusammenführen etwas geändert hat. */
 const canon = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, kk) => (o[kk] = x[kk], o), {}) : x);
-const canonData = d => canon({ songs:[...d.songs].sort((p, q) => p.id < q.id ? -1 : p.id > q.id ? 1 : 0), lists:(d.lists || []).map(cleanList), recent:cleanRecent(d.recent), deleted:d.deleted || {}, settings:d.settings, settingsAt:d.settingsAt || 0 });   // v1.21.0: auch Listen und «zuletzt geöffnet»
+const canonData = d => canon({ songs:[...d.songs].sort((p, q) => p.id < q.id ? -1 : p.id > q.id ? 1 : 0), lists:(d.lists || []).map(cleanList), kbdTpl:(d.kbdTpl || []).map(t => ({ id:t.id, name:t.name, setup:t.setup, created:t.created || 0, updatedAt:t.updatedAt || 0 })), recent:cleanRecent(d.recent), deleted:d.deleted || {}, settings:d.settings, settingsAt:d.settingsAt || 0 });   // v1.21.0: auch Listen und «zuletzt geöffnet»
 
 const Store = {
   data:null,
@@ -945,8 +965,10 @@ const Store = {
     const d = cleanData(raw);
     // Aus dem Prototyp übernommene Daten: bestätigte Titel ohne Prüfhinweis; Setlist-Reihenfolge ergänzen
     for (const s of d.songs) if ((s.id === 'seed-09' || s.id === 'seed-13') && /in der PDF-Liste abgeschnitten/.test(s.uncertain)) s.uncertain = '';
-    this.data = { schema:SCHEMA, songs:d.songs, lists:d.lists || listsFromStatus(d.songs), deleted:d.deleted, settings:d.settings, settingsAt:d.settingsAt, recent:d.recent || {} };
+    this.data = { schema:SCHEMA, songs:d.songs, lists:d.lists || listsFromStatus(d.songs), kbdTpl:d.kbdTpl || [], deleted:d.deleted, settings:d.settings, settingsAt:d.settingsAt, recent:d.recent || {} };
     let chg = false;
+    // Einmalig: Vorlagen aus der früheren gerätelokalen Ablage in die synchronisierten Daten übernehmen
+    try { const old = JSON.parse(LS.get('kbdTpl') || '[]'); if (Array.isArray(old) && old.length && !this.data.kbdTpl.length) { this.data.kbdTpl = cleanTpls(old.map((t, i) => ({ id: 'tpl-' + uid(), name: t.name, setup: t.setup, created: Date.now() + i, updatedAt: Date.now() + i }))); chg = true; } LS.set('kbdTpl', '[]'); } catch (e) { LS.set('kbdTpl', '[]'); }
     if (!LS.get('chordSeed1')) { const now = Date.now(); for (const x of this.data.songs) if (applySeedChords(x, now)) chg = true; LS.set('chordSeed1', '1'); }
     if (chg || (raw.schema || 1) < SCHEMA) this.persist();
   },
@@ -960,6 +982,10 @@ const Store = {
     for (const l of this.data.lists) if (l.songs.includes(id)) { l.songs = l.songs.filter(x => x !== id); l.updatedAt = Date.now(); }
     this.save();
   },
+  /* ----- Keyboard-Vorlagen (v1.27.0, geräteübergreifend) ----- */
+  tpls() { return this.data.kbdTpl || []; },
+  addTpl(name, setup) { const c = cleanKbd({ cur: 0, setups: [JSON.parse(JSON.stringify(setup))] }).setups[0]; delete c.id; const now = Date.now(); const t = { id: 'tpl-' + uid(), name: String(name || 'Setup').slice(0, 40), setup: c, created: now, updatedAt: now }; this.data.kbdTpl = [...this.tpls(), t].slice(-30); this.save(); return t; },
+  removeTpl(id) { this.data.kbdTpl = this.tpls().filter(t => t.id !== id); this.data.deleted['tpl:' + id] = Date.now(); this.save(); },
   /* ----- Listen ----- */
   list(id) { return this.data.lists.find(l => l.id === id); },
   listSongs(l) { return l ? l.songs.map(id => this.get(id)).filter(Boolean) : []; },
@@ -972,7 +998,7 @@ const Store = {
   removeList(id) { this.data.lists = this.data.lists.filter(l => l.id !== id); this.data.deleted['list:' + id] = Date.now(); this.save(); },
   setMembers(l, ids) { const want = new Set(ids); const nw = [...l.songs.filter(x => want.has(x)), ...ids.filter(x => !l.songs.includes(x))]; if (nw.join() !== l.songs.join()) { l.songs = nw; this.touchList(l); } },
   inList(l, songId, on) { const has = l.songs.includes(songId); if (on && !has) { l.songs.push(songId); this.touchList(l); } else if (!on && has) { l.songs = l.songs.filter(x => x !== songId); this.touchList(l); } },
-  snapshot() { return { songs:this.data.songs, lists:this.data.lists, deleted:this.data.deleted, settings:this.data.settings, settingsAt:this.data.settingsAt, recent:this.data.recent || {} }; },
+  snapshot() { return { songs:this.data.songs, lists:this.data.lists, kbdTpl:this.data.kbdTpl || [], deleted:this.data.deleted, settings:this.data.settings, settingsAt:this.data.settingsAt, recent:this.data.recent || {} }; },
   opened(id) {   // Song geöffnet → «zuletzt geöffnet» (höchstens einmal pro Stunde, damit nicht jeder Wechsel einen Abgleich auslöst)
     const r = this.data.recent || (this.data.recent = {}), now = Date.now();
     if (now - (r[id] || 0) < 3600000) return;
@@ -981,10 +1007,10 @@ const Store = {
   apply(m) {          // zusammengeführten Stand übernehmen; bestehende Song-Objekte bleiben dieselben (Player/Editor halten Referenzen)
     const byId = new Map(this.data.songs.map(s => [s.id, s]));
     this.data.songs = m.songs.map(n => { const cur = byId.get(n.id); if (!cur) return cleanSong(n); if (canon(cur) !== canon(n)) { for (const k of Object.keys(cur)) delete cur[k]; Object.assign(cur, cleanSong(n)); } return cur; });
-    this.data.lists = (m.lists || this.data.lists).map(cleanList); this.data.deleted = m.deleted; this.data.settings = Object.assign({}, DEF_SETTINGS, m.settings); this.data.settingsAt = m.settingsAt || 0; this.data.recent = cleanRecent(m.recent);
+    this.data.lists = (m.lists || this.data.lists).map(cleanList); this.data.kbdTpl = cleanTpls(m.kbdTpl || this.data.kbdTpl || []); this.data.deleted = m.deleted; this.data.settings = Object.assign({}, DEF_SETTINGS, m.settings); this.data.settingsAt = m.settingsAt || 0; this.data.recent = cleanRecent(m.recent);
     this.persist();
   },
-  payload() { return { app:'band-trainer', schema:SCHEMA, v:APP_VERSION, savedAt:new Date().toISOString(), songs:this.data.songs, lists:this.data.lists, deleted:this.data.deleted, settings:this.data.settings, settingsAt:this.data.settingsAt, recent:this.data.recent || {} }; }
+  payload() { return { app:'band-trainer', schema:SCHEMA, v:APP_VERSION, savedAt:new Date().toISOString(), songs:this.data.songs, lists:this.data.lists, kbdTpl:this.data.kbdTpl || [], deleted:this.data.deleted, settings:this.data.settings, settingsAt:this.data.settingsAt, recent:this.data.recent || {} }; }
 };
 
 /* Audiodateien (Stems), Notenblätter und deren Freihand-Notizen in IndexedDB (ein gemeinsamer Speicher, Schlüssel mit Präfix). */
@@ -4094,8 +4120,7 @@ const Dialogs = {
     const d = $('#dlg'); d.classList.add('big');
     const noteOpts = sel => Array.from({ length: 88 }, (_, i) => i + 21).map(n => `<option value="${n}" ${n === sel ? 'selected' : ''}>${kbdName(n)}</option>`).join('');
     const pct = v => Math.round(v * 100) + ' %';
-    const tplList = () => { try { const a = JSON.parse(LS.get('kbdTpl') || '[]'); return Array.isArray(a) ? a.slice(0, 20) : []; } catch (e) { return []; } };
-    const setTpls = a => LS.set('kbdTpl', JSON.stringify(a.slice(0, 20)));
+    const tplList = () => Store.tpls();
     const draw = () => {
       const k = KbdSetup.get(song), s = k.setups[k.cur], tpls = tplList();
       if (s.master == null) s.master = 1; if (s.mch == null) s.mch = 0; if (s.pedal == null) s.pedal = true;
@@ -4156,10 +4181,10 @@ const Dialogs = {
         case 'setDel': if (k.setups.length > 1 && confirm('Setup «' + s.name + '» löschen?')) { k.setups.splice(k.cur, 1); k.cur = Math.max(0, k.cur - 1); } else return; break;
         case 'zoneAdd': s.zones.push(KbdSetup.zone({ name: 'Zone ' + (s.zones.length + 1) })); break;
         case 'zoneDel': s.zones.splice(zi, 1); break;
-        case 'tplSave': { const c = JSON.parse(JSON.stringify(s)); delete c.id; const a = tplList(); a.unshift({ name: s.name, setup: c }); setTpls(a); toast('Vorlage «' + s.name + '» gespeichert.'); draw(); return; }
-        case 'tplUse': { const a = tplList(), t = a[+(d.querySelector('#kbdTplSel') || {}).value]; if (!t || k.setups.length >= KBD_MAX_SETUPS) return;
+        case 'tplSave': Store.addTpl(s.name, s); toast('Vorlage «' + s.name + '» gespeichert.'); draw(); return;
+        case 'tplUse': { const t = tplList()[+(d.querySelector('#kbdTplSel') || {}).value]; if (!t || k.setups.length >= KBD_MAX_SETUPS) return;
           const ns = cleanKbd({ cur: 0, setups: [t.setup] }).setups[0]; ns.id = uid(); ns.zones.forEach(z => z.id = uid()); k.setups.push(ns); k.cur = k.setups.length - 1; break; }
-        case 'tplDel': { const a = tplList(), i = +(d.querySelector('#kbdTplSel') || {}).value; if (!a[i]) return; a.splice(i, 1); setTpls(a); draw(); return; }
+        case 'tplDel': { const t = tplList()[+(d.querySelector('#kbdTplSel') || {}).value]; if (!t) return; Store.removeTpl(t.id); draw(); return; }
         case 'sound': Keys.enable(); return;
         default: return;
       }

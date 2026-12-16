@@ -112,6 +112,10 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.27.0 – Keyboard-Vorlagen geräteübergreifend
+- Keyboard-Vorlagen werden jetzt mit den übrigen Daten synchronisiert (Drive, mehrere Geräte) statt nur im Browser. Gelöschte Vorlagen bleiben über Löschmarken gelöscht.
+- Vorhandene Vorlagen vom Browser werden beim ersten Start automatisch übernommen.
+
 ### v1.26.0 – Keyboard-Setup: Mixer, Halbton, Anschlag, MIDI-Filter, Vorlagen
 - **Mixer:** Gesamtregler je Setup (wirkt auf alle Klänge, Zonen- und Klangregler bleiben erhalten); Lautstärke je Klang in jeder Zone.
 - **Halbton** je Zone (−12 bis +12), zusätzlich zur Oktavlage.
