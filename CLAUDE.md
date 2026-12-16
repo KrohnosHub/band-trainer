@@ -16,7 +16,7 @@ Aufbau und Abläufe sind bewusst gleich wie bei der Gesangs-App. Ausführliches 
 6. `python3 tools/check-version.py` – prüft, dass die Version höher als auf `origin/main` ist (läuft auch in der GitHub Action bei PRs).
 
 ## Inhalte
-- Keine urheberrechtlich geschützten Inhalte ins Repo: keine Songtexte, kein Audio, keine Transkriptionen.
+- Keine urheberrechtlich geschützten Inhalte ins Repo: keine Songtexte, keine Transkriptionen. Audio-Dateien (Samples) nur mit freier Lizenz (z. B. CC0, CC BY) und Namensnennung: Lizenztext im Ordner (`LICENSE.txt`) und Nennung in der App (Seitenleiste). Proprietäre oder nicht-kommerzielle Bibliotheken (z. B. CC BY-NC, Kontakt-Libraries) kommen nicht ins Repo.
 - Nichts erfinden: keine Akkorde, Tonarten, BPM, Basslines oder Video-IDs zu echten Songs aus dem Gedächtnis vorbefüllen. Ausnahmen: das eigene Demo-Beispiel (generischer 12-Takt-Blues) und `SEED_CHORDS` (ab v1.2.0: im Web recherchierte Akkordfolgen mit Quellenangabe, ohne Texte, Status «ungeprüft»). Video-Vorschläge stammen ausschliesslich aus echten API-Treffern.
 - Die vorbefüllte Songliste (`SEED`) hat feste IDs (`seed-01` …) und `updatedAt: 0` – IDs nie ändern oder neu vergeben (Sync-Schlüssel).
 

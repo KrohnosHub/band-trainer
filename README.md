@@ -112,6 +112,16 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.26.0 – Keyboard-Setup: Mixer, Halbton, Anschlag, MIDI-Filter, Vorlagen
+- **Mixer:** Gesamtregler je Setup (wirkt auf alle Klänge, Zonen- und Klangregler bleiben erhalten); Lautstärke je Klang in jeder Zone.
+- **Halbton** je Zone (−12 bis +12), zusätzlich zur Oktavlage.
+- **Anschlagbereich** je Zone (min–max): leise Begleitung, laute Bassstimme.
+- **Stummschalten** einzelner Klänge im Auftritt («Klänge ein/aus»-Leiste), ohne den Setup-Wechsel.
+- **Setup-Wechsel ohne Abbruch:** Gehaltene Töne klingen beim Wechsel weiter aus.
+- **MIDI:** Kanalfilter je Setup, Sustain-Pedal je Setup abschaltbar, Program Change wählt das Setup (0 = Setup 1).
+- **Vorlagen:** Setup auf diesem Gerät als Vorlage speichern und in anderen Songs einfügen.
+- Editor: Zonen-Tabelle ab 1100 px als Karten.
+
 ### v1.25.2 – Keyboard-Setup: Latenz, Layout, bessere Klänge
 - **Latenz:** Samples des aktiven Setups werden beim Aktivieren und bei jedem Setup-Wechsel vorab geladen. Ist ein Sample noch nicht da, spielt ein Synth-Ersatz sofort. Der Audio-Kontext nutzt «interaktive» Latenz; die ungefähre Audio-Latenz steht in der Statuszeile.
 - **Layout:** Zonen-Tabelle auf schmalen Geräten als Karten, grössere Bedienelemente, Lautstärke als Prozentwert.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-HgxvYtF123ZNnqTWN0AYpyj1bQlxH2at5c2CNmjnyn0='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-vzTZy5877w+X3gaQJwi3vUFGtHR1wpXrTt9zUauU+lU='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#121416">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -419,13 +419,25 @@ table.lex tr.lexk td{border-top:0;padding-top:0}
 .kbdt td{vertical-align:top;padding:4px 6px 4px 0}
 .kbdt output{font-variant-numeric:tabular-nums;font-weight:700;min-width:4.2em;display:inline-block;text-align:right}
 .kbdt input[type=range]{min-height:44px;width:min(180px,50vw)}
-.kbdlayers{display:flex;flex-wrap:wrap;gap:2px 6px;max-width:460px}
+.kbdt select{min-width:68px}
+.kbdt input[type=text]{min-width:120px}
+.kbdt input[type=number]{width:72px;min-height:44px;font-size:1rem}
+.kbdlayers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;max-width:560px}
+.lrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:40px}
+.lrow input[type=range]{width:130px;min-height:40px}
+.kbdfield{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-right:12px}
+.kbdfield span{color:var(--muted);font-size:.9rem}
+.kbdfield output{font-variant-numeric:tabular-nums;font-weight:700;min-width:3.6em;display:inline-block}
+.kbdmix input[type=range]{width:160px;min-height:40px}
+.kbdlts{margin-top:-4px}
+.kbdlt{font-size:.85rem;min-height:40px;padding:0 10px;opacity:.55;border-radius:10px}
+.kbdlt.on{opacity:1;border-color:var(--accent)}
 #kbdForm .row button,.kbdbar button{min-height:40px;padding:0 12px;font-size:.95rem;border-radius:10px}
 #kbdForm .row{flex-wrap:wrap}
 #kbdForm .row select,#kbdForm .row input[type=text]{min-height:40px;font-size:1rem}
 #kbdForm .row input[type=text]{flex:1 1 160px;min-width:0}
 .kbdlayers .chk{min-height:40px}
-@media (max-width:900px){
+@media (max-width:1100px){
   .kbdt thead{display:none}
   .kbdt,.kbdt tbody,.kbdt tr,.kbdt td{display:block;width:100%}
   .kbdt tr{border:1px solid var(--border);border-radius:12px;padding:8px 10px;margin:0 0 10px}
@@ -435,7 +447,7 @@ table.lex tr.lexk td{border-top:0;padding-top:0}
   .kbdt td[data-l=""]::before{content:none}
   .kbdt td select,.kbdt td input[type=text]{flex:1 1 140px}
   .kbdt input[type=range]{flex:1 1 140px;width:auto}
-  .kbdlayers{max-width:none}
+  .kbdlayers{max-width:none;grid-template-columns:1fr 1fr}
 }
 .chk{display:inline-flex;align-items:center;gap:4px;margin:0 10px 4px 0;white-space:nowrap}
 #kbdLast{font-weight:600}
@@ -605,7 +617,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.25.2';
+const APP_VERSION = '1.26.0';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -1923,44 +1935,65 @@ function parseNote(s) {
   const v = (+m[3] + 1) * 12 + pc; return v >= 21 && v <= 108 ? v : null;
 }
 const kbdName = n => NOTE_NAMES[n % 12] + (Math.floor(n / 12) - 1);   // 60 → C4
+// Lautstärke je Klang einer Zone: nur Werte ungleich 1 werden gespeichert
+function lvOf(o, layers) { const out = {}; if (o && typeof o === 'object') for (const k of layers) { const v = o[k]; if (typeof v === 'number' && v >= 0 && v <= 1 && v !== 1) out[k] = v; } return out; }
 function cleanKbd(r) {
   if (!r || typeof r !== 'object' || !Array.isArray(r.setups)) return null;
   const note = v => Number.isInteger(v) && v >= 21 && v <= 108 ? v : null;
+  const lvl01 = v => typeof v === 'number' && v >= 0 && v <= 1 ? v : null;
+  const int = (v, a, b, d) => Number.isInteger(v) && v >= a && v <= b ? v : d;
   const id = v => typeof v === 'string' && /^[\w-]{1,40}$/.test(v) ? v : uid();
   const setups = r.setups.filter(x => x && typeof x === 'object').slice(0, KBD_MAX_SETUPS).map(x => ({
     id: id(x.id), name: String(x.name || 'Setup').slice(0, 40),
+    master: lvl01(x.master) == null ? 1 : lvl01(x.master), mch: int(x.mch, 0, 16, 0), pedal: x.pedal !== false,
     zones: (Array.isArray(x.zones) ? x.zones : []).filter(z => z && typeof z === 'object').slice(0, KBD_MAX_ZONES).map(z => {
+      const layers = (Array.isArray(z.layers) ? z.layers : []).filter(k => Object.prototype.hasOwnProperty.call(KEY_INST, k));
       let lo = note(z.lo), hi = note(z.hi); if (lo == null) lo = 21; if (hi == null) hi = 108; if (lo > hi) [lo, hi] = [hi, lo];
       return { id: id(z.id), name: String(z.name || 'Zone').slice(0, 30), on: !!z.on, lo, hi,
-        oct: [-2, -1, 0, 1, 2].includes(z.oct) ? z.oct : 0, vol: typeof z.vol === 'number' && z.vol >= 0 && z.vol <= 1 ? z.vol : 0.8,
-        layers: (Array.isArray(z.layers) ? z.layers : []).filter(k => Object.prototype.hasOwnProperty.call(KEY_INST, k)).slice(0, KBD_MAX_LAYERS) };
+        oct: [-2, -1, 0, 1, 2].includes(z.oct) ? z.oct : 0, vol: lvl01(z.vol) == null ? 0.8 : lvl01(z.vol), tr: int(z.tr, -12, 12, 0),
+        vlo: int(Math.min(int(z.vlo, 1, 127, 1), int(z.vhi, 1, 127, 127)), 1, 127, 1), vhi: int(Math.max(int(z.vlo, 1, 127, 1), int(z.vhi, 1, 127, 127)), 1, 127, 127),
+        layers: layers.slice(0, KBD_MAX_LAYERS), lv: lvOf(z.lv, layers), loff: (Array.isArray(z.loff) ? z.loff : []).filter(k => layers.includes(k)).slice(0, KBD_MAX_LAYERS) };
     }) }));
   if (!setups.length) return null;
   return { cur: Number.isInteger(r.cur) && r.cur >= 0 && r.cur < setups.length ? r.cur : 0, setups };
 }
 const KbdSetup = {
-  zone(o = {}) { return Object.assign({ id: uid(), name: 'Zone', on: true, lo: 48, hi: 84, oct: 0, vol: 0.8, layers: ['piano'] }, o); },
+  zone(o = {}) { return Object.assign({ id: uid(), name: 'Zone', on: true, lo: 48, hi: 84, oct: 0, tr: 0, vol: 0.8, vlo: 1, vhi: 127, layers: ['piano'], lv: {}, loff: [] }, o); },
+  setup(name, zones) { return { id: uid(), name, zones, master: 1, mch: 0, pedal: true }; },
   // Altes Sound-Feld (Split, Links, Rechts) als erstes Setup übernehmen, damit bestehende Songs ohne Handarbeit funktionieren
   fromSound(o = {}) {
     const instFor = s => /hammond/i.test(s || '') ? 'hammond' : /orgel/i.test(s || '') ? 'organ' : /synth|moog/i.test(s || '') ? 'bass' : /bass/i.test(s || '') ? 'bassPluck' : /strings/i.test(s || '') ? 'strings' : /wurli/i.test(s || '') ? 'wurli' : /rhodes|e-piano/i.test(s || '') ? 'epiano' : 'piano';
     const sp = parseNote(o.split), zones = [];
     if (sp && sp > 21 && sp < 108) zones.push(this.zone({ name:'Links', lo:21, hi:sp - 1, layers:[instFor(o.left)] }), this.zone({ name:'Rechts', lo:sp, hi:108, layers:[instFor(o.right)] }));
     else zones.push(this.zone({ name:'Rechts', lo:21, hi:108, layers:[instFor(o.right)] }));
-    return { cur: 0, setups: [{ id: uid(), name: 'Standard', zones }] };
+    return { cur: 0, setups: [this.setup('Standard', zones)] };
   },
   get(song) { if (!song.kbd) song.kbd = this.fromSound(song.sound); return song.kbd; },
   active(song) { const k = this.get(song); return k.setups[Math.min(k.cur, k.setups.length - 1)]; },
   // Welche Klänge spielen bei dieser Taste? Liefert je Zone und Layer einen Eintrag.
   voices(setup, n, vel = 100) {
     const out = []; if (!setup) return out;
+    const master = setup.master == null ? 1 : setup.master;   // Gesamtregler des Setups (v1.26.0)
     setup.zones.forEach((z, zi) => {
       if (!z.on || n < z.lo || n > z.hi) return;
-      const m = Math.max(0, Math.min(127, n + 12 * z.oct));
-      z.layers.forEach(inst => out.push({ zi, inst, m, vol: (vel / 127) * z.vol }));
+      if (vel < (z.vlo || 1) || vel > (z.vhi || 127)) return;  // Anschlagbereich je Zone
+      const m = Math.max(0, Math.min(127, n + 12 * z.oct + (z.tr || 0)));   // Oktave plus Halbtöne
+      z.layers.forEach(inst => {
+        if ((z.loff || []).includes(inst)) return;              // stumm geschaltete Klänge
+        const lv = z.lv && z.lv[inst] != null ? z.lv[inst] : 1;  // Regler je Klang
+        out.push({ zi, inst, m, vol: (vel / 127) * z.vol * lv * master });
+      });
     });
     return out;
   },
-  step(song, d) { const k = this.get(song), n = k.setups.length; k.cur = (k.cur + d + n) % n; Store.touch(song); if (typeof Keys !== 'undefined') Keys.warm(song); }
+  step(song, d) { const k = this.get(song), n = k.setups.length; k.cur = (k.cur + d + n) % n; Store.touch(song); if (typeof Keys !== 'undefined') Keys.warm(song); },
+  // Leiste im Auftritt: je Klang einer Zone ein/aus (stumm), ohne Songwechsel
+  bar(s) {
+    const setup = this.active(s), btns = setup.zones.filter(z => z.on).flatMap(z => z.layers.map(k => {
+      const off = (z.loff || []).includes(k);
+      return `<button class="kbdlt${off ? '' : ' on'}" data-act="kbdLoff" data-z="${esc(z.id)}" data-k="${k}" aria-pressed="${off ? 'false' : 'true'}" title="${esc(z.name)}: ${esc(KEY_INST[k])} ein- oder ausschalten">${esc(z.name)} · ${esc(KEY_INST[k])}</button>`; }));
+    return btns.length ? `<div class="kbdbar kbdlts" role="group" aria-label="Klänge ein- oder ausschalten">${btns.join('')}</div>` : '';
+  }
 };
 // MIDI-Eingang und Tastatur-Test: Stimmen je Taste merken, damit das Loslassen den richtigen Ton beendet
 const Keys = {
@@ -1984,11 +2017,20 @@ const Keys = {
   },
   setStatus(t) { t += this.latency(); this.status = t; const el = $('#kbdMidi'); if (el) el.textContent = t; const b = $('#kbdOnBtn'); if (b && Sound.ctx) b.classList.add('on'); },
   onMsg(d) {
-    const cmd = d[0] & 0xF0;
+    const cmd = d[0] & 0xF0, ch = (d[0] & 0x0F) + 1, song = App.current(), setup = song ? KbdSetup.active(song) : null;
+    if (setup && setup.mch && ch !== setup.mch) return;          // MIDI-Kanal-Filter je Setup (v1.26.0)
+    if (cmd === 0xC0) { this.program(d[1]); return; }            // Program Change: 0 = Setup 1, 1 = Setup 2 …
     if (cmd === 0x90 && d[2] > 0) this.on(d[1], d[2]);
     else if (cmd === 0x80 || cmd === 0x90) this.off(d[1]);
-    else if (cmd === 0xB0 && d[1] === 64) this.setPedal(d[2] >= 64);
+    else if (cmd === 0xB0 && d[1] === 64) { if (!setup || setup.pedal !== false) this.setPedal(d[2] >= 64); }
     else if (cmd === 0xB0 && d[1] === 123) this.panic();
+  },
+  // Setup per Program Change wechseln; gehaltene Töne klingen weiter aus
+  program(p) {
+    const song = App.current(); if (!song) return; const k = KbdSetup.get(song);
+    if (p >= k.setups.length || p === k.cur) return;
+    k.cur = p; Store.touch(song); toast('Setup ' + (p + 1) + ': ' + k.setups[p].name);
+    if (App.stage) UI.stage();
   },
   on(n, vel) {
     if (!Sound.ctx) { toast('Erst «Klang & MIDI» drücken.'); return; }
@@ -3058,7 +3100,8 @@ const App = {
       case 'back': location.hash = this.lexFrom || '#/'; this.lexFrom = null; break;
       case 'lexicon': this.lexFrom = location.hash && location.hash !== '#/akkorde' ? location.hash : '#/'; location.hash = '#/akkorde'; break;
       case 'lexRoot': this.lexRoot = el.dataset.r; UI.lexicon(); break;
-      case 'kbdStep': if (song) { KbdSetup.step(song, Number(el.dataset.d)); Keys.panic(); if (this.stage) UI.stage(); } break;
+      case 'kbdStep': if (song) { KbdSetup.step(song, Number(el.dataset.d)); if (this.stage) UI.stage(); } break;
+      case 'kbdLoff': if (song) { const z = KbdSetup.active(song).zones.find(x => x.id === el.dataset.z), k = el.dataset.k; if (z && KEY_INST[k]) { z.loff = (z.loff || []).includes(k) ? z.loff.filter(x => x !== k) : [...(z.loff || []), k]; Store.touch(song); if (this.stage) UI.stage(); } } break;
       case 'kbdEdit': if (song) Dialogs.kbdEdit(song); break;
       case 'kbdOn': Keys.enable(); break;
       case 'inst': Sound.setInst(el.dataset.i); $$('[data-act=inst]').forEach(b => b.classList.toggle('on', b.dataset.i === el.dataset.i)); Sound.chord([60, 64, 67], { arp:false }); break;
@@ -4017,6 +4060,7 @@ const UI = {
         <button id="kbdOnBtn" data-act="kbdOn" class="${Sound.ctx ? 'on' : ''}" title="Klang starten und MIDI-Eingang verbinden">Klang &amp; MIDI</button>
         <span id="kbdLast" class="small muted">${esc(Keys.lastTxt)}</span>
       </div>
+      ${KbdSetup.bar(s)}
       ${s.countBy || s.ending ? `<div class="scount">${s.countBy ?`<span>Einzählen: <b>${esc(s.countBy)}</b></span>` : ''}${s.ending ? `<span>Schluss: <b>${esc(s.ending)}</b></span>` : ''}</div>` : ''}
       ${s.form.length ? `<div class="sform">${s.form.map(x => `<span class="fc2 d-${esc(x.dyn || 'x')}" title="${esc([x.dyn, x.role, x.note].filter(Boolean).join(' · '))}"><b>${esc(x.sect || '?')}</b>${x.bars ? `<i>${x.bars}</i>` : ''}${x.role ? `<em>${esc(x.role)}</em>` : ''}</span>`).join('<span class="farr">›</span>')}</div>` : ''}
       <div class="sbody">${sh ? '<div class="vembed" id="stageSheet"></div>' : `
@@ -4049,8 +4093,13 @@ const Dialogs = {
   kbdEdit(song) {
     const d = $('#dlg'); d.classList.add('big');
     const noteOpts = sel => Array.from({ length: 88 }, (_, i) => i + 21).map(n => `<option value="${n}" ${n === sel ? 'selected' : ''}>${kbdName(n)}</option>`).join('');
+    const pct = v => Math.round(v * 100) + ' %';
+    const tplList = () => { try { const a = JSON.parse(LS.get('kbdTpl') || '[]'); return Array.isArray(a) ? a.slice(0, 20) : []; } catch (e) { return []; } };
+    const setTpls = a => LS.set('kbdTpl', JSON.stringify(a.slice(0, 20)));
     const draw = () => {
-      const k = KbdSetup.get(song), s = k.setups[k.cur];
+      const k = KbdSetup.get(song), s = k.setups[k.cur], tpls = tplList();
+      if (s.master == null) s.master = 1; if (s.mch == null) s.mch = 0; if (s.pedal == null) s.pedal = true;
+      const semisFor = v => Array.from({ length: 25 }, (_, i) => i - 12).map(t => `<option value="${t}" ${t === v ? 'selected' : ''}>${t === 0 ? '±0' : (t > 0 ? '+' : '') + t}</option>`).join('');
       d.innerHTML = `<form id="kbdForm" novalidate><h2>Keyboard-Setup · ${esc(song.title)}</h2>
         <div class="row" style="margin-bottom:8px">
           <select id="kbdSetSel" aria-label="Setup wählen">${k.setups.map((x, i) => `<option value="${i}" ${i === k.cur ? 'selected' : ''}>${i + 1}. ${esc(x.name)}</option>`).join('')}</select>
@@ -4059,23 +4108,39 @@ const Dialogs = {
           <button type="button" data-v="setDup">Kopieren</button>
           <button type="button" class="danger" data-v="setDel" ${k.setups.length <= 1 ? 'disabled' : ''}>Löschen</button>
         </div>
+        <div class="row kbdmix" style="margin-bottom:8px">
+          <label class="kbdfield"><span>Gesamt</span> <input type="range" min="0" max="1" step="0.05" id="kbdMaster" value="${s.master}" aria-label="Gesamtlautstärke des Setups"> <output id="kbdMasterOut">${pct(s.master)}</output></label>
+          <label class="kbdfield"><span>MIDI-Kanal</span> <select id="kbdMch" aria-label="MIDI-Kanal">${['Alle', ...Array.from({ length: 16 }, (_, i) => 'Kanal ' + (i + 1))].map((t, i) => `<option value="${i}" ${i === s.mch ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+          <label class="chk"><input type="checkbox" id="kbdPedal" ${s.pedal !== false ? 'checked' : ''}>Sustain-Pedal</label>
+        </div>
         <div class="row" style="margin-bottom:8px">
           <button type="button" data-v="sound" class="primary">Klang &amp; MIDI aktivieren</button>
           <span class="small" id="kbdMidi">${esc(Keys.status)}</span>
         </div>
-        <table class="kbdt"><thead><tr class="small"><th>An</th><th>Zone</th><th>Von</th><th>Bis</th><th>Oktave</th><th>Lautst.</th><th>Klänge (mehrere = Layer)</th><th></th></tr></thead><tbody>
+        <div class="row" style="margin-bottom:8px">
+          <button type="button" data-v="tplSave">Setup als Vorlage speichern</button>
+          <select id="kbdTplSel" aria-label="Vorlage wählen">${tpls.length ? tpls.map((t, i) => `<option value="${i}">${esc(t.name)}</option>`).join('') : '<option value="">(keine Vorlagen)</option>'}</select>
+          <button type="button" data-v="tplUse" ${tpls.length ? '' : 'disabled'}>Vorlage einfügen</button>
+          <button type="button" class="ghost danger" data-v="tplDel" ${tpls.length ? '' : 'disabled'}>Vorlage löschen</button>
+        </div>
+        <table class="kbdt"><thead><tr class="small"><th>An</th><th>Zone</th><th>Von</th><th>Bis</th><th>Oktave</th><th>Halbton</th><th>Anschlag</th><th>Lautst.</th><th>Klänge: an, Lautstärke je Klang</th><th></th></tr></thead><tbody>
         ${s.zones.map((z, i) => `<tr data-i="${i}">
           <td data-l="Aktiv"><label class="chk"><input type="checkbox" data-f="on" ${z.on ? 'checked' : ''} aria-label="Zone an">An</label></td>
           <td data-l="Name"><input type="text" data-f="name" maxlength="30" value="${esc(z.name)}" aria-label="Zonenname"></td>
           <td data-l="Von"><select data-f="lo" aria-label="Von">${noteOpts(z.lo)}</select></td>
           <td data-l="Bis"><select data-f="hi" aria-label="Bis">${noteOpts(z.hi)}</select></td>
           <td data-l="Oktave"><select data-f="oct" aria-label="Oktave">${[-2, -1, 0, 1, 2].map(o => `<option value="${o}" ${o === z.oct ? 'selected' : ''}>${o > 0 ? '+' : ''}${o}</option>`).join('')}</select></td>
-          <td data-l="Lautstärke"><input type="range" min="0" max="1" step="0.05" data-f="vol" value="${z.vol}" aria-label="Lautstärke"> <output>${Math.round(z.vol * 100)} %</output></td>
-          <td data-l="Klänge"><div class="kbdlayers">${Object.entries(KEY_INST).map(([kk, v]) => `<label class="chk"><input type="checkbox" data-f="layer" data-k="${kk}" ${z.layers.includes(kk) ? 'checked' : ''}>${v}</label>`).join('')}</div></td>
+          <td data-l="Halbton"><select data-f="tr" aria-label="Halbtöne transponieren">${semisFor(z.tr || 0)}</select></td>
+          <td data-l="Anschlag"><input type="number" min="1" max="127" data-f="vlo" value="${z.vlo}" aria-label="Anschlag minimal"> – <input type="number" min="1" max="127" data-f="vhi" value="${z.vhi}" aria-label="Anschlag maximal"></td>
+          <td data-l="Lautstärke"><input type="range" min="0" max="1" step="0.05" data-f="vol" value="${z.vol}" aria-label="Zonen-Lautstärke"> <output>${pct(z.vol)}</output></td>
+          <td data-l="Klänge"><div class="kbdlayers">${Object.entries(KEY_INST).map(([kk, v]) => {
+            const on = z.layers.includes(kk), lv = z.lv && z.lv[kk] != null ? z.lv[kk] : 1;
+            return `<div class="lrow"><label class="chk"><input type="checkbox" data-f="layer" data-k="${kk}" ${on ? 'checked' : ''}>${v}</label>${on ? `<input type="range" min="0" max="1" step="0.05" data-f="lv" data-k="${kk}" value="${lv}" aria-label="Lautstärke ${esc(v)}"> <output>${pct(lv)}</output>` : ''}</div>`;
+          }).join('')}</div></td>
           <td data-l=""><button type="button" class="ghost danger" data-v="zoneDel" data-i="${i}" aria-label="Zone löschen">✕ Zone</button></td></tr>`).join('')}
         </tbody></table>
         <div class="row" style="margin-top:8px"><button type="button" data-v="zoneAdd" ${s.zones.length >= KBD_MAX_ZONES ? 'disabled' : ''}>+ Zone</button></div>
-        <p class="small muted">Zonen mit überlappendem Bereich schichten sich. Mehrere Häkchen bei einer Zone = mehrere Klänge gleichzeitig. Die Lautstärke gilt für alle Klänge der Zone.</p>
+        <p class="small muted">Zonen mit überlappendem Bereich schichten sich. Gesamt wirkt auf alle Klänge des Setups, die Regler je Zone und je Klang bleiben erhalten. Ein Klang mit Häkchen gehört zur Zone; mit «Klänge ein/aus» im Auftritt stummschalten. Halbton verschiebt die Zone. Anschlag bestimmt, ab welcher Anschlagstärke die Zone spielt. Vorlagen liegen auf diesem Gerät, nicht im Song.</p>
         <div class="actions"><button type="submit" class="primary">Fertig</button></div></form>`;
     };
     const save = () => { Store.touch(song); Keys.warm(song); if (App.stage) UI.stage(); };
@@ -4084,13 +4149,17 @@ const Dialogs = {
     d.addEventListener('close', () => { d.classList.remove('big'); d.onclick = d.onchange = d.oninput = d.onsubmit = null; if (App.stage) UI.stage(); }, { once:true });
     d.onclick = e => {
       const b = e.target.closest('[data-v]'); if (!b || !d.contains(b)) return;
-      const k = KbdSetup.get(song), zi = b.dataset.i === undefined ? -1 : +b.dataset.i;
+      const k = KbdSetup.get(song), zi = b.dataset.i === undefined ? -1 : +b.dataset.i, s = k.setups[k.cur];
       switch (b.dataset.v) {
-        case 'setAdd': k.setups.push({ id: uid(), name: 'Setup ' + (k.setups.length + 1), zones: [KbdSetup.zone({ name:'Zone 1' })] }); k.cur = k.setups.length - 1; break;
-        case 'setDup': { const c = JSON.parse(JSON.stringify(k.setups[k.cur])); c.id = uid(); c.name = c.name + ' (Kopie)'; k.setups.splice(k.cur + 1, 0, c); k.cur++; break; }
-        case 'setDel': if (k.setups.length > 1 && confirm('Setup «' + k.setups[k.cur].name + '» löschen?')) { k.setups.splice(k.cur, 1); k.cur = Math.max(0, k.cur - 1); } else return; break;
-        case 'zoneAdd': k.setups[k.cur].zones.push(KbdSetup.zone({ name: 'Zone ' + (k.setups[k.cur].zones.length + 1) })); break;
-        case 'zoneDel': k.setups[k.cur].zones.splice(zi, 1); break;
+        case 'setAdd': k.setups.push(KbdSetup.setup('Setup ' + (k.setups.length + 1), [KbdSetup.zone({ name:'Zone 1' })])); k.cur = k.setups.length - 1; break;
+        case 'setDup': { const c = JSON.parse(JSON.stringify(s)); c.id = uid(); c.name = c.name + ' (Kopie)'; c.zones.forEach(z => z.id = uid()); k.setups.splice(k.cur + 1, 0, c); k.cur++; break; }
+        case 'setDel': if (k.setups.length > 1 && confirm('Setup «' + s.name + '» löschen?')) { k.setups.splice(k.cur, 1); k.cur = Math.max(0, k.cur - 1); } else return; break;
+        case 'zoneAdd': s.zones.push(KbdSetup.zone({ name: 'Zone ' + (s.zones.length + 1) })); break;
+        case 'zoneDel': s.zones.splice(zi, 1); break;
+        case 'tplSave': { const c = JSON.parse(JSON.stringify(s)); delete c.id; const a = tplList(); a.unshift({ name: s.name, setup: c }); setTpls(a); toast('Vorlage «' + s.name + '» gespeichert.'); draw(); return; }
+        case 'tplUse': { const a = tplList(), t = a[+(d.querySelector('#kbdTplSel') || {}).value]; if (!t || k.setups.length >= KBD_MAX_SETUPS) return;
+          const ns = cleanKbd({ cur: 0, setups: [t.setup] }).setups[0]; ns.id = uid(); ns.zones.forEach(z => z.id = uid()); k.setups.push(ns); k.cur = k.setups.length - 1; break; }
+        case 'tplDel': { const a = tplList(), i = +(d.querySelector('#kbdTplSel') || {}).value; if (!a[i]) return; a.splice(i, 1); setTpls(a); draw(); return; }
         case 'sound': Keys.enable(); return;
         default: return;
       }
@@ -4100,14 +4169,21 @@ const Dialogs = {
       const t = e.target, k = KbdSetup.get(song), s = k.setups[k.cur];
       if (t.id === 'kbdSetSel') { k.cur = +t.value; save(); draw(); return; }
       if (t.id === 'kbdSetName') { s.name = t.value.trim().slice(0, 40) || 'Setup'; save(); return; }
+      if (t.id === 'kbdMaster') { s.master = +t.value; const o = $('#kbdMasterOut'); if (o) o.textContent = pct(s.master); save(); return; }
+      if (t.id === 'kbdMch') { s.mch = +t.value; save(); return; }
+      if (t.id === 'kbdPedal') { s.pedal = t.checked; save(); return; }
+      if (t.id === 'kbdTplSel') return;
       const row = t.closest('tr[data-i]'); if (!row) return;
       const z = s.zones[+row.dataset.i], f = t.dataset.f; if (!z || !f) return;
       if (f === 'on') z.on = t.checked;
       else if (f === 'name') z.name = t.value.slice(0, 30);
-      else if (f === 'layer') z.layers = [...row.querySelectorAll('[data-f=layer]:checked')].map(x => x.dataset.k).slice(0, KBD_MAX_LAYERS);
+      else if (f === 'layer') { z.layers = [...row.querySelectorAll('[data-f=layer]:checked')].map(x => x.dataset.k).slice(0, KBD_MAX_LAYERS); save(); draw(); return; }
+      else if (f === 'lv') { const v = +t.value; if (v === 1) delete z.lv[t.dataset.k]; else z.lv[t.dataset.k] = v; const o = t.nextElementSibling; if (o) o.textContent = pct(v); }
       else if (f === 'lo' || f === 'hi') { z[f] = +t.value; if (z.lo > z.hi) { [z.lo, z.hi] = [z.hi, z.lo]; draw(); } }
       else if (f === 'oct') z.oct = +t.value;
-      else if (f === 'vol') { z.vol = +t.value; const o = row.querySelector('output'); if (o) o.textContent = Math.round(z.vol * 100) + ' %'; }
+      else if (f === 'tr') z.tr = +t.value;
+      else if (f === 'vlo' || f === 'vhi') { z[f] = Math.max(1, Math.min(127, Math.round(+t.value) || 1)); if (z.vlo > z.vhi) { [z.vlo, z.vhi] = [z.vhi, z.vlo]; draw(); } }
+      else if (f === 'vol') { z.vol = +t.value; const o = row.querySelector(':scope > td[data-l="Lautstärke"] output'); if (o) o.textContent = pct(z.vol); }
       save();
     };
     if (!d.open) d.showModal();
