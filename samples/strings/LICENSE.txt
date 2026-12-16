@@ -1,0 +1,8 @@
+Klänge «Strings» im Band-Trainer (Violinen-Ensemble, gehaltenes Vibrato, Tonhöhen G2–D5, 11 Dateien)
+==========================================================================================
+
+Quelle: VSCO 2 Community Edition, Versilian Studios LLC (https://github.com/sgossner/VSCO-2-CE)
+Datei: Strings/Violin Section/susVib, Version v1 (aufgenommen von Versilian Studios)
+Lizenz: CC0 1.0 Universal (Verzicht auf Urheberrechte, keine Namensnennung nötig; Lizenztext: LICENSE im Quell-Repository)
+Bearbeitung: Auswahl der Töne, Umwandlung von WAV in MP3 (Mono, 96 kbit/s, ffmpeg). Keine weiteren Änderungen.
+Hinweis des Anbieters: Namensnennung wird trotzdem geschätzt.

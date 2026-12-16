@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-Qo2JaaC8Z/qanElc42ykciLSCu2+mlE2bcwcyShGbsA='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-HgxvYtF123ZNnqTWN0AYpyj1bQlxH2at5c2CNmjnyn0='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#121416">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -415,8 +415,28 @@ table.lex tr.lexk td{border-top:0;padding-top:0}
 .kbdbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 10px}
 .kbdbar .kbdname{font-weight:600;max-width:100%}
 .kbdbar button.on{border-color:var(--accent)}
-.kbdt select,.kbdt input[type=text]{max-width:100%}
+.kbdt select,.kbdt input[type=text]{max-width:100%;min-height:44px;font-size:1rem}
 .kbdt td{vertical-align:top;padding:4px 6px 4px 0}
+.kbdt output{font-variant-numeric:tabular-nums;font-weight:700;min-width:4.2em;display:inline-block;text-align:right}
+.kbdt input[type=range]{min-height:44px;width:min(180px,50vw)}
+.kbdlayers{display:flex;flex-wrap:wrap;gap:2px 6px;max-width:460px}
+#kbdForm .row button,.kbdbar button{min-height:40px;padding:0 12px;font-size:.95rem;border-radius:10px}
+#kbdForm .row{flex-wrap:wrap}
+#kbdForm .row select,#kbdForm .row input[type=text]{min-height:40px;font-size:1rem}
+#kbdForm .row input[type=text]{flex:1 1 160px;min-width:0}
+.kbdlayers .chk{min-height:40px}
+@media (max-width:900px){
+  .kbdt thead{display:none}
+  .kbdt,.kbdt tbody,.kbdt tr,.kbdt td{display:block;width:100%}
+  .kbdt tr{border:1px solid var(--border);border-radius:12px;padding:8px 10px;margin:0 0 10px}
+  .kbdt td{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 0}
+  .kbdt td[data-l]::before{content:attr(data-l);min-width:92px;color:var(--muted);font-size:.9rem}
+  .kbdt td[data-l=""]{justify-content:flex-end}
+  .kbdt td[data-l=""]::before{content:none}
+  .kbdt td select,.kbdt td input[type=text]{flex:1 1 140px}
+  .kbdt input[type=range]{flex:1 1 140px;width:auto}
+  .kbdlayers{max-width:none}
+}
 .chk{display:inline-flex;align-items:center;gap:4px;margin:0 10px 4px 0;white-space:nowrap}
 #kbdLast{font-weight:600}
 #abcOut .bcur,#abcOut .bcur path{fill:var(--accent)!important;stroke:var(--accent)}
@@ -585,7 +605,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.25.1';
+const APP_VERSION = '1.25.2';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -1771,13 +1791,28 @@ const SYNTH = {
   strings:   { atk:.3, pk:.45, dec:null, rel:.3, lp:[2800,2800], parts:f => [['sawtooth',f*.994,.25],['sawtooth',f,.25],['sawtooth',f*1.006,.25]] },
   choir:     { atk:.45, pk:.5, dec:null, rel:.4, lp:[1300,1300], parts:f => [['sine',f,1],['sine',2*f,.4],['sine',3*f,.2]] }
 };
+SYNTH.stringsSyn = SYNTH.strings; SYNTH.bassPluckSyn = SYNTH.bassPluck;   // Ersatz, wenn das Sample noch nicht geladen ist (v1.25.2)
+// Sample-Gitter (v1.25.2): Dateien in samples/<name>/, Name = Tonname (# als s), Basis-MIDI-Note je Datei. CC0 (VSCO 2 CE), siehe LICENSE.txt im Ordner
+const SMP_GRID = {
+  strings:   { dir:'samples/strings',    notes:[[43,'G2'],[45,'A2'],[47,'B2'],[50,'D3'],[54,'Fs3'],[57,'A3'],[60,'C4'],[64,'E4'],[67,'G4'],[71,'B4'],[74,'D5']] },
+  bassPluck: { dir:'samples/bassPluck', notes:[[16,'E0'],[18,'Fs0'],[19,'G0'],[22,'As0'],[24,'C1'],[26,'D1'],[28,'E1'],[30,'Fs1'],[32,'Gs1'],[33,'A1'],[37,'Cs2'],[40,'E2'],[44,'Gs2'],[47,'B2']] }
+};
+const SMP_FALLBACK = { piano:'hammond', organ:'hammond', strings:'stringsSyn', bassPluck:'bassPluckSyn' };
 // Hammond-Registrierungen als Startwerte (9 Zugriegel 0–8); «Hammond» selbst folgt dem Sound-Setup des Songs
 const HAM_PRESET = { hammondJ:'806000000', hammondB:'888888000' };
 const Sound = {
-  ctx:null, smp:{ piano:new Map(), organ:new Map() }, loading:new Map(), voices:[],
+  ctx:null, smp:{ piano:new Map(), organ:new Map(), strings:new Map(), bassPluck:new Map() }, loading:new Map(), voices:[],
   inst() { const v = LS.get('instr'); return SND_INST[v] ? v : 'piano'; },
   setInst(v) { if (SND_INST[v]) LS.set('instr', v); },
-  ac() { if (!this.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; this.ctx = new C(); } if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); return this.ctx; },
+  ac() { if (!this.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { this.ctx = new C({ latencyHint:'interactive' }); } catch (e) { this.ctx = new C(); } } if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); return this.ctx; },
+  // Latenz (v1.25.2): Samples vorab laden, damit ein Anschlag nicht auf den Download wartet
+  ready(inst, m) { return this.smp[inst] ? this.smp[inst].has(this.smpFile(inst, m).url) : false; },
+  preload(inst, lo, hi) {
+    if (!this.ac() || !this.smp[inst]) return Promise.resolve();
+    const seen = new Set(), jobs = [];
+    for (let m = Math.max(21, lo); m <= Math.min(108, hi); m++) { const u = this.smpFile(inst, m).url; if (!seen.has(u)) { seen.add(u); jobs.push(this.buf(inst, m).catch(() => null)); } }
+    return Promise.all(jobs);
+  },
   bus() {   // gemeinsamer Ausgang mit etwas Raum (wie Gesangs-App)
     const c = this.ac(); if (this._bus && this._bus.context === c) return this._bus;
     const inp = c.createGain(), wet = c.createGain(), conv = c.createConvolver(), len = Math.floor(c.sampleRate * 1.2), ir = c.createBuffer(2, len, c.sampleRate);
@@ -1789,6 +1824,7 @@ const Sound = {
   smpFile(inst, m) {
     if (inst === 'piano') { const grid = []; for (let o = 2; o <= 6; o++) [['C', 0], ['Ds', 3], ['Fs', 6], ['A', 9]].forEach(([n, pc]) => grid.push([n + o, 12 * (o + 1) + pc])); grid.push(['C7', 96]);
       let best = grid[0]; for (const g of grid) if (Math.abs(g[1] - m) < Math.abs(best[1] - m)) best = g; return { url:'samples/piano/' + best[0] + '.mp3', base:best[1] }; }
+    if (SMP_GRID[inst]) { const g = SMP_GRID[inst].notes; let b = g[0]; for (const x of g) if (Math.abs(x[0] - m) < Math.abs(b[0] - m)) b = x; return { url: SMP_GRID[inst].dir + '/' + b[1].replace('#', 's') + '.mp3', base: b[0] }; }
     const mm = Math.max(33, Math.min(87, m)); return { url:'samples/organ/' + NOTE_NAMES_B[mm % 12] + (Math.floor(mm / 12) - 1) + '.mp3', base:mm };
   },
   async buf(inst, m) {
@@ -1799,11 +1835,12 @@ const Sound = {
   stop() { const c = this.ctx; if (!c) return; const t = c.currentTime; for (const g of this.voices) { try { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, 0.03); } catch (e) {} } this.voices = []; },
   async note(inst, m, t0, dur, vol) {
     const c = this.ac(), g = c.createGain(), end = t0 + dur; g.connect(this.bus()); this.voices.push(g);
-    if (inst === 'piano' || inst === 'organ') {
-      let x; try { x = await this.buf(inst, m); } catch (e) { return this.note('hammond', m, t0, dur, vol * 0.8); }
+    if (inst === 'piano' || inst === 'organ' || SMP_GRID[inst]) {
+      let x; try { x = await this.buf(inst, m); } catch (e) { return this.note(SMP_FALLBACK[inst], m, t0, dur, vol * 0.8); }
       const src = c.createBufferSource(); src.buffer = x.b; src.playbackRate.value = Math.pow(2, (m - x.base) / 12);
       const st = Math.max(t0, c.currentTime);
-      if (inst === 'piano') { g.gain.setValueAtTime(vol * 1.6, st); g.gain.setTargetAtTime(0, end, 0.25); }
+      if (inst === 'piano' || inst === 'bassPluck') { g.gain.setValueAtTime(vol * 1.6, st); g.gain.setTargetAtTime(0, end, inst === 'piano' ? 0.25 : 0.12); }
+      else if (inst === 'strings') { g.gain.setValueAtTime(0, st); g.gain.linearRampToValueAtTime(vol * 1.2, st + 0.12); g.gain.setValueAtTime(vol * 1.2, end); g.gain.setTargetAtTime(0, end, 0.15); }
       else { g.gain.setValueAtTime(0, st); g.gain.linearRampToValueAtTime(vol * 1.5, st + 0.06); g.gain.setValueAtTime(vol * 1.5, end); g.gain.setTargetAtTime(0, end, 0.12); }
       src.connect(g); src.start(st); src.stop(end + 1.5); g._srcs = [src]; return g;
     }
@@ -1851,6 +1888,8 @@ const Sound = {
   // zählen nicht zu Sound.stop() (Akkord-Vorhören), damit ein Akkord-Tippen den gespielten Ton nicht abwürgt.
   live(inst, m, vol) {
     if (!this.ctx) return Promise.resolve(null);
+    // Noch nicht geladenes Sample: sofort einen Synth-Ersatz spielen statt auf den Download zu warten
+    if ((inst === 'piano' || inst === 'organ' || SMP_GRID[inst]) && !this.ready(inst, m)) { this.buf(inst, m).catch(() => {}); inst = inst === 'piano' ? 'epiano' : SMP_FALLBACK[inst]; }
     return this.note(inst, m, this.ctx.currentTime, 60, vol).then(g => { if (g) this.voices = this.voices.filter(x => x !== g); return g; });
   },
   rel(g) {
@@ -1863,7 +1902,7 @@ const Sound = {
   async chord(midis, opt) {
     const o = Object.assign({ inst:this.inst(), arp:true }, opt || {}), c = this.ac(); if (!c || !midis.length) return;
     this.stop(); const ms = [...midis].sort((a, b) => a - b), vol = 0.32 / Math.sqrt(ms.length);
-    if (o.inst === 'piano' || o.inst === 'organ') await Promise.all(ms.map(m => this.buf(o.inst, m).catch(() => null)));   // erst laden, dann gleichzeitig starten
+    if (o.inst === 'piano' || o.inst === 'organ' || SMP_GRID[o.inst]) await Promise.all(ms.map(m => this.buf(o.inst, m).catch(() => null)));   // erst laden, dann gleichzeitig starten
     const t = c.currentTime + 0.05, strum = o.inst === 'guitar' ? 0.03 : 0;
     ms.forEach((m, i) => this.note(o.inst, m, t + i * strum, 1.6, vol));
     if (o.arp) ms.forEach((m, i) => this.note(o.inst, m, t + 1.9 + i * 0.42, 0.5, 0.3));
@@ -1921,13 +1960,16 @@ const KbdSetup = {
     });
     return out;
   },
-  step(song, d) { const k = this.get(song), n = k.setups.length; k.cur = (k.cur + d + n) % n; Store.touch(song); }
+  step(song, d) { const k = this.get(song), n = k.setups.length; k.cur = (k.cur + d + n) % n; Store.touch(song); if (typeof Keys !== 'undefined') Keys.warm(song); }
 };
 // MIDI-Eingang und Tastatur-Test: Stimmen je Taste merken, damit das Loslassen den richtigen Ton beendet
 const Keys = {
   access: null, pedal: false, held: new Map(), sustained: [], status: 'nicht verbunden', lastTxt: '',
+  // Samples des aktiven Setups vorab laden (v1.25.2)
+  warm(song) { if (!Sound.ctx || !song) return; KbdSetup.active(song).zones.forEach(z => { if (z.on) z.layers.forEach(i => { if (i === 'piano' || i === 'organ' || SMP_GRID[i]) Sound.preload(i, z.lo, z.hi); }); }); },
+  latency() { const c = Sound.ctx; if (!c) return ''; const ms = Math.round(((c.baseLatency || 0) + (c.outputLatency || 0)) * 1000); return ' · Audio-Latenz ca. ' + ms + ' ms'; },
   async enable() {   // Button «Klang & MIDI»: Klang startet erst nach einer Tippgeste
-    Sound.ac();
+    Sound.ac(); this.warm(App.current());
     if (!navigator.requestMIDIAccess) { this.setStatus('Web MIDI fehlt – Chrome auf Android oder Desktop nutzen'); return; }
     if (!this.access) {
       try { this.access = await navigator.requestMIDIAccess({ sysex:false }); this.access.onstatechange = () => this.attach(); }
@@ -1940,7 +1982,7 @@ const Keys = {
     ins.forEach(i => { i.onmidimessage = ev => this.onMsg(ev.data); });
     this.setStatus(ins.length ? ins.length + ' Eingang/Eingänge: ' + ins.map(i => i.name).join(', ') : 'Kein MIDI-Gerät erkannt');
   },
-  setStatus(t) { this.status = t; const el = $('#kbdMidi'); if (el) el.textContent = t; const b = $('#kbdOnBtn'); if (b && Sound.ctx) b.classList.add('on'); },
+  setStatus(t) { t += this.latency(); this.status = t; const el = $('#kbdMidi'); if (el) el.textContent = t; const b = $('#kbdOnBtn'); if (b && Sound.ctx) b.classList.add('on'); },
   onMsg(d) {
     const cmd = d[0] & 0xF0;
     if (cmd === 0x90 && d[2] > 0) this.on(d[1], d[2]);
@@ -3363,6 +3405,7 @@ const UI = {
         <button data-act="menu" title="Daten, Sicherungen, Google Drive, Spotify, Hinweise">⋯ Mehr</button>
       </div>
       <div class="verline" id="sideVer" title="App-Version">Band-Trainer v${APP_VERSION}</div>
+      <div class="verline" title="Lizenzen der Klänge (Details in samples/*/LICENSE.txt)">Klänge: Klavier «Salamander Grand Piano V3» (CC BY 3.0, Alexander Holm); Orgel und Streicher/Bass «VSCO 2 CE» (CC0, Versilian Studios)</div>
       <input type="file" id="importFile" accept="application/json,.json" class="hidden">
       <input type="file" id="chordFile" accept="application/json,.json" class="hidden">`;
     this.counts(); this.listItems(); this.sync(); App.wakeUI();
@@ -4022,20 +4065,20 @@ const Dialogs = {
         </div>
         <table class="kbdt"><thead><tr class="small"><th>An</th><th>Zone</th><th>Von</th><th>Bis</th><th>Oktave</th><th>Lautst.</th><th>Klänge (mehrere = Layer)</th><th></th></tr></thead><tbody>
         ${s.zones.map((z, i) => `<tr data-i="${i}">
-          <td><input type="checkbox" data-f="on" ${z.on ? 'checked' : ''} aria-label="Zone an"></td>
-          <td><input type="text" data-f="name" maxlength="30" value="${esc(z.name)}" size="8"></td>
-          <td><select data-f="lo" aria-label="Von">${noteOpts(z.lo)}</select></td>
-          <td><select data-f="hi" aria-label="Bis">${noteOpts(z.hi)}</select></td>
-          <td><select data-f="oct" aria-label="Oktave">${[-2, -1, 0, 1, 2].map(o => `<option value="${o}" ${o === z.oct ? 'selected' : ''}>${o > 0 ? '+' : ''}${o}</option>`).join('')}</select></td>
-          <td><input type="range" min="0" max="1" step="0.05" data-f="vol" value="${z.vol}" aria-label="Lautstärke"></td>
-          <td>${Object.entries(KEY_INST).map(([kk, v]) => `<label class="chk"><input type="checkbox" data-f="layer" data-k="${kk}" ${z.layers.includes(kk) ? 'checked' : ''}>${v}</label>`).join('')}</td>
-          <td><button type="button" class="ghost danger" data-v="zoneDel" data-i="${i}" aria-label="Zone löschen">✕</button></td></tr>`).join('')}
+          <td data-l="Aktiv"><label class="chk"><input type="checkbox" data-f="on" ${z.on ? 'checked' : ''} aria-label="Zone an">An</label></td>
+          <td data-l="Name"><input type="text" data-f="name" maxlength="30" value="${esc(z.name)}" aria-label="Zonenname"></td>
+          <td data-l="Von"><select data-f="lo" aria-label="Von">${noteOpts(z.lo)}</select></td>
+          <td data-l="Bis"><select data-f="hi" aria-label="Bis">${noteOpts(z.hi)}</select></td>
+          <td data-l="Oktave"><select data-f="oct" aria-label="Oktave">${[-2, -1, 0, 1, 2].map(o => `<option value="${o}" ${o === z.oct ? 'selected' : ''}>${o > 0 ? '+' : ''}${o}</option>`).join('')}</select></td>
+          <td data-l="Lautstärke"><input type="range" min="0" max="1" step="0.05" data-f="vol" value="${z.vol}" aria-label="Lautstärke"> <output>${Math.round(z.vol * 100)} %</output></td>
+          <td data-l="Klänge"><div class="kbdlayers">${Object.entries(KEY_INST).map(([kk, v]) => `<label class="chk"><input type="checkbox" data-f="layer" data-k="${kk}" ${z.layers.includes(kk) ? 'checked' : ''}>${v}</label>`).join('')}</div></td>
+          <td data-l=""><button type="button" class="ghost danger" data-v="zoneDel" data-i="${i}" aria-label="Zone löschen">✕ Zone</button></td></tr>`).join('')}
         </tbody></table>
         <div class="row" style="margin-top:8px"><button type="button" data-v="zoneAdd" ${s.zones.length >= KBD_MAX_ZONES ? 'disabled' : ''}>+ Zone</button></div>
         <p class="small muted">Zonen mit überlappendem Bereich schichten sich. Mehrere Häkchen bei einer Zone = mehrere Klänge gleichzeitig. Die Lautstärke gilt für alle Klänge der Zone.</p>
         <div class="actions"><button type="submit" class="primary">Fertig</button></div></form>`;
     };
-    const save = () => { Store.touch(song); if (App.stage) UI.stage(); };
+    const save = () => { Store.touch(song); Keys.warm(song); if (App.stage) UI.stage(); };
     draw();
     d.onsubmit = e => { e.preventDefault(); d.close(); };
     d.addEventListener('close', () => { d.classList.remove('big'); d.onclick = d.onchange = d.oninput = d.onsubmit = null; if (App.stage) UI.stage(); }, { once:true });
@@ -4064,7 +4107,7 @@ const Dialogs = {
       else if (f === 'layer') z.layers = [...row.querySelectorAll('[data-f=layer]:checked')].map(x => x.dataset.k).slice(0, KBD_MAX_LAYERS);
       else if (f === 'lo' || f === 'hi') { z[f] = +t.value; if (z.lo > z.hi) { [z.lo, z.hi] = [z.hi, z.lo]; draw(); } }
       else if (f === 'oct') z.oct = +t.value;
-      else if (f === 'vol') z.vol = +t.value;
+      else if (f === 'vol') { z.vol = +t.value; const o = row.querySelector('output'); if (o) o.textContent = Math.round(z.vol * 100) + ' %'; }
       save();
     };
     if (!d.open) d.showModal();

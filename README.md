@@ -112,6 +112,12 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.25.2 – Keyboard-Setup: Latenz, Layout, bessere Klänge
+- **Latenz:** Samples des aktiven Setups werden beim Aktivieren und bei jedem Setup-Wechsel vorab geladen. Ist ein Sample noch nicht da, spielt ein Synth-Ersatz sofort. Der Audio-Kontext nutzt «interaktive» Latenz; die ungefähre Audio-Latenz steht in der Statuszeile.
+- **Layout:** Zonen-Tabelle auf schmalen Geräten als Karten, grössere Bedienelemente, Lautstärke als Prozentwert.
+- **Klänge:** Streicher (VSCO 2 CE, gehaltenes Vibrato) und Bass gezupft (VSCO 2 CE, Kontrabass) als Samples, beide CC0. Chor, E-Piano und Hammond bleiben Synthese.
+- **Lizenznennung:** Die Lizenzen der Klänge stehen in der Seitenleiste; Details in `samples/*/LICENSE.txt`.
+
 ### v1.25.1 – Einklopfen mit Einzähler
 - «Einklopfen» startet den Song nicht mehr sofort: Zuerst erscheint die Bedienung mit der Akkordfolge, dann «▶ Start mit Einzähler» (oder Leertaste). Die App zählt einen Takt ein (4 Schläge im Song-Tempo, ohne BPM-Angabe mit 100 BPM), danach beginnt der Song. Während des Einzählens zählen Tipps noch nicht. Neu auch «Abbrechen».
 

@@ -1,0 +1,8 @@
+Klänge «Bass gezupft» im Band-Trainer (Kontrabass, Pizzicato, Tonhöhen E0–B2, 14 Dateien)
+==========================================================================================
+
+Quelle: VSCO 2 Community Edition, Versilian Studios LLC (https://github.com/sgossner/VSCO-2-CE)
+Datei: Strings/Solo Contrabass/Pizz, Version v1, Round Robin 1 (aufgenommen von Versilian Studios)
+Lizenz: CC0 1.0 Universal (Verzicht auf Urheberrechte, keine Namensnennung nötig; Lizenztext: LICENSE im Quell-Repository)
+Bearbeitung: Auswahl der Töne, Umwandlung von WAV in MP3 (Mono, 96 kbit/s, ffmpeg). Keine weiteren Änderungen.
+Hinweis des Anbieters: Namensnennung wird trotzdem geschätzt.
