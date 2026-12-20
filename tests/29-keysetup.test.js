@@ -49,7 +49,7 @@ module.exports = async () => {
       const pg = await open(b, D, { hash: '#/song/seed-05' }); await pg.waitForSelector('#sTitle');
       await pg.click('#sDet summary'); await pg.click('[data-act=kbdEdit]'); await pg.waitForSelector('#kbdForm');
       const before = await pg.evaluate(() => App.current().kbd.setups[0].zones.length);
-      await pg.locator('#kbdForm tr[data-i="0"] [data-f=layer][data-k=organ]').check(); await pg.waitForTimeout(100);
+      await pg.locator('#kbdForm .kzone[data-i="0"] [data-f=layer][data-k=organ]').check(); await pg.waitForTimeout(100);
       eq(await pg.evaluate(() => App.current().kbd.setups[0].zones[0].layers.includes('organ')), true, 'Layer gespeichert');
       await pg.click('#kbdForm [data-v=zoneAdd]'); await pg.waitForTimeout(100);
       eq(await pg.evaluate(() => App.current().kbd.setups[0].zones.length), before + 1, 'Zone angelegt');

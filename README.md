@@ -112,6 +112,10 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.28.1 – Keyboard-Setup übersichtlich
+- Dialog in Abschnitte gegliedert (Setup, Klang und MIDI, Zonen, Vorlagen); jede Zone als eigene Karte mit beschrifteten Feldern statt einer breiten Tabelle.
+- Klänge als Kacheln: Häkchen und Lautstärke-Regler je Klang untereinander, nichts überlappt mehr; aktive Klänge farbig markiert.
+
 ### v1.28.0 – Neuer Look, Schritt 1: Farben, Schrift, Symbole
 - Neue Farbpalette «Studio» (dunkel, Mint als Akzent für «jetzt / aktiv / Hauptaktion», Orange für Bass, Blau für Keys); helles Thema passend angeglichen.
 - Schriften Inter (Text) und JetBrains Mono (Akkorde, Zeiten) lokal in `vendor/fonts/` (SIL OFL 1.1, Lizenz in `vendor/fonts/LICENSE.txt`), offline zwischengespeichert – keine neue externe Quelle.
