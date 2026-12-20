@@ -112,6 +112,12 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.28.0 – Neuer Look, Schritt 1: Farben, Schrift, Symbole
+- Neue Farbpalette «Studio» (dunkel, Mint als Akzent für «jetzt / aktiv / Hauptaktion», Orange für Bass, Blau für Keys); helles Thema passend angeglichen.
+- Schriften Inter (Text) und JetBrains Mono (Akkorde, Zeiten) lokal in `vendor/fonts/` (SIL OFL 1.1, Lizenz in `vendor/fonts/LICENSE.txt`), offline zwischengespeichert – keine neue externe Quelle.
+- Reiter als Unterstrich statt Kacheln, aktive Knöpfe getönt statt vollflächig, Abschnittstitel in Akkordblättern im Akzent.
+- Einheitliche Strich-Symbole statt Emojis (Menü, Wach, Lexikon, Mehr, Keyboard-Setup, Schliessen) und App-Logo in der Seitenleiste.
+
 ### v1.27.0 – Keyboard-Vorlagen geräteübergreifend
 - Keyboard-Vorlagen werden jetzt mit den übrigen Daten synchronisiert (Drive, mehrere Geräte) statt nur im Browser. Gelöschte Vorlagen bleiben über Löschmarken gelöscht.
 - Vorhandene Vorlagen vom Browser werden beim ersten Start automatisch übernommen.

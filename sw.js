@@ -1,10 +1,10 @@
 // Service Worker des Band-Trainers – hält Programm, abcjs und pdf.js (Notenblätter) offline bereit.
 // Songs liegen in localStorage, Audiodateien und Notenblätter in IndexedDB (nicht hier).
-const VERSION = '1.27.0-84b31a44';
+const VERSION = '1.28.0-e4fe55a0';
 const CACHE = 'band-trainer-' + VERSION;
 // vendor/ und icons/ ändern sich selten: eigener Cache, dessen Name nur wechselt, wenn sich der Inhalt
 // dieser Dateien ändert (Hash von tools/finalize.py) – sie werden nicht bei jeder Version neu geladen.
-const VENDOR_CACHE = 'band-trainer-vendor-d6bab1a5';
+const VENDOR_CACHE = 'band-trainer-vendor-b5c485ea';
 const PRECACHE = [
  "./",
  "index.html",
@@ -16,6 +16,8 @@ const PRECACHE_VENDOR = [
  "icons/icon-512.png",
  "icons/icon-maskable-512.png",
  "vendor/abcjs-basic-min.js",
+ "vendor/fonts/inter.woff2",
+ "vendor/fonts/jetbrains-mono.woff2",
  "vendor/pdf.min.mjs",
  "vendor/pdf.worker.min.mjs",
  "vendor/wasm/jbig2.wasm",
