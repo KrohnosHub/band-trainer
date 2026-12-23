@@ -26,7 +26,7 @@ Die App besteht aus mehreren Dateien, die **zusammen im Hauptverzeichnis des Git
 1. Repository `KrohnosHub/band-trainer` auf GitHub anlegen (öffentlich, leer) und diesen Stand nach `main` pushen.
 2. Im Repository unter Settings → Pages: «Deploy from a branch», Branch `main`, Ordner `/ (root)`.
 3. Google: nichts weiter nötig. Die App verwendet dieselbe OAuth-Client-ID wie die Gesangs-App; der JavaScript-Ursprung `https://krohnoshub.github.io` ist dort bereits eingetragen und gilt für alle Pfade. Dein Google-Konto muss wie bei der Gesangs-App als Testnutzer freigeschaltet sein.
-4. YouTube-Vorschläge: Die App verwendet den YouTube-API-Schlüssel der Gesangs-App (gleiches Cloud-Projekt). Falls der Schlüssel in der Cloud Console per HTTP-Verweis auf `…/gesangs-app/*` eingeschränkt ist, dort `https://krohnoshub.github.io/band-trainer/*` ergänzen – sonst meldet die App «YouTube-Suche abgelehnt» und zeigt nur die Suchlinks.
+4. YouTube-Vorschläge und «Aus Drive»: Die App verwendet den API-Schlüssel der Gesangs-App (gleiches Cloud-Projekt). Einschränkung in der Cloud Console: *Websites* = `https://krohnoshub.github.io/*` **und** `https://docs.google.com/*` (der Drive-Auswahldialog läuft dort in einem eingebetteten Fenster), *APIs* = YouTube Data API v3 und Google Picker API. Nicht auf einen Unterordner wie `…/gesangs-app/*` einschränken: Browser senden bei fremden Servern nur die Domain, der Pfad fehlt.
 5. App im Browser öffnen, auf Handy/Tablet «Zum Startbildschirm hinzufügen», im Menü (⋯) «Mit Google Drive verbinden».
 
 **Veröffentlichen (pro Version):** GitHub Pages liefert direkt den Stand von `main` aus.
@@ -52,6 +52,14 @@ Die App besteht aus mehreren Dateien, die **zusammen im Hauptverzeichnis des Git
 - *Transponieren:* −/+ verschiebt die Anzeige in Halbtönen (wird pro Song gespeichert), «♯/♭» wechselt die Schreibweise, «Original» setzt zurück. Die Eingabe bleibt in der Originaltonart; das Notenbild und die Wiedergabe der Bassline folgen. Schreibweise der Akkorde: `C`, `F#`, `Bb`, `Am7`, `D/F#` (deutsches «H» wird nicht erkannt – `B` schreiben).
 - *Bassline (linke Hand):* in ABC-Notation eintragen (Kurzhilfe in der App, vollständiges Beispiel im Demo-Song). «Bass anhören» spielt sie ab – online mit E-Bass-Klang (Soundfont von paulrosen.github.io), offline mit einem einfachen Synth-Bass.
 - *Wach:* hält den Bildschirm an.
+
+**MIDI-Trainer** (Tab «Noten» → «Trainer»; Chrome auf Android oder PC, Keyboard per USB oder Bluetooth-MIDI).
+1. *Verbinden:* Keyboard anschliessen, «Trainer» öffnen, MIDI-Zugriff erlauben. Unten steht der Name des Geräts; sonst «MIDI verbinden». Klingt dein Keyboard selbst, «Klang der App» ausschalten.
+2. *Hände wählen:* «Links» (nur Bass), «Rechts» (nur Akkorde) oder «Beide». Bei «Beide» gilt der Trennpunkt «Rechte Hand ab»; «Auto» nimmt ihn aus dem Keyboard-Setup, sonst C3.
+3. *Warten:* Akkord greifen; stimmt er, kommt der nächste. Richtige Töne leuchten im Akzent, falsche rot, darunter steht, was falsch ist oder fehlt. «Abschnitt» beschränkt auf einen Songteil, «Griff zeigen» blendet Vorschlag und Töne aus. → überspringt, Esc schliesst.
+4. *Mit Musik:* braucht Audio und eine Akkord-Zeitleiste («Einklopfen»). «Start mit Einzähler», Tempo unten wählbar; ein Loop A–B gilt auch hier. Bis 0,5 s nach dem Wechsel zählt als getroffen, danach als spät.
+- *Was gilt als richtig?* Links: tiefster Ton = Basston (bei `D/F#` also F#), Oktave egal. Rechts: alle Akkordtöne ohne fremde Töne, Umkehrung und Lage egal. Ab vier Tönen darf die Quinte fehlen, beidhändig auch der Grundton.
+- *Grenzen:* Bewertet wird der gleichzeitig liegende Griff, keine Arpeggien, kein Rhythmus und keine Basslinien. N.C. wird nicht gewertet. Ergebnisse werden nicht gespeichert.
 
 **Song → Blätter.**
 - *Notenblätter:* pro Song beliebig viele PDFs oder Bilder (Scan, Foto – auf dem Handy bietet die Dateiauswahl auch die Kamera an) mit Bezeichnung und Typ (Leadsheet/Akkorde, Klaviernoten, Bassnoten/Tabs, Sonstiges). «Öffnen» zeigt das Blatt bildschirmfüllend: blättern mit ‹ ›, Wischen, Pfeiltasten oder Bild↑/Bild↓, Zoom −/+, Umschalter «Seitenbreite / Ganze Seite», Esc schliesst.
@@ -111,6 +119,12 @@ Das Repository enthält nur Code und ein eigenes, generisches Demo-Beispiel – 
 Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): echte Google-Anmeldung und Drive, echte YouTube-Treffer, die Suchlinks zu den Noten-Quellen, Zeichnen mit Stift/Finger und Kamera-Aufnahme auf Handy/Tablet, Soundfont-Klang, Tempoänderung ohne Tonhöhenänderung nach Gehör, Wake Lock/Vollbild auf iOS/Android, Installation als PWA.
 
 ## Änderungslog
+
+### v1.30.0 – MIDI-Trainer
+- Neuer Knopf **«Trainer»** im Tab «Noten»: Akkorde und Basstöne am angeschlossenen Keyboard üben, beide Hände getrennt ausgewertet. Bedienung siehe Abschnitt «MIDI-Trainer».
+- **Warten:** Die App geht erst zum nächsten Akkord, wenn der Griff stimmt. Abfolge aus dem Akkordblatt, wahlweise nur ein Abschnitt. Danach Auswertung mit den schwierigsten Akkorden und «Schwierige üben».
+- **Mit Musik:** Das Audio läuft, jeder Wechsel der Akkord-Zeitleiste wird als getroffen, spät oder verpasst gewertet.
+- Klang der App abschaltbar (wenn das Keyboard selbst klingt), Trennpunkt der Hände automatisch aus dem Keyboard-Setup oder frei wählbar.
 
 ### v1.29.0 – Bühnen-Nachtmodus
 - Neuer Mond-Knopf im Auftritt mit drei Stufen: aus → Nacht → sehr dunkel. Schwarzer Hintergrund, gedämpftes Bernstein statt Mint und Weiss. Pro Gerät gemerkt, wirkt nur im Auftritt und unabhängig vom hellen/dunklen Thema.

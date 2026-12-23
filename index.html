@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-jErKwEiKWiYi2pJH51hA/01PYvTrqQG6y8zch8ECujo='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-3U0HJbaCTpDkDE9L8Ee+VHcFgRv1H+EquXggi/VL3QI='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#0B0D10">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -430,6 +430,37 @@ table.lex tr.lexk td{border-top:0;padding-top:0}
 .fc2 i{font-style:normal;color:var(--muted);font-size:.75rem}.fc2 em{font-style:normal;color:var(--accent);font-size:.75rem}
 .fc2.d-leise{border-color:#6fa8dc}.fc2.d-voll{border-color:#e06666;box-shadow:inset 0 -2px 0 #e06666}.fc2.d-mittel{border-color:var(--accent)}
 .farr{color:var(--muted)}
+/* MIDI-Trainer (v1.30.0) */
+.trainer{position:fixed;inset:0;z-index:16;background:var(--bg);display:flex;flex-direction:column;overflow:auto;gap:10px;
+  padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.trainer:focus{outline:none}
+.trhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.trhead h1{flex:1 1 160px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:1.25rem}
+.trseg{display:flex;gap:2px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:3px}
+.trseg button{min-height:40px;border:0;background:transparent;padding:0 14px;color:var(--muted);border-radius:9px}
+.trseg button.on{background:var(--accent-soft);color:var(--accent)}
+.trbody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:300px}
+.trinfo b.g{color:var(--ok)}.trinfo b.y{color:var(--warn)}.trinfo b.r{color:var(--danger)}
+.trnow{display:flex;align-items:baseline;justify-content:center;gap:28px;flex-wrap:wrap}
+.trcur{font:800 clamp(4rem,14vw,8rem)/1 var(--font);letter-spacing:-.03em;color:var(--accent)}
+.trnx{display:flex;gap:18px;font:700 clamp(1.2rem,4vw,2rem)/1 var(--mono);color:var(--muted)}
+.trnx span+span{opacity:.75}
+.trhands{display:flex;gap:8px;min-height:36px}
+.trh{padding:6px 14px;border-radius:999px;border:1px solid var(--border);color:var(--muted);font-weight:600}
+.trh.ok{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent)}
+.trkb{width:min(100%,900px)}
+.kbd.trk .k.want{fill:color-mix(in srgb, var(--accent) 38%, #f4f2ec);stroke:var(--accent);stroke-width:1}
+.kbd.trk .k.bk.want{fill:color-mix(in srgb, var(--accent) 55%, #222)}
+.kbd.trk .k.hit{fill:var(--accent)}.kbd.trk .k.bad{fill:#E5605E}
+.trmsg{min-height:1.5em;font-size:1rem;font-weight:600}
+.trctl{justify-content:center}
+.trctl select,.trfoot select{width:auto;min-height:40px;margin-left:4px}
+.trfoot{border-top:1px solid var(--border);padding-top:10px}
+.trfoot .row button{min-height:40px}
+.trfoot ul{margin:8px 0;padding-left:20px}.trfoot li{margin-bottom:4px}.trfoot summary{cursor:pointer;padding:8px 0;color:var(--muted)}
+.trres{text-align:center}.trbig{font:800 4rem/1.1 var(--font);color:var(--accent)}.trw{justify-content:center;margin-bottom:16px}
+@media (max-width:560px){.trseg{flex:1 1 auto}.trseg button{flex:1;padding:0 8px}.trhead h1{flex-basis:70%}}
+@media (orientation:landscape) and (max-height:540px){.trbody{gap:6px;min-height:0}.trcur{font-size:3.4rem}.trkb{width:min(100%,560px)}}
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .vc{background:var(--surface2);border-radius:10px;padding:6px 8px}
 .vn{font-weight:700;font-family:var(--mono)}
@@ -654,7 +685,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.29.0';
+const APP_VERSION = '1.30.0';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -1648,9 +1679,9 @@ const Player = {
       if (tr === m || tr.el.ended) continue;
       if (Math.abs(tr.el.currentTime - t) > 0.08 && t < (tr.el.duration || Infinity)) { try { tr.el.currentTime = t; } catch {} }
     }
-    UI.time(); UI.follow(); UI.tlTick();
+    UI.time(); UI.follow(); UI.tlTick(); Trainer.tick();
   },
-  onEnded() { const lp = this.song.loop; if (lp.a != null && lp.b == null) { this.seek(lp.a); for (const tr of Object.values(this.tracks)) tr.el.play().catch(() => {}); } else this.pause(); }
+  onEnded() { const lp = this.song.loop; if (lp.a != null && lp.b == null) { this.seek(lp.a); for (const tr of Object.values(this.tracks)) tr.el.play().catch(() => {}); } else { this.pause(); Trainer.ended(); } }
 };
 
 /* ---------- Takt-Raster, Abschnitte, mitlaufendes Akkordraster (v1.4.0) ----------
@@ -2087,7 +2118,7 @@ const Keys = {
     ins.forEach(i => { i.onmidimessage = ev => this.onMsg(ev.data); });
     this.setStatus(ins.length ? ins.length + ' Eingang/Eingänge: ' + ins.map(i => i.name).join(', ') : 'Kein MIDI-Gerät erkannt');
   },
-  setStatus(t) { t += this.latency(); this.status = t; const el = $('#kbdMidi'); if (el) el.textContent = t; const b = $('#kbdOnBtn'); if (b && Sound.ctx) b.classList.add('on'); },
+  setStatus(t) { t += this.latency(); this.status = t; for (const el of [$('#kbdMidi'), $('#trMidi')]) if (el) el.textContent = t; const b = $('#kbdOnBtn'); if (b && Sound.ctx) b.classList.add('on'); },
   onMsg(d) {
     const cmd = d[0] & 0xF0, ch = (d[0] & 0x0F) + 1, song = App.current(), setup = song ? KbdSetup.active(song) : null;
     if (setup && setup.mch && ch !== setup.mch) return;          // MIDI-Kanal-Filter je Setup (v1.26.0)
@@ -2105,6 +2136,7 @@ const Keys = {
     if (App.stage) UI.stage();
   },
   on(n, vel) {
+    if (Trainer.el && Trainer.on(n)) return;
     if (!Sound.ctx) { toast('Erst «Klang & MIDI» drücken.'); return; }
     const song = App.current(); if (!song) return;
     const vs = KbdSetup.voices(KbdSetup.active(song), n, vel);
@@ -2117,6 +2149,7 @@ const Keys = {
     const el = $('#kbdLast'); if (el) el.textContent = this.lastTxt;
   },
   off(n) {
+    if (Trainer.el) Trainer.off(n);
     const arr = this.held.get(n); if (!arr) return; this.held.delete(n);
     if (this.pedal) this.sustained.push(...arr); else arr.forEach(p => Sound.release(p));
   },
@@ -2128,13 +2161,229 @@ const KEYMAP = { a:48, w:49, s:50, e:51, d:52, f:53, t:54, g:55, y:56, z:56, h:5
 // Wird aus App.init() gebunden (nicht beim Laden), damit Startfehler wie gewohnt auf die Notseite führen
 function bindKeysKeyboard() {
   document.addEventListener('keydown', e => {
-    if (e.repeat || !App.stage || ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || !(App.stage || Trainer.el) || ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
     const n = KEYMAP[e.key.toLowerCase()]; if (n !== undefined) Keys.on(n, 100);
   });
   document.addEventListener('keyup', e => {
-    if (!App.stage || ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if (!(App.stage || Trainer.el) || ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
     const n = KEYMAP[e.key.toLowerCase()]; if (n !== undefined) Keys.off(n);
   });
+}
+
+/* ---------- MIDI-Trainer (v1.30.0) ----------
+   Vollbild über dem Song. Zwei Übungsarten:
+     «Warten»    – die App zeigt den nächsten Akkord und geht erst weiter, wenn er stimmt (Abfolge aus dem Akkordblatt).
+     «Mit Musik» – das Audio läuft, gewertet wird jeder Wechsel der Akkord-Zeitleiste (getroffen / spät / verpasst).
+   Hände: links Basston (tiefster Ton = Grundton bzw. Slash-Bass, Lage egal), rechts alle Akkordtöne (Umkehrung und Lage egal).
+   Ausnahme: Ab vier Tönen darf rechts die Quinte fehlen; spielt links den Bass, auch der Grundton. Fremde Töne zählen als falsch. */
+const TR_EARLY = 0.35, TR_ONTIME = 0.5;   // s: so früh darf ein Griff vor dem Wechsel liegen; bis dahin gilt er als pünktlich
+const pcOf = n => ((n % 12) + 12) % 12;
+const trBassNote = ch => 36 + pcOf(ch.bass) + (ch.bass < 4 ? 12 : 0);
+// Abfolge fürs Üben: Akkorde mit Abschnitt, Wiederholungen ausgeschrieben, gleiche Nachbarn zusammengefasst
+function trSeq(s) {
+  const steps = [], skipped = new Set(); let sect = '', sn = 0;
+  for (const r of parseChords(s.chords)) {
+    if (r.t === 'sect') { sect = r.text; sn++; continue; }
+    const n = Math.min(16, Math.max(1, parseInt(r.rep, 10) || 1));
+    const toks = (r.t === 'bars' ? r.bars.join(' ').split(/\s+/) : r.t === 'flow' ? r.parts : []).map(x => x.trim().replace(/^\(|\)$/g, '')).filter(x => x && isChordTok(x));
+    for (let k = 0; k < n; k++) for (const c of toks) {
+      const name = tlDisp(s, c), ch = parseChord(name); if (!ch) { skipped.add(name); continue; }
+      const p = steps[steps.length - 1]; if (p && p.name === name && p.sn === sn) continue;
+      steps.push({ name, ch, sect, sn });
+    }
+  }
+  return { steps, skipped:[...skipped] };
+}
+/* Gehaltene Töne gegen einen Akkord prüfen. held = MIDI-Noten, hands = 'b' | 'l' | 'r'
+   → { ok, l, r, bad:[Noten], miss:[Tonklassen rechts] } */
+function trCheck(ch, held, hands, split) {
+  const L = hands === 'l' ? held : hands === 'r' ? [] : held.filter(n => n < split), R = hands === 'r' ? held : hands === 'l' ? [] : held.filter(n => n >= split);
+  const tones = ch.iv.map(i => pcOf(ch.root + i)), pcs = [...new Set(tones)], bad = [];
+  let l = hands === 'r', r = hands === 'l', miss = [];
+  if (hands !== 'r') { const lo = L.length ? Math.min(...L) : null; const okPc = new Set([...pcs, pcOf(ch.bass)]); L.forEach(n => { if (!okPc.has(pcOf(n))) bad.push(n); });
+    l = lo != null && pcOf(lo) === pcOf(ch.bass) && !L.some(n => bad.includes(n)); if (lo != null && !l && !bad.includes(lo)) bad.push(lo); }
+  if (hands !== 'l') {
+    const have = new Set(R.map(pcOf)), opt = new Set();
+    if (pcs.length >= 4) { ch.iv.forEach(i => { if (i === 7) opt.add(pcOf(ch.root + i)); }); if (hands === 'b') opt.add(pcOf(ch.root)); }
+    const extra = R.filter(n => !pcs.includes(pcOf(n))); bad.push(...extra);
+    miss = pcs.filter(p => !have.has(p) && !opt.has(p)); r = R.length > 0 && !miss.length && !extra.length;
+  }
+  return { ok:l && r, l, r, bad, miss };
+}
+const Trainer = {
+  el:null, song:null, mode:'wait', hands:'b', help:true, sect:'', steps:[], pos:0, held:new Set(), fresh:false, err:false, t0:0, stat:[], done:false, weak:false,
+  music:null, mi:-2, evs:[], prevHeld:new Set(),
+  /* Trennpunkt der Hände: gewählt, sonst aus dem Keyboard-Setup (zwei Zonen nebeneinander), sonst Split im Sound-Setup, sonst C3 */
+  autoSplit() {
+    const zs = KbdSetup.active(this.song).zones.filter(z => z.on).sort((a, b) => a.lo - b.lo), a = zs[0], b = zs.find(z => a && z.lo > a.hi);
+    return a && b ? b.lo : parseNote(this.song.sound && this.song.sound.split) || 48;
+  },
+  split() { return parseNote(LS.get('trSplit')) || this.autoSplit(); },
+  open() {
+    const s = App.current(); if (!s || this.el) return;
+    const q = trSeq(s); if (!q.steps.length) { toast('Für den Trainer braucht der Song Akkorde im Akkordblatt.'); return; }
+    Player.pause(); Bass.stop(); Metro.stop(); Drums.stop();
+    Object.assign(this, { song:s, all:q.steps, skipped:q.skipped, held:new Set(), sect:'', weak:false,
+      hands:['b', 'l', 'r'].includes(LS.get('trHands')) ? LS.get('trHands') : 'b', help:LS.get('trHelp') !== '0', mode:'wait' });
+    const el = document.createElement('div'); el.id = 'trainer'; el.className = 'trainer'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'MIDI-Trainer ' + s.title);
+    document.body.append(el); this.el = el; el.tabIndex = -1; el.focus();   // Fokus weg vom Knopf darunter
+    el.addEventListener('click', e => { const b = e.target.closest('[data-tr]'); if (b) this.act(b.dataset.tr, b.dataset.v); });
+    el.addEventListener('change', e => this.change(e.target));
+    this.restart(); App.wakeSync(); Keys.enable();
+  },
+  close() {
+    if (!this.el) return;
+    const wasMusic = this.mode === 'music'; this.el.remove(); this.el = null; Keys.panic(); if (wasMusic) Player.pause(); this.song = null; App.wakeSync();
+  },
+  act(a, v) {
+    if (a === 'close') this.close();
+    else if (a === 'mode') { if (v === this.mode) return; if (v === 'music' && !this.canMusic()) return; Player.pause(); this.mode = v; this.restart(); }
+    else if (a === 'hands') { this.hands = v; LS.set('trHands', v); this.restart(); }
+    else if (a === 'help') { this.help = !this.help; LS.set('trHelp', this.help ? '1' : '0'); this.draw(); }
+    else if (a === 'snd') { LS.set('trSnd', LS.get('trSnd') === '0' ? '1' : '0'); Keys.panic(); this.draw(); }
+    else if (a === 'skip') this.skip();
+    else if (a === 'again') { this.weak = false; this.restart(); }
+    else if (a === 'weak') { this.weak = true; this.restart(); }
+    else if (a === 'midi') Keys.enable();
+    else if (a === 'play') { if (Player.playing || Player.counting) Player.pause(); else { if (this.done) this.restart(true); Player.play({ countIn:true }); } setTimeout(() => this.el && this.draw(), 80); }
+    else if (a === 'rewind') { Player.pause(); Player.seek(Player.song && Player.song.loop.a != null ? Player.song.loop.a : 0); this.restart(); }
+    else if (a === 'finish') { Player.pause(); this.done = true; this.draw(); }
+  },
+  change(t) {
+    if (t.id === 'trSect') { this.sect = t.value; this.weak = false; this.restart(); }
+    else if (t.id === 'trSplit') { if (t.value) LS.set('trSplit', t.value); else LS.del('trSplit'); this.draw(); }
+    else if (t.id === 'trRate') { Player.setRate(Number(t.value) / 100); const r = $('#rate'); if (r) { r.value = t.value; UI.rate(); } }
+  },
+  canMusic() { return !!(this.song && this.song.tl.ev.length && Player.master()); },
+  restart(keepPos) {
+    if (this.weak) {   // nur schwierige Wechsel: jeweils mit dem Akkord davor, zweimal durch
+      const bad = this.worst().map(x => x.name), out = [];
+      this.all.forEach((x, i) => { if (bad.includes(x.name) && i && !out.some(o => o[1].name === x.name && o[0].name === this.all[i - 1].name)) out.push([this.all[i - 1], x]); });
+      const one = out.slice(0, 8).flat(); this.steps = one.concat(one).filter((x, i, a) => !i || a[i - 1].name !== x.name);
+      if (!this.steps.length) this.steps = this.all;
+    } else this.steps = this.sect ? this.all.filter(x => String(x.sn) === this.sect) : this.all;
+    this.steps = this.voice(this.steps); this.evs = this.voice(this.song.tl.ev.map(e => { const name = tlDisp(this.song, e[1]), ch = parseChord(name); return ch ? { name, ch } : null; }));
+    Object.assign(this, { pos:0, fresh:false, err:false, t0:0, stat:[], done:false, prevHeld:new Set(), mi:-2, music:{ hit:new Map(), score:new Map() } });
+    this.draw();
+  },
+  cur() { return this.mode === 'wait' ? this.steps[this.pos] || null : this.evStep(this.mi); },
+  evStep(i) { return this.evs[i] || null; },   // null auch bei N.C.
+  voice(list) { let pv = null; return list.map(x => { if (!x) return x; pv = voicing(x.ch, pv) || pv; return Object.assign({}, x, { v:pv || [] }); }); },   // Griffvorschlag mit kleinen Wegen
+  // Tasten: kommen von Keys (MIDI) bzw. der Computertastatur; true = Ton nicht über die App abspielen
+  on(n) { this.held.add(n); this.fresh = true; this.judge(true); return LS.get('trSnd') === '0'; },
+  off(n) { this.held.delete(n); this.prevHeld.delete(n); this.judge(false); },
+  judge(down) {
+    if (!this.el) return;
+    if (this.mode === 'music') { this.tick(); this.live(); return; }
+    const st = this.cur(); if (!st || this.done) { this.live(); return; }
+    if (down && !this.t0) this.t0 = performance.now();
+    const r = trCheck(st.ch, [...this.held], this.hands, this.split());
+    if (down && !this.carry(r.bad)) this.err = true;
+    if (r.ok && this.fresh) {
+      const now = performance.now(); this.stat.push({ name:st.name, err:this.err, ms:this.pos ? now - this.t0 : null });
+      this.prevHeld = new Set(this.held);
+      this.pos++; this.fresh = false; this.err = false; this.t0 = now;
+      if (this.pos >= this.steps.length) this.done = true;
+      this.body(); return;
+    }
+    this.live(r);
+  },
+  // Noch gehaltene Töne des vorherigen Griffs sind kein Fehler (gebundenes Spiel)
+  carry(bad) { return bad.every(n => this.prevHeld.has(n)); },
+  skip() { if (this.mode !== 'wait' || this.done || !this.cur()) return; this.stat.push({ name:this.cur().name, err:true, ms:null, skip:true }); this.pos++; this.fresh = false; this.err = false; this.t0 = performance.now(); if (this.pos >= this.steps.length) this.done = true; this.body(); },
+  // Mit Musik: bei jeder Abspielposition prüfen; ein Wechsel wird gewertet, sobald der nächste beginnt
+  tick() {
+    if (!this.el || this.mode !== 'music') return;
+    const ev = this.song.tl.ev, t = Player.time(), rate = Player.rate || 1, i = tlIdx(ev, t), M = this.music, held = [...this.held], sp = this.split();
+    if (i !== this.mi) {
+      if (Player.playing && (i === this.mi + 1 || (i < this.mi && this.song.loop.b != null))) this.score();
+      if (i <= this.mi) for (const k of [...M.hit.keys()]) if (k >= i) M.hit.delete(k);   // Loop oder Zurückspulen: neu werten
+      this.mi = i; this.body();
+    }
+    if (!Player.playing || !held.length) return;
+    const c = this.evStep(i), nx = ev[i + 1] && ev[i + 1][0] - t < TR_EARLY * rate ? this.evStep(i + 1) : null; let ch = false;
+    if (nx && !M.hit.has(i + 1) && trCheck(nx.ch, held, this.hands, sp).ok) { M.hit.set(i + 1, 0); ch = true; }
+    if (c && !M.hit.has(i) && trCheck(c.ch, held, this.hands, sp).ok) { M.hit.set(i, Math.max(0, t - ev[i][0])); ch = true; }
+    if (ch) this.live();
+  },
+  score() { const M = this.music, i = this.mi; if (i < 0 || !this.evStep(i)) return; M.score.set(i, M.hit.has(i) ? (M.hit.get(i) / (Player.rate || 1) <= TR_ONTIME ? 'ok' : 'late') : 'miss'); },
+  ended() { if (!this.el || this.mode !== 'music') return; this.score(); this.done = true; this.draw(); },
+  // Schwierigste Akkorde: meiste Fehler, dann längste Zeit
+  worst() {
+    const m = new Map(), add = (n, e, ms) => { const x = m.get(n) || { name:n, n:0, err:0, ms:0, k:0 }; x.n++; if (e) x.err++; if (ms != null) { x.ms += ms; x.k++; } m.set(n, x); };
+    if (this.mode === 'wait') this.stat.forEach(x => add(x.name, x.err, x.ms)); else this.music.score.forEach((v, i) => { const st = this.evStep(i); if (st) add(st.name, v !== 'ok', null); });
+    const all = [...m.values()], avg = x => x.k ? x.ms / x.k : 0, mean = all.reduce((a, x) => a + avg(x), 0) / Math.max(1, all.length);
+    return all.filter(x => x.err || avg(x) > mean * 1.4).sort((a, b) => b.err / b.n - a.err / a.n || avg(b) - avg(a)).slice(0, 4);
+  },
+  draw() {   // Kopf und Fuss nur bei Einstellungen neu aufbauen, damit offene Auswahllisten beim Akkordwechsel offen bleiben
+    if (!this.el) return;
+    const s = this.song, w = this.mode === 'wait', seg = (k, cur, list) => `<div class="trseg" role="group">${list.map(([v, l, dis, tip]) => `<button data-tr="${k}" data-v="${v}" class="${cur === v ? 'on' : ''}" aria-pressed="${cur === v}" ${dis ? 'disabled' : ''} ${tip ? `title="${esc(tip)}"` : ''}>${l}</button>`).join('')}</div>`;
+    const sects = [...new Map(this.all.map(x => [x.sn, x.sect || 'Ohne Titel'])).entries()], cm = this.canMusic(), as = this.autoSplit(), ps = LS.get('trSplit') || '', snd = LS.get('trSnd') !== '0';
+    this.el.innerHTML = `<div class="trhead"><button class="icon ghost" data-tr="close" aria-label="Trainer schliessen" title="Schliessen (Esc)">${ICON.close}</button><h1>${esc(s.title)}</h1>
+        ${seg('mode', this.mode, [['wait', 'Warten'], ['music', 'Mit Musik', !cm, cm ? '' : 'Braucht Audio und eine Akkord-Zeitleiste (Tab «Noten» → Einklopfen)']])}
+        ${seg('hands', this.hands, [['l', 'Links'], ['b', 'Beide'], ['r', 'Rechts']])}</div>
+      <div class="trbody" id="trBody"></div>
+      <div class="trfoot"><div class="row">
+        ${w ? (sects.length > 1 ? `<label class="small muted">Abschnitt <select id="trSect"><option value="">Ganzer Song</option>${sects.map(([n, l]) => `<option value="${n}" ${this.sect === String(n) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>` : '')
+          : `<label class="small muted">Tempo <select id="trRate">${[50, 60, 70, 75, 80, 85, 90, 95, 100].map(r => `<option value="${r}" ${Math.round(Player.rate * 100) === r ? 'selected' : ''}>${r} %</option>`).join('')}</select></label>`}
+        ${this.hands === 'b' ? `<label class="small muted">Rechte Hand ab <select id="trSplit"><option value="">Auto (${kbdName(as)})</option>${Array.from({ length:25 }, (_, i) => 40 + i).map(n => `<option value="${kbdName(n)}" ${ps === kbdName(n) ? 'selected' : ''}>${kbdName(n)}</option>`).join('')}</select></label>` : ''}
+        <button data-tr="help" class="${this.help ? 'on' : ''}" aria-pressed="${this.help}">Griff zeigen</button>
+        <button data-tr="snd" class="${snd ? 'on' : ''}" aria-pressed="${snd}" title="Ausschalten, wenn dein Keyboard selbst klingt">Klang der App</button>
+        <button data-tr="midi">MIDI verbinden</button><span class="small muted" id="trMidi">${esc(Keys.status)}</span></div>
+        ${cm ? '' : '<p class="small muted" style="margin:6px 0 0">«Mit Musik» wird frei, sobald der Song Audio und eine Akkord-Zeitleiste hat (Tab «Noten» → Einklopfen).</p>'}
+        <details class="small"><summary>So funktioniert’s</summary><ul>
+          <li><b>Links:</b> tiefster Ton = Basston des Akkords, Lage egal. <b>Rechts:</b> alle Akkordtöne, Umkehrung und Lage egal.</li>
+          <li>Ab vier Tönen darf rechts die Quinte fehlen, im beidhändigen Spiel auch der Grundton. Akkordfremde Töne zählen als falsch.</li>
+          <li><b>Warten:</b> weiter geht es erst, wenn der Griff stimmt. Gleiche Akkorde hintereinander sind zusammengefasst.</li>
+          <li><b>Mit Musik:</b> bis ${String(TR_ONTIME).replace('.', ',')} s nach dem Wechsel gilt als getroffen, danach als spät. Der ganze Griff muss einmal gleichzeitig liegen; reine Arpeggien werden nicht erkannt.</li>
+          <li>Der gezeigte Griff ist ein Vorschlag, andere Lagen sind genauso richtig.</li></ul>${this.skipped.length ? `<p class="muted">Nicht prüfbar und ausgelassen: ${esc(this.skipped.join(', '))}</p>` : ''}</details></div>`;
+    this.body();
+  },
+  body() {
+    const el = $('#trBody'); if (!el) return;
+    if (this.done) { el.innerHTML = this.result(); return; }
+    const w = this.mode === 'wait', st = this.cur(), k = Math.max(0, this.mi + 1);
+    const nx = w ? this.steps.slice(this.pos + 1, this.pos + 4).map(x => x.name) : this.song.tl.ev.slice(k, k + 3).map(e => tlDisp(this.song, e[1]));
+    const sc = [...this.music.score.values()], c = v => sc.filter(x => x === v).length;
+    el.innerHTML = `<div class="trinfo small muted">${w ? esc(st && st.sect ? st.sect + ' · ' : '') + (this.pos + 1) + ' / ' + this.steps.length + (this.weak ? ' · schwierige Wechsel' : '') : `getroffen <b class="g">${c('ok')}</b> · spät <b class="y">${c('late')}</b> · verpasst <b class="r">${c('miss')}</b>`}</div>
+      <div class="trnow"><div class="trcur" id="trCur">${esc(st ? st.name : '–')}</div><div class="trnx">${nx.map(x => `<span>${esc(x)}</span>`).join('')}</div></div>
+      <div class="trhands" id="trHands"></div><div class="trkb" id="trKb"></div><div class="trmsg" id="trMsg" role="status"></div>
+      <div class="row trctl">${w ? '<button data-tr="skip">Überspringen</button><button data-tr="again">Von vorne</button>'
+        : `<button class="primary" data-tr="play">${Player.playing || Player.counting ? 'Pause' : '▶ Start mit Einzähler'}</button><button data-tr="rewind">Zum Anfang</button><button data-tr="finish" ${sc.length ? '' : 'disabled'}>Auswerten</button>`}</div>`;
+    this.live();
+  },
+  result() {
+    const w = this.mode === 'wait', worst = this.worst(); let head;
+    if (w) { const n = this.stat.length, ok = this.stat.filter(x => !x.err).length, t = this.stat.filter(x => x.ms != null), avg = t.length ? t.reduce((a, x) => a + x.ms, 0) / t.length / 1000 : null;
+      head = `<div class="trbig">${ok} / ${n}</div><p>auf Anhieb richtig${avg != null ? ` · Ø ${avg.toFixed(1).replace('.', ',')} s pro Wechsel` : ''}</p>`; }
+    else { const v = [...this.music.score.values()], c = k => v.filter(x => x === k).length; head = `<div class="trbig">${c('ok')} / ${v.length}</div><p>getroffen · ${c('late')} spät · ${c('miss')} verpasst</p>`; }
+    return `<div class="trres">${head}${worst.length ? `<h3>Am schwierigsten</h3><div class="row trw">${worst.map(x => `<span class="chip">${esc(x.name)}${x.err ? ` · ${x.err}× daneben` : ` · ${(x.ms / x.k / 1000).toFixed(1).replace('.', ',')} s`}</span>`).join('')}</div>` : '<p class="muted">Keine auffälligen Akkorde.</p>'}
+      <div class="row trctl">${w && worst.length ? '<button class="primary" data-tr="weak">Schwierige üben</button>' : ''}<button data-tr="${w ? 'again' : 'rewind'}">Nochmal</button><button data-tr="close">Schliessen</button></div></div>`;
+  },
+  // Laufende Anzeige: Hände, Klaviatur, Hinweis
+  live(r) {
+    const kb = $('#trKb'); if (!this.el || !kb) return;
+    const st = this.cur(), held = [...this.held], msg = $('#trMsg'), hands = $('#trHands');
+    if (!st) { kb.innerHTML = trKbd([], held, []); hands.innerHTML = ''; msg.textContent = this.mode === 'music' && this.mi < 0 ? 'Gewertet wird ab dem ersten Akkordwechsel.' : ''; return; }
+    r = r || trCheck(st.ch, held, this.hands, this.split());
+    const hit = this.mode === 'music' && this.music.hit.has(this.mi), chip = (l, ok) => `<span class="trh${ok ? ' ok' : ''}">${ok ? '✓ ' : ''}${l}</span>`;
+    hands.innerHTML = (this.hands !== 'r' ? chip('Links', r.l || hit) : '') + (this.hands !== 'l' ? chip('Rechts', r.r || hit) : '');
+    const fl = /^[A-G][b♭]/.test(st.name) || useFlats(this.song, this.song.transpose || 0), nm = p => (fl ? NOTE_NAMES_B : NOTE_NAMES)[pcOf(p)];
+    const want = this.help ? [...(this.hands !== 'l' ? st.v : []), ...(this.hands !== 'r' ? [trBassNote(st.ch)] : [])] : [];
+    const bad = r.bad.filter(n => !this.prevHeld.has(n)), info = chordInfo(st.name);
+    kb.innerHTML = trKbd(want, held, bad);
+    msg.textContent = hit ? 'Getroffen' : bad.length ? 'Falsch: ' + [...new Set(bad.map(nm))].join(', ')
+      : this.hands !== 'l' && held.length && r.miss.length && r.miss.length < 3 ? 'Es fehlt: ' + r.miss.map(nm).join(', ')
+      : this.help ? 'Töne: ' + (info ? info.notes.join(' ') : '') + (this.hands !== 'r' ? ' · Bass ' + nm(st.ch.bass) : '') : '';
+  }
+};
+// Klaviatur des Trainers: Vorschlag umrandet, richtige Töne im Akzent, falsche rot (C2–C6)
+function trKbd(want, held, bad) {
+  const lo = 36, hi = 84, W = 14, isB = n => [1, 3, 6, 8, 10].includes(n % 12), ws = [], bs = []; let x = 0;
+  for (let n = lo; n <= hi; n++) if (!isB(n)) { ws.push([n, x]); x += W; }
+  for (let n = lo; n <= hi; n++) if (isB(n)) bs.push([n, ws.find(o => o[0] === n - 1)[1] + W - 4.5]);
+  const cls = n => bad.includes(n) ? ' bad' : held.includes(n) ? ' hit' : want.includes(n) ? ' want' : '';
+  return `<svg class="kbd trk" viewBox="0 0 ${x} 52" role="img" aria-label="Klaviatur mit gespielten Tönen">` + ws.map(([n, a]) => `<rect data-n="${n}" x="${a + 0.5}" y="0.5" width="${W - 1}" height="51" rx="2" class="k w${cls(n)}"/>`).join('') + bs.map(([n, a]) => `<rect data-n="${n}" x="${a}" y="0.5" width="9" height="31" rx="1.5" class="k bk${cls(n)}"/>`).join('') + '</svg>';
 }
 
 /* ---------- Drum-Groove zum Mitspielen (v1.12.0) ----------
@@ -3039,7 +3288,7 @@ const App = {
   },
   nightNext() { const n = (this.night() + 1) % 3; LS.set('night', String(n)); this.nightApply(); toast(['Nachtmodus aus', 'Nachtmodus an', 'Nachtmodus sehr dunkel'][n]); },
   route() {
-    const pp = $('#chordPop'); if (pp) pp.remove();
+    const pp = $('#chordPop'); if (pp) pp.remove(); Trainer.close();
     document.body.classList.remove('side-open');
     if (!$('#songList')) UI.list();
     Drums.stop();
@@ -3082,7 +3331,7 @@ const App = {
   // Bildschirm wach halten (v1.15.0): Einstellung pro Gerät, Standard an auf Handy/Tablet (Touch als Hauptbedienung), aus am PC.
   // Im Auftrittsmodus immer an.
   wakePref() { const v = LS.get('wake'); if (v === '1' || v === '0') return v === '1'; try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } },
-  wakeSync() { return this.setWake(this.wakePref() || this.stage); },
+  wakeSync() { return this.setWake(this.wakePref() || this.stage || !!Trainer.el); },
   wakeUI() {
     const p = this.wakePref();
     document.querySelectorAll('[data-act=wake]').forEach(b => { b.classList.toggle('on', p); b.setAttribute('aria-pressed', p); b.title = 'Bildschirm wach halten: ' + (p ? 'an' : 'aus') + (this.stage && !p ? ' (im Auftrittsmodus trotzdem an)' : '') + ' – antippen zum Umschalten'; });
@@ -3130,6 +3379,13 @@ const App = {
     if (this.tlRec && (e.key === ' ' || e.key === 'Enter') && !(e.target.closest && e.target.closest('input,textarea,select,button,dialog'))) { e.preventDefault(); this.tlTap(); return; }
     if (e.key === 'Enter' && e.target && e.target.id === 'rnIn') { e.preventDefault(); const b = $('[data-act=rnAdd]'); if (b) b.click(); return; }
     if ($('#dlg').open) return;
+    if (Trainer.el) {   // Trainer: Esc schliesst, → überspringt, Leertaste startet/stoppt die Musik
+      if (e.key === 'Escape') { e.preventDefault(); Trainer.close(); }
+      else if (e.key === 'ArrowRight' && !(e.target.closest && e.target.closest('select'))) { e.preventDefault(); Trainer.skip(); }
+      else if (e.target.closest && e.target.closest('button,select,summary')) return;
+      else if (e.key === ' ' && Trainer.mode === 'music') { e.preventDefault(); Trainer.act('play'); }
+      return;
+    }
     if (!this.stage) {   // geöffnetes Notenblatt: Pfeiltasten/Bild↑↓ blättern, Esc schliesst
       if (!Viewer.el) return;
       if (['ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); Viewer.go(1); }
@@ -3186,6 +3442,7 @@ const App = {
       case 'kbdEdit': if (song) Dialogs.kbdEdit(song); break;
       case 'kbdOn': Keys.enable(); break;
       case 'night': this.nightNext(); break;
+      case 'trainer': Trainer.open(); break;
       case 'inst': Sound.setInst(el.dataset.i); $$('[data-act=inst]').forEach(b => b.classList.toggle('on', b.dataset.i === el.dataset.i)); Sound.chord([60, 64, 67], { arp:false }); break;
       case 'lexRow': { const r = el.closest('tr'); r.classList.toggle('open'); break; }
       case 'filter': this.filter = el.dataset.f; if (Store.list(this.filter)) this.lastList = this.filter; else if (this.filter === 'lists') this.lastList = null; this.reorder = false; UI.counts(); UI.listItems(); { const sl = $('#songList'); if (sl) sl.scrollTop = 0; } break;
@@ -3621,6 +3878,7 @@ const UI = {
             <h3 style="margin:0">Rechte Hand · Akkorde</h3>
             <div class="row"><button data-act="lyrics" id="bLyr" class="hidden" title="Liedtext ein-/ausblenden (nur Akkorde)">Text</button><button data-act="zoom" data-d="-0.15" aria-label="Akkorde kleiner">A−</button><button data-act="zoom" data-d="0.15" aria-label="Akkorde grösser">A+</button>
             <button id="bWake" data-act="wake" aria-label="Bildschirm wach halten">${ICON.sun} Wach</button>
+            <button data-act="trainer" title="MIDI-Trainer: Akkorde und Bass am Keyboard üben">${ICON.keys} Trainer</button>
             <button data-act="stage" title="Auftrittsmodus: Akkorde im Vollbild">▶ Auftritt</button></div>
           </div>
           <div class="row trrow" role="group" aria-label="Transponieren">
