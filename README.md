@@ -112,6 +112,13 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.29.0 – Bühnen-Nachtmodus
+- Neuer Mond-Knopf im Auftritt mit drei Stufen: aus → Nacht → sehr dunkel. Schwarzer Hintergrund, gedämpftes Bernstein statt Mint und Weiss. Pro Gerät gemerkt, wirkt nur im Auftritt und unabhängig vom hellen/dunklen Thema.
+- Notenblätter (PDF/Bild) werden im Nachtmodus umgekehrt: schwarzes Papier, helle Noten. Farben der Stift-Notizen bleiben erkennbar.
+- Die Bildschirmhelligkeit selbst kann eine Web-App nicht verstellen – zusätzlich am Gerät reduzieren.
+- Farbe der Statusleiste an die neue Palette angepasst.
+- Behoben: Am Handy blieb das Akkordblatt leer, wenn der Auftritt direkt aus der Liste gestartet wurde.
+
 ### v1.28.1 – Keyboard-Setup übersichtlich
 - Dialog in Abschnitte gegliedert (Setup, Klang und MIDI, Zonen, Vorlagen); jede Zone als eigene Karte mit beschrifteten Feldern statt einer breiten Tabelle.
 - Klänge als Kacheln: Häkchen und Lautstärke-Regler je Klang untereinander, nichts überlappt mehr; aktive Klänge farbig markiert.

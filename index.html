@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-eFSDiz+YjNPwOLfvfCSiUL/bg0maY+NrRYOt8vFPdYY='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
-<meta name="theme-color" content="#121416">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-jErKwEiKWiYi2pJH51hA/01PYvTrqQG6y8zch8ECujo='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta name="theme-color" content="#0B0D10">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -72,6 +72,23 @@
   --danger:#B3402F; --ok:#0B8A64; --warn:#9A5F00; --bass:#A35A00; --keys:#2F5FB3; --fav:#C98F00;
   color-scheme:light;
 }
+/* Bühnen-Nachtmodus (v1.29.0): nur im Auftritt, pro Gerät. Stufe 1 = gedämpft, Stufe 2 = sehr dunkel. Überschreibt helles und dunkles Thema */
+body.stage-on.night1,body.stage-on.night2{
+  --bg:#000000; --surface:#000000; --surface2:#0B0B0A; --border:#24211C; --line:#1A1814;
+  --fg:#C9BFAE; --muted:#857C6E; --accent:#E0A458; --accent-fg:#0A0704;
+  --accent-soft:#1C140A; --accent-line:#4A3618;
+  --danger:#C9736B; --ok:#A39A6B; --warn:#C99A55; --bass:#C99A55; --keys:#8E9FBE; --fav:#C99A2A;
+  background:#000; color:var(--fg); color-scheme:dark;
+}
+body.stage-on.night2{
+  --surface2:#070706; --border:#1B1814; --fg:#8F8676; --muted:#6B6458; --accent:#A8783C; --accent-line:#35260F; --accent-soft:#140E06;
+}
+body.stage-on.night1 .stage .cpage,body.stage-on.night2 .stage .cpage{box-shadow:none}
+body.stage-on.night1 .stage button.primary,body.stage-on.night2 .stage button.primary{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-line)}
+/* Notenblätter: Papier schwarz, Noten hell; hue-rotate hält die Farben der Stift-Notizen */
+body.stage-on.night1 .vwrap,body.stage-on.night2 .vwrap{background:#000}
+body.stage-on.night1 .vstack{filter:invert(1) hue-rotate(180deg) sepia(.35) brightness(.78)}
+body.stage-on.night2 .vstack{filter:invert(1) hue-rotate(180deg) sepia(.45) brightness(.5)}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--fg);
@@ -637,7 +654,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.28.1';
+const APP_VERSION = '1.29.0';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -732,7 +749,8 @@ const ICON = {
   book:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>',
   more:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>',
   keys:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M7 6v7M12 6v7M17 6v7"/></svg>',
-  close:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+  close:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  moon:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>'
 };
 
 /* ---------- Datenmodell & lokale Speicherung ---------- */
@@ -3011,19 +3029,28 @@ const App = {
     window.addEventListener('online', () => Spotify.autoAll());
   },
   current() { return this.songId ? Store.get(this.songId) : null; },
-  applyTheme() { document.documentElement.dataset.theme = Store.data.settings.theme; const m = $('meta[name=theme-color]'); if (m) m.content = Store.data.settings.theme === 'light' ? '#f4f2ec' : '#121416'; },
+  applyTheme() { document.documentElement.dataset.theme = Store.data.settings.theme; const m = $('meta[name=theme-color]'); if (m) m.content = this.stage && this.night() ? '#000000' : Store.data.settings.theme === 'light' ? '#F4F5F7' : '#0B0D10'; },
+  /* Bühnen-Nachtmodus (v1.29.0): 0 = aus, 1 = Nacht, 2 = Nacht dunkel; pro Gerät gemerkt, wirkt nur im Auftritt */
+  night() { const v = Number(LS.get('night')); return v === 1 || v === 2 ? v : 0; },
+  nightApply() {
+    const n = this.night(); for (const k of [1, 2]) document.body.classList.toggle('night' + k, !!this.stage && n === k);
+    this.applyTheme();
+    const b = $('#bNight'); if (b) { b.classList.toggle('on', n > 0); b.setAttribute('aria-label', 'Bühnen-Nachtmodus: ' + ['aus', 'an', 'an, sehr dunkel'][n]); b.title = 'Nachtmodus: ' + ['aus', 'an', 'sehr dunkel'][n] + ' – antippen zum Umschalten'; setHtml(b, ICON.moon + (n === 2 ? '<small>2</small>' : '')); }
+  },
+  nightNext() { const n = (this.night() + 1) % 3; LS.set('night', String(n)); this.nightApply(); toast(['Nachtmodus aus', 'Nachtmodus an', 'Nachtmodus sehr dunkel'][n]); },
   route() {
     const pp = $('#chordPop'); if (pp) pp.remove();
     document.body.classList.remove('side-open');
     if (!$('#songList')) UI.list();
     Drums.stop();
-    if (location.hash === '#/akkorde') { Viewer.close(); Bass.stop(); Metro.stop(); Player.unload(); this.songId = null; this.stage = false; document.body.classList.remove('stage-on'); document.body.classList.add('has-main'); UI.lexicon(); UI.listItems(); window.scrollTo(0, 0); this.wakeSync(); return; }
+    if (location.hash === '#/akkorde') { Viewer.close(); Bass.stop(); Metro.stop(); Player.unload(); this.songId = null; this.stage = false; document.body.classList.remove('stage-on'); this.nightApply(); document.body.classList.add('has-main'); UI.lexicon(); UI.listItems(); window.scrollTo(0, 0); this.wakeSync(); return; }
     const m = location.hash.match(/^#\/(song|stage)\/(.+)$/); const id = m ? decodeURIComponent(m[2]) : null;
     const wasStage = this.stage;
     Viewer.close(); Bass.stop(); Metro.stop();
     this.stage = !!(m && m[1] === 'stage' && id && Store.get(id));
-    document.body.classList.toggle('stage-on', this.stage);
-    if (this.stage) { Player.unload(); this.songId = id; UI.stage(); this.wakeSync(); if (id && Store.get(id)) Store.opened(id); }
+    document.body.classList.toggle('stage-on', this.stage); this.nightApply();
+    if (this.stage) { Player.unload(); this.songId = id; document.body.classList.add('has-main');   // vor dem Aufbau sichtbar machen, sonst misst die Seitenaufteilung am Handy 0 × 0 (v1.29.0)
+      UI.stage(); this.wakeSync(); if (id && Store.get(id)) Store.opened(id); }
     else {
       if (wasStage) { try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {} }
       if (id && Store.get(id)) { this.songId = id; this.embedUrl = null; UI.song(); Player.load(Store.get(id)); Store.opened(id); }
@@ -3158,6 +3185,7 @@ const App = {
       case 'kbdLoff': if (song) { const z = KbdSetup.active(song).zones.find(x => x.id === el.dataset.z), k = el.dataset.k; if (z && KEY_INST[k]) { z.loff = (z.loff || []).includes(k) ? z.loff.filter(x => x !== k) : [...(z.loff || []), k]; Store.touch(song); if (this.stage) UI.stage(); } } break;
       case 'kbdEdit': if (song) Dialogs.kbdEdit(song); break;
       case 'kbdOn': Keys.enable(); break;
+      case 'night': this.nightNext(); break;
       case 'inst': Sound.setInst(el.dataset.i); $$('[data-act=inst]').forEach(b => b.classList.toggle('on', b.dataset.i === el.dataset.i)); Sound.chord([60, 64, 67], { arp:false }); break;
       case 'lexRow': { const r = el.closest('tr'); r.classList.toggle('open'); break; }
       case 'filter': this.filter = el.dataset.f; if (Store.list(this.filter)) this.lastList = this.filter; else if (this.filter === 'lists') this.lastList = null; this.reorder = false; UI.counts(); UI.listItems(); { const sl = $('#songList'); if (sl) sl.scrollTop = 0; } break;
@@ -4101,6 +4129,7 @@ const UI = {
         <button class="snavs" data-act="stageNext" ${next ? '' : 'disabled'} aria-label="Nächster Song" title="${next ? esc(next.title) : 'Ende der Setlist'}">›</button>
         ${s.ugUrl ? `<a class="btn" href="${esc(s.ugUrl)}" target="_blank" rel="noopener noreferrer" aria-label="In Ultimate Guitar öffnen" title="Ultimate Guitar">UG ↗</a>` : ''}
         <button data-act="stageNote" aria-label="Probennotiz zu diesem Song" title="Probennotiz">✎${s.rnotes.filter(n => !n.done).length ? ' ' + s.rnotes.filter(n => !n.done).length : ''}</button>
+        <button id="bNight" data-act="night"></button>
         ${shs.length ? `<select id="stageView" aria-label="Anzeige: Akkordraster oder Notenblatt"><option value="">Akkordraster</option>${shs.map(m => `<option value="${esc(m.id)}" ${sh === m ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select>` : ''}
         ${!sh && hasLyrics(s) ? `<button data-act="lyrics" class="${Store.data.settings.lyrics !== false ? 'on' : ''}" aria-pressed="${Store.data.settings.lyrics !== false}" title="Liedtext ein-/ausblenden (nur Akkorde)">Text</button>` : ''}
         ${sh ? '' : '<button data-act="stageZoom" data-d="-0.15" aria-label="Akkorde kleiner">A−</button><button data-act="stageZoom" data-d="0.15" aria-label="Akkorde grösser">A+</button>'}
@@ -4124,6 +4153,7 @@ const UI = {
         <button data-act="stagePrev" ${prev ? '' : 'disabled'} aria-label="Vorheriger Song">‹ ${prev ? esc(prev.title) : 'Anfang'}</button>
         <button class="nx primary" data-act="stageNext" ${next ? '' : 'disabled'} aria-label="Nächster Song">${next ? esc(next.title) : 'Ende der Setlist'} ›</button>
       </div></div>`;
+    App.nightApply();
     const el = $('#stage'); let x0 = null, y0 = 0;
     el.addEventListener('touchstart', e => { if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } else x0 = null; }, { passive:true });
     el.addEventListener('touchend', e => {
