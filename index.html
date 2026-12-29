@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-3U0HJbaCTpDkDE9L8Ee+VHcFgRv1H+EquXggi/VL3QI='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-pB10gOtu6r/YOgRUOBTXb9hm4aVfN6O6lmUFzDDFRIU='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#0B0D10">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -430,6 +430,20 @@ table.lex tr.lexk td{border-top:0;padding-top:0}
 .fc2 i{font-style:normal;color:var(--muted);font-size:.75rem}.fc2 em{font-style:normal;color:var(--accent);font-size:.75rem}
 .fc2.d-leise{border-color:#6fa8dc}.fc2.d-voll{border-color:#e06666;box-shadow:inset 0 -2px 0 #e06666}.fc2.d-mittel{border-color:var(--accent)}
 .farr{color:var(--muted)}
+/* Mini-Player (v1.31.0): Auftritt und Notenblatt-Vollbild; eingeklappt nur ein runder Knopf unten rechts */
+.mpbar{flex:none;display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;padding:6px 8px;background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:8px;touch-action:manipulation}
+.mpbar[hidden]{display:none}
+.viewer .mpbar{margin:0;border-width:1px 0 0;border-radius:0;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+.mpbar button,.mpbar select{min-height:44px;height:44px;flex:none;font-size:.9rem}
+.mpbar button{min-width:44px;padding:0 10px}
+.mpbar select{width:auto;padding:0 8px;max-width:11em}
+.mpbar .mpplay{min-width:56px}
+@media (max-width:560px){.mpbar{gap:6px}.mpbar .mptrk{flex:1 1 4.5em;min-width:0}.mpbar .mprate{padding:0 2px}.mpbar button{padding:0 8px}}
+.mpbar .mpseek{flex:1 1 180px;display:flex;align-items:center;gap:8px;min-width:0;font-variant-numeric:tabular-nums;font-size:.9rem}
+.mpbar .mpseek input{flex:1;min-width:0}
+.mpbar.min{position:relative;height:0;padding:0;border:0;margin:0;background:none;z-index:3}
+.mpbar.min .mpfab{position:absolute;right:6px;bottom:10px;width:52px;height:52px;border-radius:50%;padding:0;box-shadow:0 3px 12px rgba(0,0,0,.45)}
+.viewer .mpbar.min .mpfab{bottom:calc(14px + env(safe-area-inset-bottom))}
 /* MIDI-Trainer (v1.30.0) */
 .trainer{position:fixed;inset:0;z-index:16;background:var(--bg);display:flex;flex-direction:column;overflow:auto;gap:10px;
   padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
@@ -656,6 +670,8 @@ body.stage-on #app{max-width:none;padding:0}
   .stage .ssub,.stage .ssound,.stage .scount,.stage .sform,.stage .snav{display:none}
   .stage .sbody,.stage.has-sheet .sbody,.stage:not(.has-sheet) .sbody{padding:2px 0}
   .vembed .vbar{padding:2px 0;gap:4px}
+  .mpbar{padding:3px 6px;margin-bottom:2px;flex-wrap:nowrap}.viewer .mpbar{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
+  .mpbar:not(.min) button,.mpbar select{min-height:38px;height:38px}
   .vembed .vbar button{min-height:28px;height:28px;min-width:28px;padding:0 7px;font-size:.8rem;border-radius:8px}
   .vembed .vbar .vname{font-size:.8rem}
   .vembed .vbar .vpos{font-size:.8rem;min-width:3em}
@@ -685,7 +701,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.30.0';
+const APP_VERSION = '1.31.0';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -781,6 +797,8 @@ const ICON = {
   more:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>',
   keys:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M7 6v7M12 6v7M17 6v7"/></svg>',
   close:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  note:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>',
+  down:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
   moon:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>'
 };
 
@@ -1565,7 +1583,7 @@ const Metro = {
 const Player = {
   song:null, tracks:{}, rate:1, playing:false, counting:false, timer:null, seeking:false, _token:0,
   async load(song) {
-    this.unload(); this.song = song; this.rate = 1; const token = ++this._token;
+    this.unload(); this.song = song; this.rate = 1; const token = ++this._token; this.loading = true;
     for (const s of SLOTS) {
       try {
         const rec = await IDB.get(stemKey(song.id, s.id));
@@ -1578,7 +1596,7 @@ const Player = {
         }   // Metadaten ohne lokale Datei bleiben stehen: Die Datei liegt auf einem anderen Gerät bzw. in Drive
       } catch (e) { console.warn('Stem nicht ladbar', e); }
     }
-    UI.stems(); UI.transport();
+    this.loading = false; UI.stems(); UI.transport();
   },
   attach(slot, rec) {
     this.detach(slot);
@@ -1599,7 +1617,9 @@ const Player = {
     t.el.removeAttribute('src'); try { t.el.load(); } catch {}
     URL.revokeObjectURL(t.url); delete this.tracks[slot];
   },
-  unload() { this.pause(); this._token++; Object.keys(this.tracks).forEach(s => this.detach(s)); this.song = null; },
+  unload() { this.pause(); this._token++; Object.keys(this.tracks).forEach(s => this.detach(s)); this.song = null; this.loading = false; },
+  // Song öffnen; ist er schon geladen (Wechsel Song ↔ Auftritt), läuft die Wiedergabe mit Position und Tempo weiter (v1.31.0)
+  use(song) { if (this.song && this.song.id === song.id) { this.song = song; UI.stems(); UI.transport(); } else this.load(song); },
   master() {   // längster geladener Stem gibt Position und Dauer vor
     let best = null;
     for (const t of Object.values(this.tracks)) { const d = isFinite(t.el.duration) ? t.el.duration : 0; if (!best || d > best.d) best = { t, d }; }
@@ -2642,8 +2662,8 @@ const Viewer = {
           <span class="vtools" id="vCols"></span>
           <button data-act="vUndo" id="vUndo" aria-label="Rückgängig" title="Rückgängig">↶</button></div>`}
       </div>
-      <div class="vwrap" id="vWrap"><div class="vpages"><div class="vstack" id="vStack"><canvas id="vBase"></canvas><canvas id="vInk"></canvas></div><div class="vstack vstack2" id="vStack2" hidden><canvas id="vBase2"></canvas></div></div><div class="vmsg" id="vMsg" role="status">Lade Notenblatt …</div></div>`;
-    (opts.host || document.body).append(el);
+      <div class="vwrap" id="vWrap"><div class="vpages"><div class="vstack" id="vStack"><canvas id="vBase"></canvas><canvas id="vInk"></canvas></div><div class="vstack vstack2" id="vStack2" hidden><canvas id="vBase2"></canvas></div></div><div class="vmsg" id="vMsg" role="status">Lade Notenblatt …</div></div>${stage ? '' : '<div class="mpbar" role="group" aria-label="Player" hidden></div>'}`;
+    (opts.host || document.body).append(el); if (!stage) UI.mp();
     Object.assign(this, { el, song, meta, stage, ready:false, pages:1, page:1, zoom:1, tool:'view', undo:[], live:null, erased:null, pid:null, pageCv:null, ann:cleanAnn(null), unsaved:false });
     const ff = LS.get((stage ? 'fitS:' : 'fit:') + meta.id); this.fit = ff === 'page' || ff === 'width' ? ff : 'width'; this.spreadPref = LS.get('spread') === '1'; this.pageCv2 = null;
     const fd = LS.get('fitD:' + meta.id); this.fitSp = fd === 'width' || fd === 'page' ? fd : 'width';   // v1.17.3: auch die Doppelseite startet mit Seitenbreite   // v1.10.0: Doppelseite standardmässig ganz (wie Gesangs-App), pro Blatt gemerkt   // v1.9.1: «Lesen» + Seitenbreite als Standard (auch im Auftritt); eine Umstellung wird pro Blatt gemerkt (Auftritt separat)
@@ -3298,11 +3318,11 @@ const App = {
     Viewer.close(); Bass.stop(); Metro.stop();
     this.stage = !!(m && m[1] === 'stage' && id && Store.get(id));
     document.body.classList.toggle('stage-on', this.stage); this.nightApply();
-    if (this.stage) { Player.unload(); this.songId = id; document.body.classList.add('has-main');   // vor dem Aufbau sichtbar machen, sonst misst die Seitenaufteilung am Handy 0 × 0 (v1.29.0)
-      UI.stage(); this.wakeSync(); if (id && Store.get(id)) Store.opened(id); }
+    if (this.stage) { this.songId = id; document.body.classList.add('has-main');   // vor dem Aufbau sichtbar machen, sonst misst die Seitenaufteilung am Handy 0 × 0 (v1.29.0)
+      UI.stage(); Player.use(Store.get(id)); this.wakeSync(); Store.opened(id); }
     else {
       if (wasStage) { try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {} }
-      if (id && Store.get(id)) { this.songId = id; this.embedUrl = null; UI.song(); Player.load(Store.get(id)); Store.opened(id); }
+      if (id && Store.get(id)) { this.songId = id; this.embedUrl = null; UI.song(); Player.use(Store.get(id)); Store.opened(id); }
       else { Player.unload(); this.songId = null; document.title = 'Band-Trainer'; UI.empty(); }
     }
     document.body.classList.toggle('has-main', !!(this.stage || this.songId));
@@ -3314,7 +3334,8 @@ const App = {
   refresh() {
     this.applyTheme();
     if (this.songId && !Store.get(this.songId)) { location.hash = '#/'; toast('Dieser Song wurde auf einem anderen Gerät gelöscht.'); return; }
-    if (this.stage) { if (!(Viewer.el && Viewer.alive())) UI.stage(); return; }   // ein offenes Notenblatt bleibt auf seiner Seite stehen
+    if (Player.song && this.current() && Player.song.id === this.songId) Player.song = this.current();   // nach dem Abgleich zeigt der Player auf den aktuellen Datensatz (Mix, Loop)
+    if (this.stage) { if (Viewer.el && Viewer.alive()) UI.mp(); else { this.resumePage = $('#stageChords') ? ChordPages.at : 0; UI.stage(); } return; }   // ein offenes Notenblatt bleibt auf seiner Seite stehen
     const s = this.current(); UI.listItems(); UI.counts(); if (!s) return;
     if (Viewer.el && !Viewer.alive()) { Viewer.close(); toast('Dieses Blatt wurde auf einem anderen Gerät entfernt.'); }
     UI.header(); UI.chords(); UI.links(); UI.suggest(); UI.info(); UI.stems(); UI.loop(); UI.sheets();
@@ -3386,6 +3407,7 @@ const App = {
       else if (e.key === ' ' && Trainer.mode === 'music') { e.preventDefault(); Trainer.act('play'); }
       return;
     }
+    if (e.key.toLowerCase() === 'm' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat && $('.mpplay') && !(e.target.closest && e.target.closest('input:not([type=range]),textarea,select'))) { e.preventDefault(); $('.mpplay').click(); return; }   // M = Musik an/aus
     if (!this.stage) {   // geöffnetes Notenblatt: Pfeiltasten/Bild↑↓ blättern, Esc schliesst
       if (!Viewer.el) return;
       if (['ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); Viewer.go(1); }
@@ -3432,6 +3454,7 @@ const App = {
       Sound.chord(b.dataset.m.split(',').map(Number).filter(n => n > 0 && n < 128), { arp:LS.get('arp') !== '0' }); return; }
     const el = e.target.closest('[data-act]'); if (!el) return;
     const act = el.dataset.act, song = this.current();
+    if (e.detail && el.closest('.mpbar')) el.blur();   // sonst löst ein Pedal (Leertaste/Enter) den Knopf statt das Blättern aus
     switch (act) {
       case 'open': location.hash = '#/song/' + encodeURIComponent(el.dataset.id); break;
       case 'back': location.hash = this.lexFrom || '#/'; this.lexFrom = null; break;
@@ -3526,7 +3549,9 @@ const App = {
       case 'reload': (async () => { try { for (const r of await navigator.serviceWorker.getRegistrations()) await r.update(); } catch (err) {} location.reload(); })(); break;
       case 'tap': Dialogs.tap(); break;
       // Player
-      case 'play': Player.toggle(); break;
+      case 'play': if (el.classList.contains('mpplay') && !Player.playing && !SLOTS.some(x => Player.tracks[x.id] && song.mix[x.id].on)) this.mpTrack(song, (SLOTS.find(x => Player.tracks[x.id]) || {}).id); Player.toggle(); break;   // nie stumm starten
+      case 'mpMin': LS.set('mpMin', LS.get('mpMin') === '1' ? '0' : '1'); UI.mp(); break;
+      case 'mpLoad': (async () => { for (const x of SLOTS) { const m = song.stems[x.id]; if (m && !m.deleted && m.driveId && !Player.tracks[x.id] && this.songId === song.id) await this.stemCloud(song, x.id, 'down'); } })(); break;
       case 'skip': Player.seek(Player.time() + Number(el.dataset.d)); break;
       case 'loopA': song.loop.a = Player.time(); if (song.loop.b != null && song.loop.b <= song.loop.a) song.loop.b = null; Store.touch(song); UI.loop(); break;
       case 'loopB': { const t = Player.time(); if (song.loop.a == null) song.loop.a = 0; if (t <= song.loop.a + 0.2) { toast('B muss nach A liegen.'); break; } song.loop.b = t; Store.touch(song); UI.loop(); break; }
@@ -3673,8 +3698,17 @@ const App = {
     } catch (e) { console.error(e); toast((dir === 'up' ? 'Sichern' : 'Laden') + ' fehlgeschlagen: ' + explainError(e)); }
     finally { delete this.stemBusy[k]; UI.stems(); UI.transport(); UI.sync(); }
   },
+  // Spur im Mini-Player wählen: eine allein oder die zuletzt eingestellte Mischung
+  mpTrack(song, v) {
+    if (!v) return; const on = SLOTS.filter(x => song.mix[x.id].on && Player.tracks[x.id]).map(x => x.id);
+    if (on.length > 1) this.mpMix = { id:song.id, on };
+    const want = v === 'mix' ? (this.mpMix && this.mpMix.id === song.id ? this.mpMix.on : on) : [v];
+    for (const x of SLOTS) song.mix[x.id].on = want.includes(x.id);
+    Player.applyMix(); Store.touch(song); UI.stems(); UI.playBtn();
+  },
   onInput(e) {
     const t = e.target, song = this.current();
+    if (t.classList.contains('mpsk')) { Player.seeking = true; $('.mpcur').textContent = fmt(Number(t.value)); return; }
     if (t.id === 'arpIn') { LS.set('arp', t.checked ? '1' : '0'); return; }
     if (t.id === 'sortSel') { this.sort = t.value; LS.set('sort', t.value); UI.listItems(); return; }
     if (t.id === 'artistSel') { this.artist = t.value; UI.listItems(); return; }
@@ -3708,6 +3742,13 @@ const App = {
   },
   onChange(e) {
     const t = e.target, song = this.current();
+    if (t.closest && t.closest('.mpbar') && song) {
+      const v = t.value; t.blur();
+      if (t.classList.contains('mpsk')) { Player.seek(Number(v)); Player.seeking = false; }
+      else if (t.classList.contains('mptrk')) this.mpTrack(song, v);
+      else if (t.classList.contains('mprate')) { Player.setRate(Number(v) / 100); UI.rate(); }
+      return;
+    }
     if (t.id === 'importFile') { IO.importJson(t.files[0]); t.value = ''; return; }
     if (t.id === 'chordFile') { IO.chordFile(t.files[0]); t.value = ''; return; }
     if (t.closest && t.closest('#impList')) { Dialogs.impCount(); return; }
@@ -4121,6 +4162,7 @@ const UI = {
       : '<div class="searchgrid">' + sourceLinks(s).map(([l, u]) => `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(l)}</a>`).join('') + '</div><p class="small muted" style="margin-top:10px">Automatisch erzeugte Suchanfragen, keine geprüften Empfehlungen. Musicnotes und Sheet Music Direct verkaufen lizenzierte Noten; Akkorde aus dem Netz sind oft fehlerhaft – mit der Aufnahme und der Band abgleichen und erst dann als «geprüft» markieren.</p>');
   },
   stems() {
+    this.mp();
     const s = App.current(), box = $('#stemBox'); if (!s || !box) return;
     const cloud = Cloud.hadLogin();
     box.innerHTML = SLOTS.map(sl => {
@@ -4215,11 +4257,12 @@ const UI = {
   },
   transport() {
     if (!App.tlRec) setTimeout(() => this.tl(), 0);   // Zeitleiste: «Einklopfen» erst mit Audio
+    this.mp();
     if (!$('#seek')) return; const d = Player.duration();
     $('#seek').max = d || 0; $('#tDur').textContent = d ? fmt(d) : '–:––';
     $('#seek').disabled = !d; this.time(); this.rate(); this.loop(); this.playBtn();
   },
-  time() { const sk = $('#seek'); if (!sk || Player.seeking) return; const t = Player.time(); sk.value = t; $('#tCur').textContent = fmt(t); },
+  time() { this.mpTime(); const sk = $('#seek'); if (!sk || Player.seeking) return; const t = Player.time(); sk.value = t; $('#tCur').textContent = fmt(t); },
   rate() { const r = $('#rate'); if (!r) return; r.value = Math.round(Player.rate * 100); const s = App.current(); $('#rateOut').textContent = Math.round(Player.rate * 100) + ' %' + (s && s.bpm ? ' · ' + Math.round(s.bpm * Player.rate) + ' BPM' : ''); },
   lexicon() {
     const roots = ['C','C#','Db','D','Eb','E','F','F#','Gb','G','Ab','A','Bb','B'], r = App.lexRoot || 'C', disp = x => x.replace('#', '♯').replace('b', '♭');
@@ -4363,14 +4406,43 @@ const UI = {
     if (Player.playing && App.tab === 'noten') { const r = el.getBoundingClientRect(), top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh')) || 60) + 60 + ($('#tlCard.tlfix') ? $('#tlCard').offsetHeight : 0), bot = window.innerHeight - 170; if (r.top < top || r.bottom > bot) window.scrollBy({ top:r.top - top - 20, behavior:'smooth' }); }
   },
   loop() {
-    this.marks();
+    this.mp(); this.marks();
     const s = App.current(); if (!s || !$('#bA')) return; const { a, b } = s.loop;
     $('#bA').classList.toggle('on', a != null); $('#bB').classList.toggle('on', b != null);
     $('#loopInfo').textContent = a != null || b != null ? 'Loop: A ' + (a != null ? fmt(a) : '–') + '  →  B ' + (b != null ? fmt(b) : 'Ende') : '';
   },
-  playBtn() { const on = Player.playing || Player.counting, s = App.current();
+  playBtn() { this.mpPlay(); const on = Player.playing || Player.counting, s = App.current();
     $$('[data-act=stemPlay]').forEach(b => { const p = on && s && s.mix[b.dataset.slot].on; b.innerHTML = p ? ICON.pause : ICON.play; b.classList.toggle('on', !!p); b.setAttribute('aria-label', (p ? 'Pause: ' : 'Abspielen: ') + (SLOTS.find(x => x.id === b.dataset.slot) || {}).label); }); for (const b of [$('#bPlay'), $('#bPlay2')]) { if (!b) continue; b.innerHTML = Player.counting && b.id === 'bPlay' ? 'Einzählen …' : (on ? ICON.pause : ICON.play); b.setAttribute('aria-label', on ? 'Pause' : 'Abspielen'); } },
   bassBtn() { const b = $('#bBass'); if (!b) return; b.innerHTML = Bass.playing ? ICON.pause + ' Stopp' : ICON.play + ' Bass anhören'; b.classList.toggle('on', Bass.playing); },
+
+  /* ----- Mini-Player (v1.31.0): gleiche Wiedergabe wie im Tab «Audio», bedienbar im Auftritt und über dem Notenblatt ----- */
+  mpInner(s) {
+    const min = LS.get('mpMin') === '1', on = Player.playing || Player.counting;
+    if (min) return `<button class="mpfab ${on ? 'on' : ''}" data-act="mpMin" aria-label="Player einblenden" title="Player einblenden">${ICON.note}</button>`;
+    const have = SLOTS.filter(x => Player.song && Player.song.id === s.id && Player.tracks[x.id]), end = `<button class="ghost" data-act="mpMin" aria-label="Player ausblenden" title="Player ausblenden">${ICON.down}</button>`;
+    if (!have.length) {   // Metadaten vorhanden, Datei (noch) nicht auf diesem Gerät
+      const dl = SLOTS.filter(x => { const m = s.stems[x.id]; return m && !m.deleted && m.driveId; }), busy = SLOTS.some(x => App.stemBusy[s.id + ':' + x.id]);
+      return `<span class="small muted" style="flex:1 1 180px">${Player.loading ? 'Audio wird geladen …' : busy ? 'Wird aus Drive geladen …' : dl.length ? 'Audio liegt in Drive, noch nicht auf diesem Gerät.' : 'Audio liegt nur auf einem anderen Gerät.'}</span>${dl.length && !busy && !Player.loading ? '<button class="primary" data-act="mpLoad">Aus Drive laden</button>' : ''}${end}`;
+    }
+    const act = have.filter(x => s.mix[x.id].on), val = act.length === 1 ? act[0].id : act.length ? 'mix' : '', mm = App.mpMix && App.mpMix.id === s.id ? App.mpMix.on : null;
+    const mixLb = (val === 'mix' ? act : have.filter(x => mm && mm.includes(x.id))).map(x => x.label.replace('-Stem', '')).join(' + '), r = Math.round(Player.rate * 100), rates = [...new Set([50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, r])].sort((a, b) => a - b);
+    const { a, b } = s.loop, d = Player.duration();
+    return `<button class="mpplay primary" data-act="play"></button><button data-act="skip" data-d="-5" aria-label="5 Sekunden zurück">−5 s</button>
+      <span class="mpseek"><span class="mpcur">0:00</span><input type="range" class="mpsk" min="0" max="${d || 0}" step="0.1" value="0" ${d ? '' : 'disabled'} aria-label="Position"><span>${d ? fmt(d) : '–:––'}</span></span>
+      <select class="mptrk" aria-label="Audio-Spur">${val ? '' : '<option value="" selected>Spur wählen</option>'}${have.map(x => `<option value="${x.id}" ${val === x.id ? 'selected' : ''}>${x.label}</option>`).join('')}${mixLb ? `<option value="mix" ${val === 'mix' ? 'selected' : ''}>${esc(mixLb)}</option>` : ''}</select>
+      <select class="mprate" aria-label="Tempo">${rates.map(x => `<option value="${x}" ${x === r ? 'selected' : ''}>${x} %</option>`).join('')}</select>
+      ${a == null && b == null ? '<button data-act="loopA" title="Loop: Anfang hier setzen">Loop A</button>' : b == null ? `<button class="on" data-act="loopB" title="Loop: Ende hier setzen">ab ${fmt(a)} · B?</button>` : `<button class="on" data-act="loopClr" title="Loop löschen" aria-label="Loop ${fmt(a || 0)} bis ${fmt(b)} löschen">${fmt(a || 0)}–${fmt(b)} ✕</button>`}${end}`;
+  },
+  mp() {   // Leiste zeichnen; ändert sich ihre Höhe, wird das Blatt neu eingepasst
+    const el = $('.mpbar'), s = App.current(); if (!el || !s) return;
+    const h0 = el.offsetHeight, has = SLOTS.some(x => { const m = s.stems[x.id]; return (m && !m.deleted) || (Player.song && Player.song.id === s.id && Player.tracks[x.id]); });
+    el.hidden = !has; if (!has) el.innerHTML = '';
+    else { el.classList.toggle('min', LS.get('mpMin') === '1'); el.innerHTML = this.mpInner(s); this.mpTime(); this.mpPlay(); }
+    if (Math.abs(el.offsetHeight - h0) > 2) this.mpFit();
+  },
+  mpFit: debounce(() => { if (Viewer.el) Viewer.render(); else if (App.stage && $('#stageChords')) ChordPages.build('keep'); }, 60),
+  mpTime() { const k = $('.mpsk'); if (!k || Player.seeking) return; const t = Player.time(); k.value = t; $('.mpcur').textContent = fmt(t); },
+  mpPlay() { const on = Player.playing || Player.counting, b = $('.mpplay'), f = $('.mpfab'); if (f) f.classList.toggle('on', on); if (b) { b.innerHTML = Player.counting ? '…' : on ? ICON.pause : ICON.play; b.setAttribute('aria-label', Player.counting ? 'Einzählen, antippen zum Abbrechen' : on ? 'Pause' : 'Abspielen'); } },
 
   /* ----- Auftrittsmodus: Akkordraster im Vollbild, Wischen/Tasten zum nächsten Song ----- */
   stage() {
@@ -4407,13 +4479,14 @@ const UI = {
       <div class="sbody">${sh ? '<div class="vembed" id="stageSheet"></div>' : `
         <div class="cpwrap" id="stageChords"></div>`}
       </div>
+      <div class="mpbar" role="group" aria-label="Player" hidden></div>
       <div class="snav">
         <button data-act="stagePrev" ${prev ? '' : 'disabled'} aria-label="Vorheriger Song">‹ ${prev ? esc(prev.title) : 'Anfang'}</button>
         <button class="nx primary" data-act="stageNext" ${next ? '' : 'disabled'} aria-label="Nächster Song">${next ? esc(next.title) : 'Ende der Setlist'} ›</button>
       </div></div>`;
-    App.nightApply();
-    const el = $('#stage'); let x0 = null, y0 = 0;
-    el.addEventListener('touchstart', e => { if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } else x0 = null; }, { passive:true });
+    App.nightApply(); this.mp();
+    const el = $('#stage'); let x0 = null, y0 = 0;   // Ziehen am Positionsregler des Players ist kein Wischen
+    el.addEventListener('touchstart', e => { if (e.touches.length === 1 && !e.target.closest('.mpbar')) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } else x0 = null; }, { passive:true });
     el.addEventListener('touchend', e => {
       if (x0 == null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
       if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy) && !(Viewer.el && Viewer.scrollableX())) App.stageStep(dx < 0 ? 1 : -1);

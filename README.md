@@ -120,6 +120,12 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.31.0 – Player im Auftritt und über dem Notenblatt
+- Player-Leiste im Auftrittsmodus und in der Vollbildansicht von Notenblättern (PDF/Bild): Start/Pause, 5 s zurück, Position, Spur (Original, Bass, Keys, Ohne Bass oder eingestellte Mischung), Tempo 50–100 % und Loop A–B. Taste M = Musik an/aus.
+- Einklappbar auf einen runden Knopf unten rechts (pro Gerät gemerkt); das Blatt wird neu eingepasst. Ohne Audiodatei erscheint nichts; liegt die Datei nur in Drive, gibt es «Aus Drive laden».
+- Beim Wechsel zwischen Song und Auftritt läuft die Wiedergabe mit Position und Tempo weiter. Ein anderer Song stoppt sie.
+- Nach einem Drive-Abgleich bleibt das Akkordblatt im Auftritt auf seiner Seite.
+
 ### v1.30.0 – MIDI-Trainer
 - Neuer Knopf **«Trainer»** im Tab «Noten»: Akkorde und Basstöne am angeschlossenen Keyboard üben, beide Hände getrennt ausgewertet. Bedienung siehe Abschnitt «MIDI-Trainer».
 - **Warten:** Die App geht erst zum nächsten Akkord, wenn der Griff stimmt. Abfolge aus dem Akkordblatt, wahlweise nur ein Abschnitt. Danach Auswertung mit den schwierigsten Akkorden und «Schwierige üben».
