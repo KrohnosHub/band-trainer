@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-pB10gOtu6r/YOgRUOBTXb9hm4aVfN6O6lmUFzDDFRIU='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-Vc9wFKPVLuiru3/J6TfU5sDC0aQDJB2dZtqEQEXVc00='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#0B0D10">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -701,7 +701,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.31.0';
+const APP_VERSION = '1.32.0';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -1928,15 +1928,31 @@ const SYNTH = {
 };
 SYNTH.stringsSyn = SYNTH.strings; SYNTH.bassPluckSyn = SYNTH.bassPluck;   // Ersatz, wenn das Sample noch nicht geladen ist (v1.25.2)
 // Sample-Gitter (v1.25.2): Dateien in samples/<name>/, Name = Tonname (# als s), Basis-MIDI-Note je Datei. CC0 (VSCO 2 CE), siehe LICENSE.txt im Ordner
+const EBASS_NOTES = Array.from({ length:17 }, (_, i) => 23 + 2 * i).map(m => [m, ['C','Cs','D','Ds','E','F','Fs','G','Gs','A','As','B'][m % 12] + (Math.floor(m / 12) - 1)]);   // H0–G3 in Ganztönen
+// strings/bassPluck: Die Dateinamen zählen eine Oktave tiefer, als die Aufnahmen klingen; massgebend ist die MIDI-Nummer (korrigiert in v1.32.0). norm = Pegel beim Laden angleichen
 const SMP_GRID = {
-  strings:   { dir:'samples/strings',    notes:[[43,'G2'],[45,'A2'],[47,'B2'],[50,'D3'],[54,'Fs3'],[57,'A3'],[60,'C4'],[64,'E4'],[67,'G4'],[71,'B4'],[74,'D5']] },
-  bassPluck: { dir:'samples/bassPluck', notes:[[16,'E0'],[18,'Fs0'],[19,'G0'],[22,'As0'],[24,'C1'],[26,'D1'],[28,'E1'],[30,'Fs1'],[32,'Gs1'],[33,'A1'],[37,'Cs2'],[40,'E2'],[44,'Gs2'],[47,'B2']] }
+  strings:   { dir:'samples/strings',    notes:[[55,'G2'],[57,'A2'],[59,'B2'],[62,'D3'],[66,'Fs3'],[69,'A3'],[72,'C4'],[76,'E4'],[79,'G4'],[83,'B4'],[86,'D5']], norm:true },
+  bassPluck: { dir:'samples/bassPluck', notes:[[28,'E0'],[30,'Fs0'],[31,'G0'],[34,'As0'],[36,'C1'],[38,'D1'],[40,'E1'],[42,'Fs1'],[44,'Gs1'],[45,'A1'],[49,'Cs2'],[52,'E2'],[56,'Gs2'],[59,'B2']], norm:true },
+  // v1.32.0: E-Bässe aus «Black And Blue Basses» (CC0, Karoryfer Samples), mit Verstärker-Charakter aufbereitet
+  bassRock:  { dir:'samples/bassRock', notes:EBASS_NOTES },
+  bassPick:  { dir:'samples/bassPick', notes:EBASS_NOTES }
 };
-const SMP_FALLBACK = { piano:'hammond', organ:'hammond', strings:'stringsSyn', bassPluck:'bassPluckSyn' };
+const SMP_FALLBACK = { piano:'hammond', organ:'hammond', strings:'stringsSyn', bassPluck:'bassPluckSyn', bassRock:'bass', bassPick:'bass' };
 // Hammond-Registrierungen als Startwerte (9 Zugriegel 0–8); «Hammond» selbst folgt dem Sound-Setup des Songs
-const HAM_PRESET = { hammondJ:'806000000', hammondB:'888888000' };
+const HAM_PRESET = { hammondJ:'806000000', hammondR:'888600000', hammondB:'888888000' };
+// Orgel-Verstärker je Klang (v1.32.0): drive = Zerrung der Vorstufe, tone = Höhengrenze Hz, bite = Anhebung um 1,8 kHz in dB, perc = Perkussion, chor = Anteil Scanner-Chorus
+const HAM_AMP = {
+  hammond:  { drive:1.1, tone:5200, bite:1,   perc:.35, chor:.45 },
+  hammondJ: { drive:.8,  tone:4600, bite:0,   perc:.55, chor:.5 },
+  hammondR: { drive:2.4, tone:5000, bite:2.5, perc:0,   chor:.3 },
+  hammondB: { drive:1.3, tone:6000, bite:1,   perc:0,   chor:.45 }
+};
+const HAM_KEY = 0.16;   // Pegel je Taste vor der Vorstufe
+const isHam = i => Object.prototype.hasOwnProperty.call(HAM_AMP, i);
+// Pegelabgleich der Klänge untereinander in dB (v1.32.0, gemessen: gleiche Taste, gleicher Anschlag ≈ gleich laut)
+const INST_DB = { piano:7, epiano:-5, wurli:3, organ:-1.5, hammond:-3.5, hammondJ:-1, hammondR:-5, hammondB:-8, bassRock:2.5, bassPick:1.5, bass:5, bassPluck:6, strings:9, choir:-6 };
 const Sound = {
-  ctx:null, smp:{ piano:new Map(), organ:new Map(), strings:new Map(), bassPluck:new Map() }, loading:new Map(), voices:[],
+  ctx:null, smp:{ piano:new Map(), organ:new Map(), strings:new Map(), bassPluck:new Map(), bassRock:new Map(), bassPick:new Map() }, loading:new Map(), voices:[],
   inst() { const v = LS.get('instr'); return SND_INST[v] ? v : 'piano'; },
   setInst(v) { if (SND_INST[v]) LS.set('instr', v); },
   ac() { if (!this.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { this.ctx = new C({ latencyHint:'interactive' }); } catch (e) { this.ctx = new C(); } } if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); return this.ctx; },
@@ -1952,9 +1968,58 @@ const Sound = {
     const c = this.ac(); if (this._bus && this._bus.context === c) return this._bus;
     const inp = c.createGain(), wet = c.createGain(), conv = c.createConvolver(), len = Math.floor(c.sampleRate * 1.2), ir = c.createBuffer(2, len, c.sampleRate);
     for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let seed = 777 + ch * 31; for (let i = 0; i < len; i++) { seed = (seed * 1664525 + 1013904223) >>> 0; d[i] = (seed / 4294967296 * 2 - 1) * Math.pow(1 - i / len, 3.2); } }
-    conv.buffer = ir; wet.gain.value = 0.2; inp.connect(c.destination); inp.connect(conv); conv.connect(wet); wet.connect(c.destination);
+    conv.buffer = ir; wet.gain.value = 0.2;
+    // Übersteuerungsschutz (v1.32.0): bis 0,6 unverändert, darüber weich begrenzt statt hart abgeschnitten. Kennlinie über ±4, ohne zusätzliche Latenz
+    const pre = c.createGain(), lim = c.createWaveShaper(), N = 8193, cv = new Float32Array(N), T = 0.6;
+    for (let i = 0; i < N; i++) { const x = (i / (N - 1) * 2 - 1) * 4, a = Math.abs(x); cv[i] = a <= T ? x : Math.sign(x) * (T + (0.97 - T) * Math.tanh((a - T) / (0.97 - T))); }
+    pre.gain.value = 0.25; lim.curve = cv; pre.connect(lim); lim.connect(c.destination);
+    inp.connect(pre); inp.connect(conv); conv.connect(wet); wet.connect(pre);
     this._bus = inp; return inp;
   },
+  /* Leslie (v1.32.0): Trennung bei 800 Hz, darüber das Horn (Doppler, Lautstärke und Höhen schwanken), darunter die Trommel (vor allem Lautstärke).
+     Zwei Mikrofone (links/rechts, rund 110° versetzt). Langsam/schnell mit Anlaufzeit: das Horn reagiert rasch, die Trommel träge. */
+  leslieFast:false,
+  leslie() {
+    const c = this.ac(); if (this._les && this._les.inp.context === c) return this._les;
+    const inp = c.createGain(), out = c.createGain(), merge = c.createChannelMerger(2), osc = { horn:[], drum:[] };
+    const bq = (type, f, q, g) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; if (q != null) b.Q.value = q; if (g != null) b.gain.value = g; return b; };
+    const chain = (...n) => { n.reduce((a, b) => (a.connect(b), b)); return n[n.length - 1]; };
+    const hi = chain(inp, bq('highpass', 800, .7), bq('peaking', 2200, .9, 3), bq('lowpass', 6500, .6)), lo = chain(inp, bq('lowpass', 800, .7), bq('peaking', 180, .8, 1.5));
+    const rotor = (src, side, ph, o) => {
+      const lfo = c.createOscillator(), d = c.createDelay(.02), am = c.createGain(), dd = c.createGain(), da = c.createGain();
+      lfo.setPeriodicWave(c.createPeriodicWave(new Float32Array([0, Math.cos(ph)]), new Float32Array([0, Math.sin(ph)]), { disableNormalization:true }));
+      lfo.frequency.value = o.slow; d.delayTime.value = .0012; dd.gain.value = -o.dop; am.gain.value = 1 - o.am; da.gain.value = o.am;
+      lfo.connect(dd); dd.connect(d.delayTime); lfo.connect(da); da.connect(am.gain); src.connect(d); d.connect(am);
+      if (o.shelf) { const s = bq('highshelf', 2500, null, -o.shelf / 2), dg = c.createGain(); dg.gain.value = o.shelf / 2; lfo.connect(dg); dg.connect(s.gain); am.connect(s); s.connect(merge, 0, side); } else am.connect(merge, 0, side);
+      lfo.start(); return lfo;
+    };
+    const HORN = { slow:.8, dop:.00045, am:.24, shelf:6 }, DRUM = { slow:.67, dop:.00012, am:.16 };
+    osc.horn = [rotor(hi, 0, 0, HORN), rotor(hi, 1, 1.92, HORN)]; osc.drum = [rotor(lo, 0, 2.4, DRUM), rotor(lo, 1, .5, DRUM)];
+    merge.connect(out); out.connect(this.bus());
+    this._les = { inp, osc }; if (this.leslieFast) this.setLeslie(true); return this._les;
+  },
+  setLeslie(fast) {
+    this.leslieFast = !!fast; const L = this._les; if (L) { const t = L.inp.context.currentTime, go = (o, hz, tc) => { o.frequency.cancelScheduledValues(t); o.frequency.setTargetAtTime(hz, t, tc); };
+      L.osc.horn.forEach(o => go(o, fast ? 6.7 : .8, fast ? .35 : .55)); L.osc.drum.forEach(o => go(o, fast ? 5.8 : .67, fast ? 1.5 : 1.3)); }
+    for (const b of document.querySelectorAll('[data-act="leslie"],[data-v="leslie"]')) { b.classList.toggle('on', this.leslieFast); b.setAttribute('aria-pressed', String(this.leslieFast)); b.textContent = this.leslieLabel(); }
+  },
+  leslieLabel() { return 'Leslie: ' + (this.leslieFast ? 'schnell' : 'langsam'); },
+  // Orgelverstärker je Klang: Scanner-Chorus → Röhren-Vorstufe → Leslie. Alle Töne laufen gemeinsam durch die Zerrung, wie beim Original.
+  hamAmp(inst) {
+    const c = this.ac(); if (!this._ham || this._hamCtx !== c) { this._ham = {}; this._hamCtx = c; } if (this._ham[inst]) return this._ham[inst];
+    const P = HAM_AMP[inst], inp = c.createGain(), pre = c.createGain(), ws = c.createWaveShaper(), post = c.createGain(), vol = c.createGain();
+    const sd = c.createDelay(.01), slfo = c.createOscillator(), sg = c.createGain(), sw = c.createGain(), dry = c.createGain();   // Scanner: 6,9 Hz, ±0,35 ms
+    sd.delayTime.value = .0009; slfo.type = 'triangle'; slfo.frequency.value = 6.9; sg.gain.value = .00035; slfo.connect(sg); sg.connect(sd.delayTime); slfo.start();
+    sw.gain.value = P.chor; dry.gain.value = 1 - P.chor * .5; inp.connect(dry); inp.connect(sd); sd.connect(sw); dry.connect(pre); sw.connect(pre);
+    const N = 4097, cv = new Float32Array(N), off = Math.tanh(.22); for (let i = 0; i < N; i++) { const x = (i / (N - 1) * 2 - 1) * 8; cv[i] = (Math.tanh(x + .22) - off) / (1 + off); }   // leicht asymmetrisch = Röhre
+    ws.curve = cv; ws.oversample = '2x'; pre.gain.value = P.drive / 8;
+    const hp = c.createBiquadFilter(), pk = c.createBiquadFilter(), lp = c.createBiquadFilter();
+    hp.type = 'highpass'; hp.frequency.value = 45; pk.type = 'peaking'; pk.frequency.value = 1800; pk.Q.value = .7; pk.gain.value = P.bite; lp.type = 'lowpass'; lp.frequency.value = P.tone; lp.Q.value = .6;
+    post.gain.value = 1 / Math.tanh(P.drive * .62); vol.gain.value = .25;
+    pre.connect(ws); ws.connect(hp); hp.connect(pk); pk.connect(lp); lp.connect(post); post.connect(vol); vol.connect(this.leslie().inp);
+    return this._ham[inst] = { inp, vol };
+  },
+  hamOn:0,   // zurzeit klingende Orgeltöne (Perkussion nur beim ersten Ton, wie beim Original)
   // Sample-Datei je Instrument: Klavier im Terzraster C2–C7 (Ds/Fs-Namen), Orgel je Halbton A1–Eb6 (Be-Namen)
   smpFile(inst, m) {
     if (inst === 'piano') { const grid = []; for (let o = 2; o <= 6; o++) [['C', 0], ['Ds', 3], ['Fs', 6], ['A', 9]].forEach(([n, pc]) => grid.push([n + o, 12 * (o + 1) + pc])); grid.push(['C7', 96]);
@@ -1964,17 +2029,20 @@ const Sound = {
   },
   async buf(inst, m) {
     const f = this.smpFile(inst, m), map = this.smp[inst]; if (map.has(f.url)) return { b:map.get(f.url), base:f.base };
-    if (!this.loading.has(f.url)) this.loading.set(f.url, fetch(f.url).then(r => { if (!r.ok) throw new Error(f.url); return r.arrayBuffer(); }).then(ab => this.ac().decodeAudioData(ab)).then(b => { map.set(f.url, b); return b; }).finally(() => this.loading.delete(f.url)));
+    if (!this.loading.has(f.url)) this.loading.set(f.url, fetch(f.url).then(r => { if (!r.ok) throw new Error(f.url); return r.arrayBuffer(); }).then(ab => this.ac().decodeAudioData(ab)).then(b => {
+      if (SMP_GRID[inst] && SMP_GRID[inst].norm) { let pk = 1e-4; for (let ch = 0; ch < b.numberOfChannels; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < d.length; i++) pk = Math.max(pk, Math.abs(d[i])); } for (let ch = 0; ch < b.numberOfChannels; ch++) { const d = b.getChannelData(ch), k = .5 / pk; for (let i = 0; i < d.length; i++) d[i] *= k; } }
+      map.set(f.url, b); return b; }).finally(() => this.loading.delete(f.url)));
     return { b:await this.loading.get(f.url), base:f.base };
   },
   stop() { const c = this.ctx; if (!c) return; const t = c.currentTime; for (const g of this.voices) { try { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, 0.03); } catch (e) {} } this.voices = []; },
   async note(inst, m, t0, dur, vol) {
-    const c = this.ac(), g = c.createGain(), end = t0 + dur; g.connect(this.bus()); this.voices.push(g);
+    const vol0 = vol; vol *= Math.pow(10, (INST_DB[inst] || 0) / 20);
+    const c = this.ac(), g = c.createGain(), end = t0 + dur, ham = isHam(inst) ? this.hamAmp(inst) : null; g.connect(ham ? ham.inp : this.bus()); this.voices.push(g);
     if (inst === 'piano' || inst === 'organ' || SMP_GRID[inst]) {
-      let x; try { x = await this.buf(inst, m); } catch (e) { return this.note(SMP_FALLBACK[inst], m, t0, dur, vol * 0.8); }
+      let x; try { x = await this.buf(inst, m); } catch (e) { return this.note(SMP_FALLBACK[inst], m, t0, dur, vol0 * 0.8); }
       const src = c.createBufferSource(); src.buffer = x.b; src.playbackRate.value = Math.pow(2, (m - x.base) / 12);
       const st = Math.max(t0, c.currentTime);
-      if (inst === 'piano' || inst === 'bassPluck') { g.gain.setValueAtTime(vol * 1.6, st); g.gain.setTargetAtTime(0, end, inst === 'piano' ? 0.25 : 0.12); }
+      if (inst === 'piano' || /^bass/.test(inst)) { g.gain.setValueAtTime(vol * (inst === 'bassRock' || inst === 'bassPick' ? 2 : 1.6), st); g.gain.setTargetAtTime(0, end, inst === 'piano' ? 0.25 : inst === 'bassPluck' ? 0.12 : 0.06); }
       else if (inst === 'strings') { g.gain.setValueAtTime(0, st); g.gain.linearRampToValueAtTime(vol * 1.2, st + 0.12); g.gain.setValueAtTime(vol * 1.2, end); g.gain.setTargetAtTime(0, end, 0.15); }
       else { g.gain.setValueAtTime(0, st); g.gain.linearRampToValueAtTime(vol * 1.5, st + 0.06); g.gain.setValueAtTime(vol * 1.5, end); g.gain.setTargetAtTime(0, end, 0.12); }
       src.connect(g); src.start(st); src.stop(end + 1.5); g._srcs = [src]; return g;
@@ -1991,18 +2059,23 @@ const Sound = {
     }
     if (SYNTH[inst]) return this.synth(inst, m, t0, end, vol, g);
     // Hammond: Registerzüge als Teiltöne über f/2 (16′=1, 5⅓′=3, 8′=2, 4′=4, 2⅔′=6, 2′=8, 1⅗′=10, 1⅓′=12, 1′=16), 3 dB je Stufe
-    const draw = HAM_PRESET[inst] || (/^[0-8]{9}$/.test(this.drawbars || '') ? this.drawbars : '888000000'), H = [1, 3, 2, 4, 6, 8, 10, 12, 16], amps = new Array(17).fill(0);
-    [...draw].forEach((v, i) => { if (+v) amps[H[i]] += Math.pow(10, (+v - 8) * 3 / 20); });
-    const key = 'hm' + draw; this._pw = this._pw || {}; if (!this._pw[key] || this._pwCtx !== c) { this._pwCtx = c; this._pw = {}; this._pw[key] = c.createPeriodicWave(new Float32Array(17), new Float32Array(amps), { disableNormalization:false }); }
-    const o = c.createOscillator(), lfo = c.createOscillator(), lg = c.createGain(); o.setPeriodicWave(this._pw[key]); o.frequency.value = midiHz(m) / 2;
-    lfo.frequency.value = 6.8; lg.gain.value = 0.0035 * midiHz(m); lfo.connect(lg); lg.connect(o.frequency);   // Chorus-Vibrato (C3-ähnlich)
-    const pc = c.createOscillator(), pg = c.createGain(); pc.type = 'sine'; pc.frequency.value = midiHz(m) * 2;   // Perkussion 4′, schnell abklingend
-    pg.gain.setValueAtTime(vol * 0.5, t0); pg.gain.setTargetAtTime(0, t0, 0.18);
-    const nz = c.createBufferSource(), nb = c.createBuffer(1, Math.floor(c.sampleRate * 0.01), c.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * (1 - i / nd.length);
-    nz.buffer = nb; const ng = c.createGain(); ng.gain.value = vol * 0.25; nz.connect(ng); ng.connect(g);   // Tastenklick
-    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol * 0.9, t0 + 0.008); g.gain.setValueAtTime(vol * 0.9, end); g.gain.setTargetAtTime(0, end, 0.02);
-    o.connect(g); pc.connect(pg); pg.connect(g);
-    [o, lfo, pc].forEach(x => { x.start(t0); x.stop(end + 0.3); }); nz.start(t0); g._srcs = [o, lfo, pc, nz]; return g;
+    // v1.32.0: bis zu drei Oszillatoren, weil Quint- und Terzchöre beim Original gleichstufig gestimmte Tonräder sind; oberhalb des letzten
+    // Tonrads (rund 5,9 kHz) fällt ein Teilton eine Oktave zurück (Foldback), darum pfeifen hohe Töne nicht.
+    const draw = HAM_PRESET[inst] || (/^[0-8]{9}$/.test(this.drawbars || '') ? this.drawbars : '888000000'), H = [1, 3, 2, 4, 6, 8, 10, 12, 16], f1 = midiHz(m) / 2, P = HAM_AMP[inst];
+    const grp = [new Array(17).fill(0), new Array(17).fill(0), new Array(17).fill(0)]; let fold = 0;
+    [...draw].forEach((v, i) => { if (!+v) return; let h = H[i]; while (f1 * h > 5950 && h % 2 === 0) { h /= 2; fold++; } grp[h % 5 === 0 ? 2 : h % 3 === 0 ? 1 : 0][h] += Math.pow(10, (+v - 8) * 3 / 20) * (f1 * h > 3000 ? .7 : 1); });
+    const tune = [1, Math.pow(2, 19 / 12) / 3, Math.pow(2, 40 / 12) / 10], srcs = []; this._pw = this._pwCtx === c ? this._pw : {}; this._pwCtx = c;
+    grp.forEach((amps, gi) => {
+      if (!amps.some(Boolean)) return; const key = draw + gi + fold;
+      if (!this._pw[key]) this._pw[key] = c.createPeriodicWave(new Float32Array(amps.map((x, h) => h % 4 === 2 ? x : 0)), new Float32Array(amps.map((x, h) => h % 4 === 2 ? 0 : x)), { disableNormalization:true });
+      const o = c.createOscillator(); o.setPeriodicWave(this._pw[key]); o.frequency.value = f1 * tune[gi]; o.connect(g); srcs.push(o); });
+    if (P.perc && !this.hamOn) { const pc = c.createOscillator(), pg = c.createGain(); pc.frequency.value = midiHz(m) * 3; pg.gain.setValueAtTime(P.perc * 1.6, t0); pg.gain.setTargetAtTime(0, t0, 0.09); pc.connect(pg); pg.connect(g); srcs.push(pc); }   // Perkussion 2⅔′, nur beim ersten Ton
+    if (!this._click || this._click.sampleRate !== c.sampleRate) { const n = Math.floor(c.sampleRate * 0.006), nb = this._click = c.createBuffer(1, n, c.sampleRate), nd = nb.getChannelData(0); let lp = 0, s = 4711; for (let i = 0; i < n; i++) { s = (s * 1664525 + 1013904223) >>> 0; lp += .45 * ((s / 4294967296 * 2 - 1) - lp); nd[i] = lp * (1 - i / n); } }
+    const nz = c.createBufferSource(), ng = c.createGain(); nz.buffer = this._click; nz.playbackRate.value = .85 + (m % 7) * .05; ng.gain.value = .5; nz.connect(ng); ng.connect(g);   // Tastenklick
+    // Die Lautstärke sitzt hinter der Zerrung: Der Regler macht leiser, ohne den Klangcharakter zu ändern
+    ham.vol.gain.setTargetAtTime(vol * 1.15, Math.max(t0 - .01, c.currentTime), .004);
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(HAM_KEY, t0 + 0.003); g.gain.setValueAtTime(HAM_KEY, end); g.gain.setTargetAtTime(0, end, 0.008);
+    srcs.forEach(x => { x.start(t0); x.stop(end + 0.3); }); nz.start(t0); g._tc = 0.008; g._srcs = [...srcs, nz]; this.hamOn++; srcs[0].onended = () => { this.hamOn = Math.max(0, this.hamOn - 1); }; return g;
   },
   // Synthese ohne Samples (v1.25.0): E-Piano, Wurlitzer, Synth-Bass, gezupfter Bass, Strings, Chor. Lizenzfrei und klein;
   // Klangfarbe nach Gehör anpassen (Parameter im Block SYNTH). Oszillatoren plus Tiefpass mit Hüllkurve.
@@ -2029,8 +2102,8 @@ const Sound = {
   },
   rel(g) {
     const c = this.ctx; if (!c || !g) return; const t = c.currentTime;
-    g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.setTargetAtTime(0, t, 0.05);
-    (g._srcs || []).forEach(s => { try { s.stop(t + 0.3); } catch (e) {} });
+    g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.setTargetAtTime(0, t, g._tc || 0.05);
+    (g._srcs || []).forEach(s => { try { s.stop(t + (g._tc ? 0.06 : 0.3)); } catch (e) {} });
   },
   release(p) { return p.then(g => this.rel(g)).catch(() => {}); },
   // Akkord abspielen: zuerst zusammen, danach (optional) einzeln aufsteigend, damit man die Töne hört
@@ -2048,7 +2121,7 @@ const Sound = {
    Pro Song mehrere Setups (z. B. Strophe, Refrain, Solo). Ein Setup hat Zonen mit Tastenbereich (Von–Bis), Oktavlage,
    Lautstärke und mehreren Klängen («Layer»), die gleichzeitig klingen. Überlappen sich Zonen, schichten sie sich.
    Eingang: MIDI über Web MIDI (Chrome auf Android und Desktop) oder die Tastatur (A–Ö) zum Testen. */
-const KEY_INST = { piano:'Klavier', epiano:'E-Piano', wurli:'Wurlitzer', organ:'Orgel (leise)', hammond:'Hammond', hammondJ:'Hammond Jazz', hammondB:'Hammond hell', bass:'Synth-Bass', bassPluck:'Bass gezupft', strings:'Strings', choir:'Chor' };
+const KEY_INST = { piano:'Klavier', epiano:'E-Piano', wurli:'Wurlitzer', organ:'Orgel (leise)', hammond:'Hammond', hammondJ:'Hammond Jazz', hammondR:'Hammond Rock', hammondB:'Hammond hell', bassRock:'E-Bass Rock', bassPick:'E-Bass Plektrum', bass:'Synth-Bass', bassPluck:'Kontrabass gezupft', strings:'Strings', choir:'Chor' };
 const KBD_MAX_SETUPS = 12, KBD_MAX_ZONES = 6, KBD_MAX_LAYERS = 4;
 const KBD_PC = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
 // «C3», «F#3», «Bb2» → MIDI-Nummer (21–108) oder null
@@ -2104,7 +2177,7 @@ const KbdSetup = {
       z.layers.forEach(inst => {
         if ((z.loff || []).includes(inst)) return;              // stumm geschaltete Klänge
         const lv = z.lv && z.lv[inst] != null ? z.lv[inst] : 1;  // Regler je Klang
-        out.push({ zi, inst, m, vol: (vel / 127) * z.vol * lv * master });
+        out.push({ zi, inst, m, vol: (isHam(inst) ? 0.8 : vel / 127) * z.vol * lv * master });   // Orgel: Anschlagstärke ohne Einfluss auf die Lautstärke
       });
     });
     return out;
@@ -2112,17 +2185,17 @@ const KbdSetup = {
   step(song, d) { const k = this.get(song), n = k.setups.length; k.cur = (k.cur + d + n) % n; Store.touch(song); if (typeof Keys !== 'undefined') Keys.warm(song); },
   // Leiste im Auftritt: je Klang einer Zone ein/aus (stumm), ohne Songwechsel
   bar(s) {
-    const setup = this.active(s), btns = setup.zones.filter(z => z.on).flatMap(z => z.layers.map(k => {
+    const setup = this.active(s), org = setup.zones.some(z => z.on && z.layers.some(isHam)), btns = setup.zones.filter(z => z.on).flatMap(z => z.layers.map(k => {
       const off = (z.loff || []).includes(k);
       return `<button class="kbdlt${off ? '' : ' on'}" data-act="kbdLoff" data-z="${esc(z.id)}" data-k="${k}" aria-pressed="${off ? 'false' : 'true'}" title="${esc(z.name)}: ${esc(KEY_INST[k])} ein- oder ausschalten">${esc(z.name)} · ${esc(KEY_INST[k])}</button>`; }));
-    return btns.length ? `<div class="kbdbar kbdlts" role="group" aria-label="Klänge ein- oder ausschalten">${btns.join('')}</div>` : '';
+    return btns.length ? `<div class="kbdbar kbdlts" role="group" aria-label="Klänge ein- oder ausschalten">${btns.join('')}${org ? `<button data-act="leslie" class="${Sound.leslieFast ? 'on' : ''}" aria-pressed="${Sound.leslieFast}" title="Rotor langsam oder schnell (auch linkes Pedal)">${Sound.leslieLabel()}</button>` : ''}</div>` : '';
   }
 };
 // MIDI-Eingang und Tastatur-Test: Stimmen je Taste merken, damit das Loslassen den richtigen Ton beendet
 const Keys = {
   access: null, pedal: false, held: new Map(), sustained: [], status: 'nicht verbunden', lastTxt: '',
   // Samples des aktiven Setups vorab laden (v1.25.2)
-  warm(song) { if (!Sound.ctx || !song) return; KbdSetup.active(song).zones.forEach(z => { if (z.on) z.layers.forEach(i => { if (i === 'piano' || i === 'organ' || SMP_GRID[i]) Sound.preload(i, z.lo, z.hi); }); }); },
+  warm(song) { if (!Sound.ctx || !song) return; KbdSetup.active(song).zones.forEach(z => { if (z.on) z.layers.forEach(i => { if (i === 'piano' || i === 'organ' || SMP_GRID[i]) Sound.preload(i, z.lo, z.hi); else if (isHam(i)) Sound.hamAmp(i); }); }); },
   latency() { const c = Sound.ctx; if (!c) return ''; const ms = Math.round(((c.baseLatency || 0) + (c.outputLatency || 0)) * 1000); return ' · Audio-Latenz ca. ' + ms + ' ms'; },
   async enable() {   // Button «Klang & MIDI»: Klang startet erst nach einer Tippgeste
     Sound.ac(); this.warm(App.current());
@@ -2146,6 +2219,8 @@ const Keys = {
     if (cmd === 0x90 && d[2] > 0) this.on(d[1], d[2]);
     else if (cmd === 0x80 || cmd === 0x90) this.off(d[1]);
     else if (cmd === 0xB0 && d[1] === 64) { if (!setup || setup.pedal !== false) this.setPedal(d[2] >= 64); }
+    else if (cmd === 0xB0 && d[1] === 67) { const dn = d[2] >= 64; if (dn && !this.soft && setup && setup.zones.some(z => z.on && z.layers.some(isHam))) Sound.setLeslie(!Sound.leslieFast); this.soft = dn; }   // linkes Pedal: Leslie umschalten
+    else if (cmd === 0xB0 && d[1] === 1) { const f = d[2] >= 64; if (f !== Sound.leslieFast) Sound.setLeslie(f); }   // Modulationsrad: Leslie
     else if (cmd === 0xB0 && d[1] === 123) this.panic();
   },
   // Setup per Program Change wechseln; gehaltene Töne klingen weiter aus
@@ -2159,6 +2234,7 @@ const Keys = {
     if (Trainer.el && Trainer.on(n)) return;
     if (!Sound.ctx) { toast('Erst «Klang & MIDI» drücken.'); return; }
     const song = App.current(); if (!song) return;
+    Sound.drawbars = song.sound && song.sound.drawbars;   // «Hammond» folgt den Registerzügen des Songs
     const vs = KbdSetup.voices(KbdSetup.active(song), n, vel);
     if (!this.held.has(n)) this.held.set(n, []);
     vs.forEach(v => this.held.get(n).push(Sound.live(v.inst, v.m, 0.35 * v.vol)));
@@ -3461,6 +3537,7 @@ const App = {
       case 'lexicon': this.lexFrom = location.hash && location.hash !== '#/akkorde' ? location.hash : '#/'; location.hash = '#/akkorde'; break;
       case 'lexRoot': this.lexRoot = el.dataset.r; UI.lexicon(); break;
       case 'kbdStep': if (song) { KbdSetup.step(song, Number(el.dataset.d)); if (this.stage) UI.stage(); } break;
+      case 'leslie': Sound.setLeslie(!Sound.leslieFast); break;
       case 'kbdLoff': if (song) { const z = KbdSetup.active(song).zones.find(x => x.id === el.dataset.z), k = el.dataset.k; if (z && KEY_INST[k]) { z.loff = (z.loff || []).includes(k) ? z.loff.filter(x => x !== k) : [...(z.loff || []), k]; Store.touch(song); if (this.stage) UI.stage(); } } break;
       case 'kbdEdit': if (song) Dialogs.kbdEdit(song); break;
       case 'kbdOn': Keys.enable(); break;
@@ -3828,7 +3905,7 @@ const UI = {
         <button data-act="menu" title="Daten, Sicherungen, Google Drive, Spotify, Hinweise">${ICON.more} Mehr</button>
       </div>
       <div class="verline" id="sideVer" title="App-Version">Band-Trainer v${APP_VERSION}</div>
-      <div class="verline" title="Lizenzen der Klänge (Details in samples/*/LICENSE.txt)">Klänge: Klavier «Salamander Grand Piano V3» (CC BY 3.0, Alexander Holm); Orgel und Streicher/Bass «VSCO 2 CE» (CC0, Versilian Studios). Schriften: Inter, JetBrains Mono (SIL OFL 1.1, vendor/fonts/LICENSE.txt)</div>
+      <div class="verline" title="Lizenzen der Klänge (Details in samples/*/LICENSE.txt)">Klänge: Klavier «Salamander Grand Piano V3» (CC BY 3.0, Alexander Holm); Orgel und Streicher/Bass «VSCO 2 CE» (CC0, Versilian Studios); E-Bässe «Black And Blue Basses» (CC0, Karoryfer Samples). Schriften: Inter, JetBrains Mono (SIL OFL 1.1, vendor/fonts/LICENSE.txt)</div>
       <input type="file" id="importFile" accept="application/json,.json" class="hidden">
       <input type="file" id="chordFile" accept="application/json,.json" class="hidden">`;
     this.counts(); this.listItems(); this.sync(); App.wakeUI();
@@ -4532,7 +4609,7 @@ const Dialogs = {
             <label class="kbdf"><span>MIDI-Kanal</span><select id="kbdMch" aria-label="MIDI-Kanal">${['Alle', ...Array.from({ length: 16 }, (_, i) => 'Kanal ' + (i + 1))].map((t, i) => `<option value="${i}" ${i === s.mch ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
             <label class="chk kbdf-chk"><input type="checkbox" id="kbdPedal" ${s.pedal !== false ? 'checked' : ''}>Sustain-Pedal</label>
           </div>
-          <div class="kbdline"><button type="button" data-v="sound" class="primary">Klang &amp; MIDI aktivieren</button><span class="small muted" id="kbdMidi">${esc(Keys.status)}</span></div>
+          <div class="kbdline"><button type="button" data-v="sound" class="primary">Klang &amp; MIDI aktivieren</button><button type="button" data-v="leslie" class="${Sound.leslieFast ? 'on' : ''}" aria-pressed="${Sound.leslieFast}" title="Rotor der Hammond-Klänge langsam oder schnell">${Sound.leslieLabel()}</button><span class="small muted" id="kbdMidi">${esc(Keys.status)}</span></div>
         </section>
         <section class="kbdsec"><h3>Zonen</h3>
         <div class="kzones">
@@ -4567,7 +4644,7 @@ const Dialogs = {
           </div>
           <div class="kbdline"><button type="button" data-v="tplSave">Aktuelles Setup als Vorlage speichern</button></div>
         </section>
-        <p class="small muted">Zonen mit überlappendem Bereich schichten sich. Gesamt wirkt auf alle Klänge des Setups, die Regler je Zone und je Klang bleiben erhalten. Ein Klang mit Häkchen gehört zur Zone; mit «Klänge ein/aus» im Auftritt stummschalten. Halbton verschiebt die Zone. Anschlag bestimmt, ab welcher Anschlagstärke die Zone spielt. Vorlagen gehören nicht zum Song.</p>
+        <p class="small muted">Zonen mit überlappendem Bereich schichten sich. Gesamt wirkt auf alle Klänge des Setups, die Regler je Zone und je Klang bleiben erhalten. Ein Klang mit Häkchen gehört zur Zone; mit «Klänge ein/aus» im Auftritt stummschalten. Halbton verschiebt die Zone. Anschlag bestimmt, ab welcher Anschlagstärke die Zone spielt. Vorlagen gehören nicht zum Song. Leslie: Knopf, linkes Pedal oder Modulationsrad schaltet die Hammond-Klänge zwischen langsam und schnell.</p>
         <div class="actions"><button type="submit" class="primary">Fertig</button></div></form>`;
     };
     const save = () => { Store.touch(song); Keys.warm(song); if (App.stage) UI.stage(); };
@@ -4588,6 +4665,7 @@ const Dialogs = {
           const ns = cleanKbd({ cur: 0, setups: [t.setup] }).setups[0]; ns.id = uid(); ns.zones.forEach(z => z.id = uid()); k.setups.push(ns); k.cur = k.setups.length - 1; break; }
         case 'tplDel': { const t = tplList()[+(d.querySelector('#kbdTplSel') || {}).value]; if (!t) return; Store.removeTpl(t.id); draw(); return; }
         case 'sound': Keys.enable(); return;
+        case 'leslie': Sound.setLeslie(!Sound.leslieFast); return;
         default: return;
       }
       save(); draw();

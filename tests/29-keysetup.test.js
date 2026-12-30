@@ -74,7 +74,7 @@ module.exports = async () => {
         out.names = names;
         return out;
       });
-      eq(r.names, ['piano', 'epiano', 'wurli', 'organ', 'hammond', 'hammondJ', 'hammondB', 'bass', 'bassPluck', 'strings', 'choir'], 'Klangliste');
+      eq(r.names, ['piano', 'epiano', 'wurli', 'organ', 'hammond', 'hammondJ', 'hammondR', 'hammondB', 'bassRock', 'bassPick', 'bass', 'bassPluck', 'strings', 'choir'], 'Klangliste');
       r.names.forEach(n => ok(r[n], 'Klang spielt: ' + n));
       eq(r.layers, ['strings', 'bass', 'hammondJ'], 'Layer in der Reihenfolge der Zone');
       eq(pg.errs, []); eq(pg.csp, []); await pg.context().close();

@@ -7,11 +7,11 @@ module.exports = async () => {
   try {
     await test('Sample-Gitter: jede Datei für Streicher und Bass existiert, Lizenzen liegen bei', async () => {
       const pg = await open(b, D);
-      const files = await pg.evaluate(() => { const o = new Set(); for (const i of ['strings', 'bassPluck']) for (let m = 21; m <= 108; m++) o.add(Sound.smpFile(i, m).url); return [...o]; });
+      const files = await pg.evaluate(() => { const o = new Set(); for (const i of ['strings', 'bassPluck', 'bassRock', 'bassPick']) for (let m = 21; m <= 108; m++) o.add(Sound.smpFile(i, m).url); return [...o]; });
       const root = path.join(__dirname, '..');
       eq(files.filter(f => !fs.existsSync(path.join(root, f))), [], 'fehlende Dateien');
-      ok(fs.existsSync(path.join(root, 'samples/strings/LICENSE.txt')) && fs.existsSync(path.join(root, 'samples/bassPluck/LICENSE.txt')));
-      eq(await pg.evaluate(() => [Sound.smpFile('strings', 61).base, Sound.smpFile('strings', 61).url]), [60, 'samples/strings/C4.mp3']);
+      ok(fs.existsSync(path.join(root, 'samples/strings/LICENSE.txt')) && ['bassPluck', 'bassRock', 'bassPick'].every(d => fs.existsSync(path.join(root, 'samples', d, 'LICENSE.txt'))));
+      eq(await pg.evaluate(() => [Sound.smpFile('strings', 73).base, Sound.smpFile('strings', 73).url]), [72, 'samples/strings/C4.mp3']);
       await pg.context().close();
     });
     await test('Live-Ton ohne geladenes Sample startet sofort mit Synth-Ersatz; danach wird das Sample genutzt', async () => {

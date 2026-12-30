@@ -120,6 +120,14 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.32.0 – Hammond mit Leslie, zwei E-Bässe, Pegel abgeglichen
+- **Hammond neu aufgebaut:** gemeinsame Röhren-Vorstufe, Scanner-Chorus und drehender Leslie-Lautsprecher (Horn und Trommel getrennt, stereo, mit Anlaufzeit). Tonräder gleichstufig gestimmt, hohe Teiltöne fallen wie beim Original eine Oktave zurück. Anschlagstärke ändert die Lautstärke der Orgel nicht mehr.
+- Neuer Klang **«Hammond Rock»** (888600000, leicht angezerrt).
+- **Leslie langsam/schnell:** Knopf im Auftritt und im Keyboard-Setup, linkes Pedal (CC67) oder Modulationsrad (CC1).
+- Neue Klänge **«E-Bass Rock»** (Finger) und **«E-Bass Plektrum»** aus «Black And Blue Basses» (CC0), mit Verstärker-Charakter aufbereitet.
+- **Behoben:** «Bass gezupft» (jetzt «Kontrabass gezupft») und «Strings» klangen eine Oktave zu hoch und viel zu leise.
+- Alle Klänge im Pegel abgeglichen; weicher Übersteuerungsschutz am Ausgang. Bestehende Lautstärke-Regler allenfalls nachstellen.
+
 ### v1.31.0 – Player im Auftritt und über dem Notenblatt
 - Player-Leiste im Auftrittsmodus und in der Vollbildansicht von Notenblättern (PDF/Bild): Start/Pause, 5 s zurück, Position, Spur (Original, Bass, Keys, Ohne Bass oder eingestellte Mischung), Tempo 50–100 % und Loop A–B. Taste M = Musik an/aus.
 - Einklappbar auf einen runden Knopf unten rechts (pro Gerät gemerkt); das Blatt wird neu eingepasst. Ohne Audiodatei erscheint nichts; liegt die Datei nur in Drive, gibt es «Aus Drive laden».
