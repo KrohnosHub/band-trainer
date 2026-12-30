@@ -120,6 +120,10 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.34.0 – Musik-Lautstärke, zwischen Blättern wechseln
+- Neuer Regler **«Musik»** in der Player-Leiste (alle Tabs, Auftritt, Notenblatt-Vollbild): Lautstärke aller Spuren gemeinsam. Der Keyboard-Klang bleibt gleich laut. Pro Gerät gemerkt; die Regler der einzelnen Stems bleiben unabhängig.
+- **Mehrere Blätter:** In der Blattansicht und im Auftritt stehen oben Reiter für alle Blätter des Songs. Ein Tipp wechselt, die Musik läuft weiter, jedes Blatt merkt sich seine Seite. Taste B = nächstes Blatt. Im Auftritt gilt der Wechsel nur vorübergehend, das gespeicherte Auftrittsblatt bleibt.
+
 ### v1.33.0 – Stabiler Klang, Keyboard-Setup auf der Songseite
 - **Behoben:** Verklungene Töne wurden weiter mitgerechnet. Die Last stieg mit jedem gespielten Ton, bis der Klang hackte und aussetzte. Betraf auch Metronom und Drum-Groove.
 - **Behoben:** Derselbe Hammond-Klang in zwei Zonen teilte sich einen Verstärker; die linke Hand veränderte so die Lautstärke der rechten. Jede Zone hat jetzt ihren eigenen.
