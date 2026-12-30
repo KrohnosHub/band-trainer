@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-o9nGRTJOjgCa385soX3eXy0XtWa7Ow+MvQpenGiw9O4='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-Cy1dKBqNdtL2ErO6JCdPbAbdoF8NE0BTbi8j3T5nHW0='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#0B0D10">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -444,7 +444,7 @@ table.lex tr.lexk td{border-top:0;padding-top:0}
 .musvol{display:flex;align-items:center;gap:8px;font-size:.9rem;font-variant-numeric:tabular-nums;min-width:0}.musvol input{flex:1;min-width:0}.musvol output{flex:none;min-width:3.2em;text-align:right}.musvol>span{color:var(--muted)}
 .mpbar .musvol{flex:0 1 190px}.mpbar .mpvol{display:none}
 @media(max-width:560px){.mpbar .mpvol{display:inline-flex;align-items:center;justify-content:center;padding:0;width:44px}.mpbar .musvol{display:none}.mpbar.vol .musvol{display:flex;flex:1 1 100%;order:9;min-height:40px}}
-@media(min-width:700px) and (max-height:500px){.skbd{flex-wrap:nowrap!important;overflow-x:auto!important}.skbd .kbdbar{flex:none!important;flex-wrap:nowrap!important}.transport .rows>div:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px}.transport .rows>div:first-child>*{flex:1 1 100%}.transport .rows>div:first-child>.seekrow{flex:1 1 200px}.transport .rows>div:first-child>.musvol{flex:0 1 170px;margin:0}}
+@media(min-width:700px) and (max-height:500px){.transport .rows>div:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px}.transport .rows>div:first-child>*{flex:1 1 100%}.transport .rows>div:first-child>.seekrow{flex:1 1 200px}.transport .rows>div:first-child>.musvol{flex:0 1 170px;margin:0}}
 .transport .musvol{margin-top:4px;min-height:36px}
 @media(min-width:700px){.transport.min .rows>div:first-child{display:flex;align-items:center;gap:18px}.transport.min .seekrow{flex:1}.transport.min .musvol{flex:0 0 230px;margin:0}}
 .mpbar.min{position:relative;height:0;padding:0;border:0;margin:0;background:none;z-index:3}
@@ -533,8 +533,23 @@ table.lex tr.lexk td{border-top:0;padding-top:0}
 .lrow .kbdsl{min-height:34px;margin-top:-4px}
 @media (max-width:420px){.kbdf-wide{grid-column:1/-1}.kbdgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kbdlts{margin-top:-4px}
-.skbd{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 0 4px}.skbd::-webkit-scrollbar{display:none}.skbd .kbdbar{flex:none;flex-wrap:nowrap;margin:0}.skbd .kbdname{white-space:nowrap}.skbd button{white-space:nowrap}
-@media(min-width:700px){.skbd{flex-wrap:wrap;overflow:visible}.skbd .kbdbar{flex:0 1 auto;flex-wrap:wrap}}
+.kbdc{display:inline-flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0}
+.kbdc button{min-height:44px;height:44px;border-radius:10px}
+.kbdchip{display:inline-flex;align-items:center;gap:8px;padding:0 10px;min-width:0;flex:0 1 auto;text-align:left}.kbdchip .i{flex:none}
+.kbdchip .kt{display:flex;flex-direction:column;min-width:0;max-width:15em;line-height:1.2}.kbdchip .kt>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kbdchip b{font-size:.9rem;font-weight:650}.kbdchip small{font-size:.72rem;color:var(--muted);font-weight:400}
+.kdot{flex:none;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--muted)}.kdot.ok{background:var(--ok);border-color:var(--ok)}.kdot.half{background:var(--warn);border-color:var(--warn)}
+.kbdc .knext{min-width:36px;padding:0}.kbdc .kles{padding:0 10px;font-size:.85rem;flex:none}
+#kbdPop{position:fixed;z-index:40;width:min(440px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;box-shadow:0 12px 34px rgba(0,0,0,.4)}#kbdPop .kbdlts{margin-top:0}
+.edb i{display:none;font-style:normal}
+.tlhd{background:none;border:0;padding:0;min-height:36px;color:var(--muted);font-size:.78rem;font-weight:650;letter-spacing:.08em;text-transform:uppercase;display:inline-flex;align-items:center;gap:8px}.tlhd small{text-transform:none;letter-spacing:0;font-weight:400}.tlar{display:inline-block;transition:transform .15s}.tlhd[aria-expanded=true] .tlar{transform:rotate(90deg)}
+#tlCard.tlshut{padding:2px 14px}
+@media(max-width:900px){.kbdc .kles{display:none}}
+@media(max-width:699px){.top .kt,.vbar .kbdchip .kt{display:none}.top .kbdc .knext,.vbar .kbdc .knext{display:none}.edb span{display:none}.edb i{display:inline}}
+@media(max-width:560px){.stage .shead{flex-wrap:wrap;justify-content:flex-end}.stage .shead>.icon:first-child{margin-right:auto}.stage .shead .grow{order:9;flex:1 1 40%}.stage .shead .kbdc{order:10;flex:0 1 55%}.vbar #vSpread{display:none}}
+@media(min-width:1000px){.stage .kbdchip .kt{max-width:24em}}
+.viewer .kbdc .kles,.viewer .kbdc .knext{display:none}.stage .shead .kbdchip{flex:0 1 auto;min-width:0}
+@media(max-width:1500px){.viewer.vread .vtools [data-tool=view],.viewer.vread .vtools [data-tool=hl],.viewer.vread .vtools [data-tool=eraser],.viewer.vread #vUndo,.viewer.vread #vCols{display:none}}
+@media(max-height:500px){.stage .kbdchip small{display:none}.stage .shead .ssub{display:none}}
 .kbdlt{font-size:.85rem;min-height:40px;padding:0 10px;opacity:.55;border-radius:10px}
 .kbdlt.on{opacity:1;border-color:var(--accent)}
 #kbdForm .kbdline button,.kbdbar button{min-height:40px;padding:0 12px;font-size:.95rem;border-radius:10px}
@@ -713,7 +728,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.34.0';
+const APP_VERSION = '1.35.0';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -2057,7 +2072,7 @@ const Sound = {
   setLeslie(fast) {
     this.leslieFast = !!fast; const L = this._les; if (L) { const t = L.inp.context.currentTime, go = (o, hz, tc) => { o.frequency.cancelScheduledValues(t); o.frequency.setTargetAtTime(hz, t, tc); };
       L.osc.horn.forEach(o => go(o, fast ? 6.7 : .8, fast ? .35 : .55)); L.osc.drum.forEach(o => go(o, fast ? 5.8 : .67, fast ? 1.5 : 1.3)); }
-    for (const b of document.querySelectorAll('[data-act="leslie"],[data-v="leslie"]')) { b.classList.toggle('on', this.leslieFast); b.setAttribute('aria-pressed', String(this.leslieFast)); b.textContent = this.leslieLabel(); }
+    for (const b of document.querySelectorAll('[data-act="leslie"],[data-v="leslie"]')) { b.classList.toggle('on', this.leslieFast); b.setAttribute('aria-pressed', String(this.leslieFast)); if (!b.classList.contains('kles')) b.textContent = this.leslieLabel(); }
   },
   leslieLabel() { return 'Leslie: ' + (this.leslieFast ? 'schnell' : 'langsam'); },
   // Orgelverstärker je Klang: Scanner-Chorus → Röhren-Vorstufe → Leslie. Alle Töne laufen gemeinsam durch die Zerrung, wie beim Original.
@@ -2242,14 +2257,27 @@ const KbdSetup = {
     return out;
   },
   step(song, d) { const k = this.get(song), n = k.setups.length; k.cur = (k.cur + d + n) % n; Store.touch(song); if (typeof Keys !== 'undefined') Keys.warm(song); },
-  // Setup wählen, bearbeiten, Klang & MIDI starten – im Auftritt und auf der Songseite (v1.33.0)
-  head(s, id = 'kbd') { return `<div class="kbdbar" role="group" aria-label="Keyboard-Setup">
-        <button data-act="kbdStep" data-d="-1" aria-label="Vorheriges Keyboard-Setup">‹</button>
-        <button data-act="kbdEdit" class="kbdname" title="Keyboard-Setup bearbeiten">${ICON.keys} ${esc(this.active(s).name)} <span class="small muted">${this.get(s).cur + 1}/${this.get(s).setups.length}</span></button>
-        <button data-act="kbdStep" data-d="1" aria-label="Nächstes Keyboard-Setup">›</button>
-        <button id="${id}OnBtn" data-act="kbdOn" class="kbdonb ${Sound.ctx ? 'on' : ''}" title="Klang starten und MIDI-Eingang verbinden; nochmals tippen startet den Klang neu">Klang &amp; MIDI</button>
-        <span id="${id}Last" class="kbdlast small muted">${esc(Keys.lastTxt)}</span>
-      </div>`; },
+  /* Schlanke Anzeige (v1.35.0): ein einziger Knopf in der Kopfzeile – Setup-Name, klingende Instrumente, Statuspunkt. Antippen öffnet das Panel
+     mit Setups, Klängen, Leslie und «Klang & MIDI». Gleich im Song, im Auftritt und über dem Notenblatt. */
+  summary(s) { return this.active(s).zones.filter(z => z.on).map(z => z.layers.filter(k => !(z.loff || []).includes(k)).map(k => KEY_INST[k]).join(' + ')).filter(Boolean).join(' | ') || 'stumm'; },
+  dot() { const n = Keys.access ? [...Keys.access.inputs.values()].filter(i => i.state !== 'disconnected').length : 0; return !Sound.ctx ? ['', 'Klang & MIDI aus'] : n ? ['ok', 'Klang an, Keyboard verbunden'] : ['half', 'Klang an, kein Keyboard verbunden']; },
+  hasOrgan(s) { return this.active(s).zones.some(z => z.on && z.layers.some(isHam)); },
+  chip(s) { return `<span class="kbdc" data-kbdc>${this.chipInner(s)}</span>`; },
+  chipInner(s) {
+    const k = this.get(s), d = this.dot(), sum = this.summary(s);
+    return `<button class="kbdchip" data-act="kbdPop" aria-haspopup="dialog" aria-label="Keyboard-Setup ${esc(this.active(s).name)}: ${esc(sum)}. ${esc(d[1])}" title="${esc(sum)} – ${esc(d[1])}">${ICON.keys}<span class="kt"><b class="kbdname">${esc(this.active(s).name)}</b><small>${esc(sum)}</small></span><i class="kdot ${d[0]}"></i></button>${k.setups.length > 1 ? `<button class="knext" data-act="kbdStep" data-d="1" aria-label="Nächstes Keyboard-Setup (${k.cur + 1} von ${k.setups.length})" title="Nächstes Setup">›</button>` : ''}${this.hasOrgan(s) ? `<button class="kles ${Sound.leslieFast ? 'on' : ''}" data-act="leslie" aria-pressed="${Sound.leslieFast}" title="Leslie langsam/schnell (auch linkes Pedal)">Leslie</button>` : ''}`;
+  },
+  panel(s) {
+    const k = this.get(s);
+    return `${k.setups.length > 1 ? `<div class="kbdbar" role="group" aria-label="Setup wählen">${k.setups.map((x, i) => `<button data-act="kbdSet" data-i="${i}" class="${i === k.cur ? 'on' : ''}" aria-pressed="${i === k.cur}">${esc(x.name)}</button>`).join('')}</div>` : ''}${this.bar(s)}
+      <div class="kbdbar"><button data-act="kbdOn" class="kbdonb ${Sound.ctx ? 'on' : 'primary'}" title="Nochmals tippen startet den Klang neu">Klang &amp; MIDI ${Sound.ctx ? 'neu starten' : 'starten'}</button><button data-act="kbdEdit">Setup bearbeiten</button></div>
+      <div class="small muted"><span class="kbdst">${esc(Keys.status || 'nicht verbunden')}</span> <span class="kbdlast">${esc(Keys.lastTxt)}</span></div>`;
+  },
+  pop(btn) {
+    const old = $('#kbdPop'), s = App.current(); if (old) { old.remove(); return; } if (!s) return;
+    const p = document.createElement('div'); p.id = 'kbdPop'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Keyboard-Setup'); p.innerHTML = this.panel(s); document.body.append(p);
+    const r = btn.getBoundingClientRect(); p.style.left = Math.max(8, Math.min(r.left, innerWidth - p.offsetWidth - 8)) + 'px'; p.style.top = Math.max(8, Math.min(r.bottom + 6, innerHeight - p.offsetHeight - 8)) + 'px';
+  },
   // Leiste im Auftritt: je Klang einer Zone ein/aus (stumm), ohne Songwechsel
   bar(s) {
     const setup = this.active(s), org = setup.zones.some(z => z.on && z.layers.some(isHam)), btns = setup.zones.filter(z => z.on).flatMap(z => z.layers.map(k => {
@@ -2279,7 +2307,7 @@ const Keys = {
     ins.forEach(i => { i.onmidimessage = ev => this.onMsg(ev.data); });
     this.setStatus(ins.length ? ins.length + ' Eingang/Eingänge: ' + ins.map(i => i.name).join(', ') : 'Kein MIDI-Gerät erkannt');
   },
-  setStatus(t) { this.base = t; t += this.latency(); this.status = t; for (const el of [$('#kbdMidi'), $('#trMidi')]) if (el && el.textContent !== t) el.textContent = t; if (Sound.ctx) $$('.kbdonb').forEach(b => b.classList.add('on')); },
+  setStatus(t) { this.base = t; t += this.latency(); this.status = t; for (const el of [$('#kbdMidi'), $('#trMidi')]) if (el && el.textContent !== t) el.textContent = t; $$('.kbdst').forEach(el => { if (el.textContent !== t) el.textContent = t; }); const d = KbdSetup.dot(); $$('.kdot').forEach(e => { e.className = 'kdot ' + d[0]; }); if (Sound.ctx && $('.kbdonb.primary')) UI.kbd(); },
   onMsg(d) {
     const cmd = d[0] & 0xF0, ch = (d[0] & 0x0F) + 1, song = App.current(), setup = song ? KbdSetup.active(song) : null;
     if (setup && setup.mch && ch !== setup.mch) return;          // MIDI-Kanal-Filter je Setup (v1.26.0)
@@ -2799,6 +2827,7 @@ const Viewer = {
     el.innerHTML = `<div class="vbar">
         ${stage ? '' : '<button class="icon ghost" data-act="vClose" aria-label="Notenblatt schliessen" title="Schliessen (Esc)">✕</button>'}
         ${liveSheets(song).length > 1 ? `<div class="vsheets" id="vSheets" role="tablist" aria-label="Blätter dieses Songs">${sheetTabs(song).map(x => `<button role="tab" data-act="vSheet" data-id="${esc(x.id)}" class="${x.id === meta.id ? 'on' : ''}" aria-selected="${x.id === meta.id}" title="${esc(x.full)}">${esc(x.name)}</button>`).join('')}</div>` : `<b class="vname" id="vName">${esc(meta.name)}</b>`}
+        ${stage ? '' : KbdSetup.chip(song)}
         <button data-act="vPage" data-d="-1" id="vPrev" aria-label="Vorherige Seite">‹</button><span class="vpos" id="vPos">–</span><button data-act="vPage" data-d="1" id="vNext" aria-label="Nächste Seite">›</button>
         <button data-act="vZoom" data-d="-1" aria-label="Verkleinern">−</button><button data-act="vZoom" data-d="1" aria-label="Vergrössern">+</button>
         <button data-act="vFit" id="vFit" title="Zwischen Seitenbreite und ganzer Seite wechseln"></button>
@@ -2884,7 +2913,7 @@ const Viewer = {
     const sb = this.q('#vSpread'); if (sb) { sb.classList.toggle('on', !!this.spreadPref); sb.setAttribute('aria-pressed', !!this.spreadPref); sb.disabled = this.ready && this.pages < 2; sb.setAttribute('aria-label', 'Zwei Seiten nebeneinander' + (this.spreadPref ? ' (an)' : ' (aus)')); }
     const fb = this.q('#vFit'); fb.textContent = this.curFit() === 'page' ? (this.spreadOn() ? 'Ganze Seiten' : 'Ganze Seite') : 'Seitenbreite'; fb.setAttribute('aria-label', 'Anzeige: ' + fb.textContent + ' – antippen zum Wechseln');
     this.q('#vStack').classList.toggle('draw', this.tool !== 'view');
-    if (this.stage) return;
+    if (this.stage) return; this.el.classList.toggle('vread', this.tool === 'view');   // Lesen: nur «Stift» zeigen, die übrigen Werkzeuge erscheinen beim Zeichnen
     this.el.querySelectorAll('[data-act=vTool]').forEach(b => { const on = b.dataset.tool === this.tool; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     const pal = this.tool === 'pen' ? PEN_COLORS : this.tool === 'hl' ? HL_COLORS : [];
     setHtml(this.q('#vCols'), pal.map(c => `<button class="col ${this.colors[this.tool] === c ? 'on' : ''}" data-act="vColor" data-c="${c}" style="background:${c}" aria-label="Farbe ${c}" aria-pressed="${this.colors[this.tool] === c}"></button>`).join(''));
@@ -3463,7 +3492,7 @@ const App = {
   },
   nightNext() { const n = (this.night() + 1) % 3; LS.set('night', String(n)); this.nightApply(); toast(['Nachtmodus aus', 'Nachtmodus an', 'Nachtmodus sehr dunkel'][n]); },
   route() {
-    const pp = $('#chordPop'); if (pp) pp.remove(); Trainer.close();
+    const pp = $('#chordPop'); if (pp) pp.remove(); const kp = $('#kbdPop'); if (kp) kp.remove(); Trainer.close();
     document.body.classList.remove('side-open');
     if (!$('#songList')) UI.list();
     Drums.stop();
@@ -3555,6 +3584,7 @@ const App = {
     if (this.tlRec && (e.key === ' ' || e.key === 'Enter') && !(e.target.closest && e.target.closest('input,textarea,select,button,dialog'))) { e.preventDefault(); this.tlTap(); return; }
     if (e.key === 'Enter' && e.target && e.target.id === 'rnIn') { e.preventDefault(); const b = $('[data-act=rnAdd]'); if (b) b.click(); return; }
     if ($('#dlg').open) return;
+    if (e.key === 'Escape' && $('#kbdPop')) { e.preventDefault(); $('#kbdPop').remove(); return; }
     if (Trainer.el) {   // Trainer: Esc schliesst, → überspringt, Leertaste startet/stoppt die Musik
       if (e.key === 'Escape') { e.preventDefault(); Trainer.close(); }
       else if (e.key === 'ArrowRight' && !(e.target.closest && e.target.closest('select'))) { e.preventDefault(); Trainer.skip(); }
@@ -3608,18 +3638,21 @@ const App = {
     if (e.target.closest('[data-act=playCh]')) { const b = e.target.closest('[data-act=playCh]'); e.stopPropagation();
       const cur = this.current(); Sound.drawbars = cur && cur.sound && cur.sound.drawbars;
       Sound.chord(b.dataset.m.split(',').map(Number).filter(n => n > 0 && n < 128), { arp:LS.get('arp') !== '0' }); return; }
+    const kp = $('#kbdPop'); if (kp && !e.target.closest('#kbdPop,[data-kbdc]')) kp.remove();
     const el = e.target.closest('[data-act]'); if (!el) return;
     const act = el.dataset.act, song = this.current();
-    if (e.detail && el.closest('.mpbar')) el.blur();   // sonst löst ein Pedal (Leertaste/Enter) den Knopf statt das Blättern aus
+    if (e.detail && el.closest('.mpbar,[data-kbdc],#kbdPop')) el.blur();   // sonst löst ein Pedal (Leertaste/Enter) den Knopf statt das Blättern aus
     switch (act) {
       case 'open': location.hash = '#/song/' + encodeURIComponent(el.dataset.id); break;
       case 'back': location.hash = this.lexFrom || '#/'; this.lexFrom = null; break;
       case 'lexicon': this.lexFrom = location.hash && location.hash !== '#/akkorde' ? location.hash : '#/'; location.hash = '#/akkorde'; break;
       case 'lexRoot': this.lexRoot = el.dataset.r; UI.lexicon(); break;
-      case 'kbdStep': if (song) { KbdSetup.step(song, Number(el.dataset.d)); UI.kbd(); if (this.stage) UI.stage(); } break;
+      case 'kbdStep': if (song) { KbdSetup.step(song, Number(el.dataset.d)); UI.kbd(); } break;
       case 'leslie': Sound.setLeslie(!Sound.leslieFast); break;
-      case 'kbdLoff': if (song) { const z = KbdSetup.active(song).zones.find(x => x.id === el.dataset.z), k = el.dataset.k; if (z && KEY_INST[k]) { z.loff = (z.loff || []).includes(k) ? z.loff.filter(x => x !== k) : [...(z.loff || []), k]; Store.touch(song); UI.kbd(); if (this.stage) UI.stage(); } } break;
-      case 'kbdEdit': if (song) Dialogs.kbdEdit(song); break;
+      case 'kbdLoff': if (song) { const z = KbdSetup.active(song).zones.find(x => x.id === el.dataset.z), k = el.dataset.k; if (z && KEY_INST[k]) { z.loff = (z.loff || []).includes(k) ? z.loff.filter(x => x !== k) : [...(z.loff || []), k]; Store.touch(song); UI.kbd(); } } break;
+      case 'kbdPop': KbdSetup.pop(el); break;
+      case 'kbdSet': if (song) { KbdSetup.step(song, Number(el.dataset.i) - KbdSetup.get(song).cur); UI.kbd(); } break;
+      case 'kbdEdit': { const p = $('#kbdPop'); if (p) p.remove(); if (song) Dialogs.kbdEdit(song); break; }
       case 'kbdOn': Keys.enable(); break;
       case 'night': this.nightNext(); break;
       case 'trainer': Trainer.open(); break;
@@ -3721,6 +3754,7 @@ const App = {
         else if (Grid.ok(song) && Player.master()) Metro.startSynced(song); else Metro.start(song.bpm * Player.rate);
         UI.grid(); break;
       // ----- Akkord-Zeitleiste (v1.23.0) -----
+      case 'tlFold': if (!this.tlRec) { LS.set('tlOpen', LS.get('tlOpen') === '1' ? '0' : '1'); UI.tl(); } break;
       case 'tlRec': {
         if (!Player.master()) { toast('Zuerst im Tab «Audio» eine Datei laden.'); break; }
         if (song.tl.ev.length && !confirm('Bestehende Zeitleiste ersetzen? (Bearbeiten erlaubt auch Korrekturen ab einer Stelle.)')) break;
@@ -3802,15 +3836,6 @@ const App = {
         Player.applyMix(); Store.touch(song); UI.stems(); if (!on) Player.play(); else UI.playBtn();
         break; }
       case 'stemOn': { const m = song.mix[el.dataset.slot]; m.on = !m.on; Player.applyMix(); Store.touch(song); UI.stems(); break; }
-      case 'preset': {
-        const p = el.dataset.p, mix = song.mix;
-        SLOTS.forEach(s => { mix[s.id].on = false; });
-        if (p === 'original') mix.original.on = true; if (p === 'bass') mix.bass.on = true; if (p === 'keys') mix.keys.on = true; if (p === 'nobass') mix.nobass.on = true;
-        if (p === 'both') { mix.bass.on = true; mix.nobass.on = true; }
-        const missing = SLOTS.filter(s => mix[s.id].on && !Player.tracks[s.id]).map(s => s.label);
-        if (missing.length) toast('Noch keine Datei für: ' + missing.join(', '));
-        Player.applyMix(); Store.touch(song); UI.stems(); break;
-      }
       // Noten
       case 'zoom': { const st = Store.data.settings; st.chordSize = Math.min(2.4, Math.max(0.5, +(st.chordSize + Number(el.dataset.d)).toFixed(2))); Store.saveSettings(); UI.chords(); break; }
       case 'tr': song.transpose = Math.max(-11, Math.min(11, (song.transpose || 0) + Number(el.dataset.d))); Store.touch(song); this.trChanged(song); break;
@@ -4065,11 +4090,11 @@ const UI = {
         <button class="icon ghost backbtn" data-act="back" aria-label="Zurück zur Liste">${ICON.back}</button>
         <div class="grow"><h1 id="sTitle"></h1><div class="sub" id="sSub"></div></div>
         <span class="net on topnet" data-net role="status" aria-live="polite"><i></i><span>Online</span></span>
+        ${KbdSetup.chip(s)}
         <button class="favb" id="sFav" data-act="fav" aria-label="Favorit"></button>
-        <button class="ghost" data-act="edit">Bearbeiten</button>
+        <button class="ghost edb" data-act="edit" aria-label="Bearbeiten"><span>Bearbeiten</span><i aria-hidden="true">✎</i></button>
       </header>
       <div id="sNotice"></div>
-      <div id="sKbd" class="skbd"></div>
       <nav class="tabs" role="tablist">
         ${[['noten','Noten'],['blaetter','Blätter'],['audio','Audio'],['videos','Videos'],['info','Info']].map(([t,l]) => `<button role="tab" data-act="tab" data-tab="${t}">${l}</button>`).join('')}
       </nav>
@@ -4182,16 +4207,6 @@ const UI = {
       </section>
 
       <section data-pane="audio">
-        <div class="card">
-          <h3>Schnellwahl</h3>
-          <div class="row">
-            <button data-act="preset" data-p="original">Original</button>
-            <button data-act="preset" data-p="bass">Nur Bass</button>
-            <button data-act="preset" data-p="keys">Nur Keys</button>
-            <button data-act="preset" data-p="nobass">Ohne Bass</button>
-            <button data-act="preset" data-p="both">Stems gemischt</button>
-          </div>
-        </div>
         <div class="card" id="stemBox"></div>
       </section>
 
@@ -4279,7 +4294,7 @@ const UI = {
     App.wakeUI();
     if (App.tab === 'videos') Suggest.run(s, false);
   },
-  kbd() { const el = $('#sKbd'), s = App.current(); if (el && s) el.innerHTML = KbdSetup.head(s, 'skbd') + KbdSetup.bar(s); },
+  kbd() { const s = App.current(), p = $('#kbdPop'); if (!s) { if (p) p.remove(); return; } $$('[data-kbdc]').forEach(el => setHtml(el, KbdSetup.chipInner(s))); if (p) setHtml(p, KbdSetup.panel(s)); },
   header() {
     this.kbd();
     const s = App.current(); if (!s || !$('#sTitle')) return;
@@ -4521,7 +4536,9 @@ const UI = {
   tl() {
     const s = App.current(), el = $('#tlCard'); if (!s || !el) return;
     const ev = s.tl.ev, rec = App.tlRec, hasAudio = !!Player.master();
-    let h = '<div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0">Akkord-Zeitleiste</h3><div class="row">';
+    const open = !!rec || LS.get('tlOpen') === '1', hd = `<button class="tlhd" data-act="tlFold" aria-expanded="${open}" title="Akkord-Zeitleiste ein-/ausklappen"><span class="tlar">▸</span>Akkord-Zeitleiste${ev.length ? ` <small>${ev.length} Wechsel</small>` : ''}</button>`;
+    el.classList.toggle('tlshut', !open); if (!open) { el.classList.remove('tlfix'); setHtml(el, hd); return; }   // v1.35.0: eingeklappt, bis man sie braucht (pro Gerät gemerkt)
+    let h = '<div class="row" style="justify-content:space-between;margin-bottom:6px">' + hd + '<div class="row">';
     if (rec) h += '<span class="small muted">Einklopfen läuft</span>';
     else {
       if (ev.length) h += '<button data-act="tlEdit">Bearbeiten</button>';
@@ -4619,7 +4636,8 @@ const UI = {
     $('#main').innerHTML = `<div class="stage ${sh ? 'has-sheet' : ''}" id="stage">
       <div class="shead">
         <button class="icon ghost" data-act="stageExit" aria-label="Auftrittsmodus beenden">✕</button>
-        <div class="grow"><h1>${esc(s.title)}</h1></div>
+        <div class="grow"><h1>${esc(s.title)}</h1><div class="ssub">${esc([s.artist, s.bpm ? s.bpm + ' BPM' : '', s.key ? 'Tonart ' + keyLabel(s) : '', s.transpose ? trLabel(s.transpose) : '', unchecked && !sh ? 'Akkorde ungeprüft' : ''].filter(Boolean).join(' · '))}</div></div>
+        ${KbdSetup.chip(s)}
         <button class="snavs" data-act="stagePrev" ${prev ? '' : 'disabled'} aria-label="Vorheriger Song" title="${prev ? esc(prev.title) : 'Anfang'}">‹</button>
         <span class="spos" id="stagePos">${i + 1} / ${l.length}</span>
         <button class="snavs" data-act="stageNext" ${next ? '' : 'disabled'} aria-label="Nächster Song" title="${next ? esc(next.title) : 'Ende der Setlist'}">›</button>
@@ -4630,10 +4648,7 @@ const UI = {
         ${!sh && hasLyrics(s) ? `<button data-act="lyrics" class="${Store.data.settings.lyrics !== false ? 'on' : ''}" aria-pressed="${Store.data.settings.lyrics !== false}" title="Liedtext ein-/ausblenden (nur Akkorde)">Text</button>` : ''}
         ${sh ? '' : '<button data-act="stageZoom" data-d="-0.15" aria-label="Akkorde kleiner">A−</button><button data-act="stageZoom" data-d="0.15" aria-label="Akkorde grösser">A+</button>'}
       </div>
-      <div class="ssub">${esc([s.artist, s.bpm ? s.bpm + ' BPM' : '', s.key ? 'Tonart ' + keyLabel(s) : '', s.transpose ? trLabel(s.transpose) : '', unchecked && !sh ? 'Akkorde ungeprüft' : ''].filter(Boolean).join(' · '))}</div>
       ${soundSummary(s) || s.sound.notes ? `<div class="ssound">${esc(soundSummary(s))}${s.sound.notes ? `<span>${esc(s.sound.notes)}</span>` : ''}</div>` : ''}
-      ${KbdSetup.head(s)}
-      ${KbdSetup.bar(s)}
       ${s.countBy || s.ending ? `<div class="scount">${s.countBy ?`<span>Einzählen: <b>${esc(s.countBy)}</b></span>` : ''}${s.ending ? `<span>Schluss: <b>${esc(s.ending)}</b></span>` : ''}</div>` : ''}
       ${s.form.length ? `<div class="sform">${s.form.map(x => `<span class="fc2 d-${esc(x.dyn || 'x')}" title="${esc([x.dyn, x.role, x.note].filter(Boolean).join(' · '))}"><b>${esc(x.sect || '?')}</b>${x.bars ? `<i>${x.bars}</i>` : ''}${x.role ? `<em>${esc(x.role)}</em>` : ''}</span>`).join('<span class="farr">›</span>')}</div>` : ''}
       <div class="sbody">${sh ? '<div class="vembed" id="stageSheet"></div>' : `
@@ -4731,7 +4746,7 @@ const Dialogs = {
         <p class="small muted">Zonen mit überlappendem Bereich schichten sich. Gesamt wirkt auf alle Klänge des Setups, die Regler je Zone und je Klang bleiben erhalten. Ein Klang mit Häkchen gehört zur Zone; mit «Klänge ein/aus» im Auftritt stummschalten. Halbton verschiebt die Zone. Anschlag bestimmt, ab welcher Anschlagstärke die Zone spielt. Vorlagen gehören nicht zum Song. Audiopuffer (gilt nur für dieses Gerät): bei Aussetzern grösser wählen, die Töne kommen dann etwas später. Leslie: Knopf, linkes Pedal oder Modulationsrad schaltet die Hammond-Klänge zwischen langsam und schnell.</p>
         <div class="actions"><button type="submit" class="primary">Fertig</button></div></form>`;
     };
-    const save = () => { Store.touch(song); Keys.warm(song); UI.kbd(); if (App.stage) UI.stage(); };
+    const save = () => { Store.touch(song); Keys.warm(song); UI.kbd(); };
     draw();
     d.onsubmit = e => { e.preventDefault(); d.close(); };
     d.addEventListener('close', () => { d.classList.remove('big'); d.onclick = d.onchange = d.oninput = d.onsubmit = null; if (App.stage) UI.stage(); }, { once:true });

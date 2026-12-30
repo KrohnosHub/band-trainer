@@ -7,6 +7,7 @@ module.exports = async () => {
     await test('Zeitleiste: Einklopfen, Mitlaufen, Antippen, Bearbeiten, Einrasten, Transponieren, Abgleich-Daten', async () => {
       const pg = await open(b, { width: 1280, height: 800 }, { hash: '#/song/seed-01' }); await pg.waitForSelector('#sTitle');
       await pg.evaluate(() => { const s = App.current(); s.chords = '[Intro]\n| Am | F |  (x2)\n[Verse]\nC  G'; s.transpose = 0; s.bpm = 120; s.grid.offset = 0; Store.touch(s); UI.chords(); UI.tl(); });
+      eq([await pg.locator('#tlCard [data-act=tlRec]').count(), await pg.evaluate(() => document.querySelector('#tlCard').offsetHeight < 50)], [0, true], 'v1.35.0: eingeklappt'); await pg.click('#tlCard [data-act=tlFold]');
       ok(await pg.locator('#tlCard [data-act=tlRec]').isDisabled(), 'ohne Audio gesperrt');
       await pg.evaluate(() => { const s = App.current(); s.chords = Array.from({ length: 80 }, () => '| Am | F |').join('\n'); Store.touch(s); UI.chords(); window.scrollTo(0, 2000); }); await pg.waitForTimeout(200);
       ok(await pg.evaluate(() => { const r = document.querySelector('#tlCard').getBoundingClientRect(), tb = document.querySelector('#main .tabs').getBoundingClientRect(); return r.top >= tb.bottom - 1 && r.top < tb.bottom + 20; }), 'auch ohne Wechsel oben fixiert');

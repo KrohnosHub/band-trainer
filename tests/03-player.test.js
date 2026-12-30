@@ -32,7 +32,7 @@ module.exports = async () => {
       // Mischung
       await pg.click('[data-act=stemOn][data-slot=bass]');
       eq(await pg.evaluate(() => [App.current().mix.bass.on, Player.tracks.bass.gain ? Player.tracks.bass.gain.gain.value : (Player.tracks.bass.el.muted ? 0 : 1)]), [false, 0]);
-      await pg.click('[data-act=preset][data-p=bass]'); eq(await pg.evaluate(() => [App.current().mix.original.on, App.current().mix.bass.on]), [false, true]);
+      await pg.evaluate(() => { const m = App.current().mix; for (const x of SLOTS) m[x.id].on = x.id === 'bass'; Player.applyMix(); UI.stems(); }); eq(await pg.evaluate(() => [App.current().mix.original.on, App.current().mix.bass.on]), [false, true]);
       // Metronom
       await pg.click('#bMetro'); eq(await pg.evaluate(() => [Metro.on, Metro.bpm]), [true, 100]); await pg.click('#bMetro'); eq(await pg.evaluate(() => Metro.on), false);
       // Neuladen: Dateien kommen aus IndexedDB

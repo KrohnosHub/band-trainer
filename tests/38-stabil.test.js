@@ -30,11 +30,12 @@ module.exports = async () => {
     await test('Songseite: Keyboard-Leiste in jedem Tab – Setup wechseln, bearbeiten, stumm, Leslie; Puffer wählbar', async () => {
       const pg = await open(b, D, { hash: '#/song/seed-05' }); await start(pg, Z);
       await pg.evaluate(() => { const k = KbdSetup.get(App.current()); k.setups.push(KbdSetup.setup('Solo', [KbdSetup.zone({ layers:['piano'] })])); UI.kbd(); });
-      for (const t of ['audio', 'blaetter', 'noten']) { await pg.click(`[data-act=tab][data-tab=${t}]`); ok(await pg.isVisible('#sKbd [data-act=kbdEdit]'), t); }
-      await pg.click('#sKbd [data-act=leslie]'); eq(await pg.evaluate(() => Sound.leslieFast), true);
-      await pg.click('#sKbd [data-act=kbdLoff] >> nth=0'); eq(await pg.evaluate(() => KbdSetup.active(App.current()).zones[0].loff), ['bassRock']);
-      await pg.click('#sKbd [data-act=kbdStep][data-d="1"]'); ok(/Solo/.test(await pg.textContent('#sKbd .kbdname')));
-      await pg.click('#sKbd .kbdname'); await pg.selectOption('#kbdBuf', 'mittel'); eq(await pg.evaluate(() => [LS.get('kbdBuf'), Sound.restarts]), ['mittel', 1]);
+      for (const t of ['audio', 'blaetter', 'noten']) { await pg.click(`[data-act=tab][data-tab=${t}]`); ok(await pg.isVisible('.top .kbdchip'), t); }
+      ok(/E-Bass Rock \+ Hammond Rock \| Hammond Rock/.test(await pg.textContent('.top .kbdchip small')), 'klingende Instrumente'); await pg.click('.top .kbdchip');
+      await pg.click('#kbdPop [data-act=leslie]'); eq(await pg.evaluate(() => Sound.leslieFast), true);
+      await pg.click('#kbdPop [data-act=kbdLoff] >> nth=0'); eq(await pg.evaluate(() => KbdSetup.active(App.current()).zones[0].loff), ['bassRock']);
+      await pg.click('#kbdPop [data-act=kbdSet][data-i="1"]'); ok(/Solo/.test(await pg.textContent('.top .kbdname')));
+      await pg.click('#kbdPop [data-act=kbdEdit]'); eq(await pg.locator('#kbdPop').count(), 0); await pg.selectOption('#kbdBuf', 'mittel'); eq(await pg.evaluate(() => [LS.get('kbdBuf'), Sound.restarts]), ['mittel', 1]);
       eq(pg.errs, []); eq(pg.csp, []); await pg.context().close();
     });
   } finally { await b.close(); }

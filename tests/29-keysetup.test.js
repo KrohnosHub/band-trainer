@@ -30,17 +30,17 @@ module.exports = async () => {
     });
 
     await test('Keyboard-Setup im Auftrittsmodus: Leiste zeigt Setup, ‹ › wechseln ohne Songwechsel', async () => {
-      const pg = await open(b, D, { hash: '#/stage/seed-05' }); await pg.waitForSelector('.kbdbar');
+      const pg = await open(b, D, { hash: '#/stage/seed-05' }); await pg.waitForSelector('.kbdchip');
       await pg.evaluate(() => {
         const s = App.current();
         s.kbd = { cur: 0, setups: [{ id: 'a', name: 'Strophe', zones: [KbdSetup.zone({ name: 'Z' })] }, { id: 'b', name: 'Refrain', zones: [] }] };
         Store.touch(s); UI.stage();
       });
       ok(/Strophe/.test(await pg.locator('.kbdname').textContent()), 'erstes Setup angezeigt');
-      await pg.click('.kbdbar [data-act=kbdStep][data-d="1"]'); await pg.waitForTimeout(100);
+      await pg.click('.kbdc [data-act=kbdStep][data-d="1"]'); await pg.waitForTimeout(100);
       ok(/Refrain/.test(await pg.locator('.kbdname').textContent()), 'zum nächsten Setup gewechselt');
       eq(await pg.evaluate(() => App.current().kbd.cur), 1, 'Auswahl gespeichert');
-      await pg.click('.kbdbar [data-act=kbdStep][data-d="1"]'); await pg.waitForTimeout(100);
+      await pg.click('.kbdc [data-act=kbdStep][data-d="1"]'); await pg.waitForTimeout(100);
       eq(await pg.evaluate(() => App.current().kbd.cur), 0, 'Rundlauf');
       eq(pg.errs, []); eq(pg.csp, []); await pg.context().close();
     });
@@ -60,8 +60,8 @@ module.exports = async () => {
       eq(pg.errs, []); eq(pg.csp, []); await pg.context().close();
     });
     await test('Neue Klänge (v1.25.0): Synthese-Stimmen und Hammond-Presets klingen ohne Samples, Layer kombinierbar', async () => {
-      const pg = await open(b, D, { hash: '#/stage/seed-05' }); await pg.waitForSelector('.kbdbar');
-      await pg.click('.kbdbar [data-act=kbdOn]'); await pg.waitForTimeout(200);
+      const pg = await open(b, D, { hash: '#/stage/seed-05' }); await pg.waitForSelector('.kbdchip');
+      await pg.click('.kbdchip'); await pg.click('#kbdPop [data-act=kbdOn]'); await pg.waitForTimeout(200);
       const r = await pg.evaluate(async () => {
         const out = {}, names = Object.keys(KEY_INST);
         for (const inst of names) {
@@ -80,8 +80,8 @@ module.exports = async () => {
       eq(pg.errs, []); eq(pg.csp, []); await pg.context().close();
     });
     await test('MIDI-Nachrichten: Note an/aus, Sustain-Pedal hält, Panic stoppt alles (mit Audio-Kontext)', async () => {
-      const pg = await open(b, D, { hash: '#/stage/seed-05' }); await pg.waitForSelector('.kbdbar');
-      await pg.click('.kbdbar [data-act=kbdOn]'); await pg.waitForTimeout(200);
+      const pg = await open(b, D, { hash: '#/stage/seed-05' }); await pg.waitForSelector('.kbdchip');
+      await pg.click('.kbdchip'); await pg.click('#kbdPop [data-act=kbdOn]'); await pg.waitForTimeout(200);
       const r = await pg.evaluate(() => {
         const out = {};
         out.ctx = !!Sound.ctx;

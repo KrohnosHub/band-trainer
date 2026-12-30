@@ -144,7 +144,7 @@ module.exports = async () => {
       eq(await B.evaluate(() => [Viewer.pages, Viewer.ann.pages['1'].length]), [2, 1]); eq((await inkAt(B, 0.4, 0.2)).slice(0, 3), [211, 47, 47], 'Strich von A auf B sichtbar');
       // B zeichnet dazu → A erhält den neueren Stand, auch im geöffneten Blatt
       await A.click('#sheetList [data-act=sheetOpen]'); await rendered(A, 1);
-      await B.click('[data-act=vTool][data-tool=hl]'); await draw(B, [[0.2, 0.5], [0.6, 0.5]]);
+      await B.click('[data-act=vTool][data-tool=pen]'); await B.click('[data-act=vTool][data-tool=hl]'); await draw(B, [[0.2, 0.5], [0.6, 0.5]]);
       await until(B, async i => { const r = await IDB.get(annKey('seed-03', i)); return r && r.data.pages['1'].length === 2; }, id);
       await B.waitForFunction(() => !localStorage.getItem('bt_annDirty'), null, { timeout: 10000 }); await B.settle();
       eq(drive.live(f => /annotations\.json$/.test(f.name)).length, 1, 'Notizen-Datei wird ersetzt, nicht verdoppelt');

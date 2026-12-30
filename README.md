@@ -67,7 +67,7 @@ Die App besteht aus mehreren Dateien, die **zusammen im Hauptverzeichnis des Git
 - *✎:* Bezeichnung und Typ ändern, das Blatt für den Auftrittsmodus wählen oder entfernen.
 - *Quellen:* Suchlinks zu Hooktheory TheoryTab, Musicnotes und Sheet Music Direct (jeweils als Google-Suche mit `site:`) sowie Ultimate Guitar. Songtexte und Melodien sind urheberrechtlich geschützt – gekaufte oder selbst gedruckte Blätter als PDF/Scan hinterlegen, nur für den eigenen Gebrauch.
 
-**Song → Audio.** Drei Slots: Original, Bass-Stem, Ohne Bass. Eigene Dateien laden (MP3, M4A, WAV, FLAC, OGG), pro Slot an/aus und Lautstärke, Schnellwahl. Player unten: Tempo 50–100 % ohne Tonhöhenänderung, A-B-Loop, ±5 s, Metronom und Einzähler (brauchen BPM). Stems erzeugst du extern (z. B. Moises, LALAL.AI, Demucs/UVR).
+**Song → Audio.** Drei Slots: Original, Bass-Stem, Ohne Bass. Eigene Dateien laden (MP3, M4A, WAV, FLAC, OGG), pro Slot an/aus und Lautstärke. Player unten: Tempo 50–100 % ohne Tonhöhenänderung, A-B-Loop, ±5 s, Metronom und Einzähler (brauchen BPM). Stems erzeugst du extern (z. B. Moises, LALAL.AI, Demucs/UVR).
 
 **Song → Videos.**
 - *Referenzvideo:* YouTube-Link einfügen, wird eingebettet.
@@ -119,6 +119,14 @@ Das Repository enthält nur Code und ein eigenes, generisches Demo-Beispiel – 
 Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): echte Google-Anmeldung und Drive, echte YouTube-Treffer, die Suchlinks zu den Noten-Quellen, Zeichnen mit Stift/Finger und Kamera-Aufnahme auf Handy/Tablet, Soundfont-Klang, Tempoänderung ohne Tonhöhenänderung nach Gehör, Wake Lock/Vollbild auf iOS/Android, Installation als PWA.
 
 ## Änderungslog
+
+### v1.35.0 – Schlankeres Keyboard-Setup, mehr Platz für die Noten
+- **Keyboard-Setup als ein Knopf** in der Kopfzeile statt zwei Leisten: Name, klingende Instrumente und Statuspunkt (grün = Keyboard verbunden). Antippen öffnet Setups, Klänge, Leslie, «Klang & MIDI» und «Setup bearbeiten».
+- Der Knopf steht jetzt auch **über dem Notenblatt**. Setup- und Klangwechsel im Auftritt laden das Blatt nicht mehr neu; die Seite bleibt.
+- Blattansicht: Im Lesemodus ist nur noch «Stift» sichtbar; Marker, Radierer und Rückgängig erscheinen beim Zeichnen (auf breiten Bildschirmen weiterhin immer).
+- Auftritt: Interpret, BPM und Tonart stehen in der Kopfzeile unter dem Titel.
+- **Akkord-Zeitleiste** ist einklappbar und standardmässig zu (pro Gerät gemerkt).
+- **Schnellwahl** im Tab «Audio» entfernt.
 
 ### v1.34.0 – Musik-Lautstärke, zwischen Blättern wechseln
 - Neuer Regler **«Musik»** in der Player-Leiste (alle Tabs, Auftritt, Notenblatt-Vollbild): Lautstärke aller Spuren gemeinsam. Der Keyboard-Klang bleibt gleich laut. Pro Gerät gemerkt; die Regler der einzelnen Stems bleiben unabhängig.
