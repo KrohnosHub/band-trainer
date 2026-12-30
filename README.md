@@ -120,6 +120,9 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.36.0 – Neuer Klang «E-Bass Flatwound»
+- E-Bass mit geschliffenen Saiten, warm und singend, aus «Swagbass» (CC0), aufbereitet und im Pegel an die übrigen Bässe angeglichen.
+
 ### v1.35.1 – Einzelne Töne nicht mehr lauter
 - **Behoben:** Nach einem Songwechsel wurden die Klänge nicht vorgeladen; der erste Anschlag jeder Taste spielte einen lauteren Ersatzklang. Jetzt wird beim Songwechsel vorgeladen (auch bei Oktavlage und Transposition), und der Ersatzklang ist gleich laut.
 - **Behoben:** Dieselbe Taste mehrmals mit getretenem Pedal stapelte die Töne.
