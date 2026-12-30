@@ -120,6 +120,11 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.32.1 – Loop: Ton bleibt in jedem Durchgang
+- **Behoben:** Endete ein kürzerer Stem (z. B. ein Ausschnitt) vor oder bei B, blieb er ab dem zweiten Durchgang stumm. Dasselbe beim Zurückspringen mit −5 s oder am Positionsregler.
+- **Behoben:** Ein Loop bis ans Dateiende springt jetzt zurück, statt zu stoppen.
+- Mehrere Spuren: Auf Geräten, die beim Springen länger brauchen, korrigiert die App nicht mehr endlos nach.
+
 ### v1.32.0 – Hammond mit Leslie, zwei E-Bässe, Pegel abgeglichen
 - **Hammond neu aufgebaut:** gemeinsame Röhren-Vorstufe, Scanner-Chorus und drehender Leslie-Lautsprecher (Horn und Trommel getrennt, stereo, mit Anlaufzeit). Tonräder gleichstufig gestimmt, hohe Teiltöne fallen wie beim Original eine Oktave zurück. Anschlagstärke ändert die Lautstärke der Orgel nicht mehr.
 - Neuer Klang **«Hammond Rock»** (888600000, leicht angezerrt).

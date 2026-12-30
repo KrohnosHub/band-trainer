@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-Vc9wFKPVLuiru3/J6TfU5sDC0aQDJB2dZtqEQEXVc00='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-Nm9O3ni5UXQFZIluJ1NB2FO3wNjba80wpKpJXn0UNd0='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#0B0D10">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -701,7 +701,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.32.0';
+const APP_VERSION = '1.32.1';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -1687,21 +1687,30 @@ const Player = {
   toggle() { (this.playing || this.counting) ? this.pause() : this.play(); },
   seek(t) {
     t = Math.max(0, Math.min(t, this.duration() || 0));
-    for (const tr of Object.values(this.tracks)) { try { tr.el.currentTime = Math.min(t, isFinite(tr.el.duration) ? tr.el.duration : t); } catch {} }
+    for (const tr of Object.values(this.tracks)) { try { tr.el.currentTime = Math.min(t, isFinite(tr.el.duration) ? tr.el.duration : t); } catch {} tr.fix = performance.now(); this.wake(tr, t); }
     UI.time();
   },
+  // Ein kürzerer Stem (Ausschnitt), der zu Ende war, steht für den Browser auf Pause: nach dem Zurückspringen wieder starten (v1.32.1)
+  wake(tr, t) { if (this.playing && tr.el.paused && !tr.el.ended && t < (tr.el.duration || 0) - 0.05) tr.el.play().catch(e => console.warn('play()', e)); },
   setRate(r) { this.rate = r; for (const tr of Object.values(this.tracks)) tr.el.playbackRate = r; if (Metro.on && this.song && this.song.bpm) Metro.bpm = this.song.bpm * r; },
   tick() {
     const m = this.master(); if (!m) return;
     const t = m.el.currentTime, lp = this.song.loop;
     if (lp.b != null && t >= lp.b) { this.seek(lp.a != null ? lp.a : 0); return; }
-    for (const tr of Object.values(this.tracks)) {   // Stems zusammenhalten
-      if (tr === m || tr.el.ended) continue;
-      if (Math.abs(tr.el.currentTime - t) > 0.08 && t < (tr.el.duration || Infinity)) { try { tr.el.currentTime = t; } catch {} }
+    /* Stems zusammenhalten. Massgebend ist eine hörbare Spur, damit nicht ausgerechnet sie springt. Während eines Sprungs wird nicht nachkorrigiert;
+       braucht ein Gerät lange zum Springen (Tablet), zielt die nächste Korrektur um diese Zeit voraus – sonst bliebe die Spur stumm (v1.32.1). */
+    const all = Object.entries(this.tracks), now = performance.now(), aud = ([slot, tr]) => { const x = this.song.mix[slot]; return (!x || (x.on && x.vol > 0)) && !tr.el.paused && !tr.el.ended; };
+    const ref = (aud(all.find(e => e[1] === m)) ? m : (all.find(aud) || [0, m])[1]), rt = ref.el.currentTime;
+    for (const [, tr] of all) {
+      if (tr === ref) continue; this.wake(tr, rt);
+      if (tr.el.ended || tr.el.paused || tr.el.seeking || ref.el.seeking) continue;
+      const d = tr.el.currentTime - rt; if (Math.abs(d) <= 0.08 || rt >= (tr.el.duration || Infinity)) continue;
+      if (now - (tr.fix || -1e9) < 3000) tr.lead = Math.max(0, Math.min(1.5, (tr.lead || 0) - d));
+      tr.fix = now; try { tr.el.currentTime = Math.min(rt + (tr.lead || 0), tr.el.duration || Infinity); } catch {}
     }
     UI.time(); UI.follow(); UI.tlTick(); Trainer.tick();
   },
-  onEnded() { const lp = this.song.loop; if (lp.a != null && lp.b == null) { this.seek(lp.a); for (const tr of Object.values(this.tracks)) tr.el.play().catch(() => {}); } else { this.pause(); Trainer.ended(); } }
+  onEnded() { const lp = this.song.loop; if (lp.a != null || lp.b != null) this.seek(lp.a || 0); else { this.pause(); Trainer.ended(); } }
 };
 
 /* ---------- Takt-Raster, Abschnitte, mitlaufendes Akkordraster (v1.4.0) ----------
