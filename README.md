@@ -120,6 +120,14 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.33.0 – Stabiler Klang, Keyboard-Setup auf der Songseite
+- **Behoben:** Verklungene Töne wurden weiter mitgerechnet. Die Last stieg mit jedem gespielten Ton, bis der Klang hackte und aussetzte. Betraf auch Metronom und Drum-Groove.
+- **Behoben:** Derselbe Hammond-Klang in zwei Zonen teilte sich einen Verstärker; die linke Hand veränderte so die Lautstärke der rechten. Jede Zone hat jetzt ihren eigenen.
+- **Keyboard-Leiste auf der Songseite** in allen Tabs: Setup wählen und bearbeiten, Klang & MIDI, Klänge stumm, Leslie.
+- **Selbstheilung:** Steht der Tonausgang still, baut die App den Klang neu auf. «Klang & MIDI» nochmals antippen startet ihn von Hand neu.
+- **Audiopuffer** pro Gerät wählbar (kurz, mittel, gross). Die Statuszeile zeigt Aussetzer (sofern der Browser sie meldet) und Neustarts.
+- Bei lange getretenem Pedal klingen höchstens rund 40 Töne weiter.
+
 ### v1.32.1 – Loop: Ton bleibt in jedem Durchgang
 - **Behoben:** Endete ein kürzerer Stem (z. B. ein Ausschnitt) vor oder bei B, blieb er ab dem zweiten Durchgang stumm. Dasselbe beim Zurückspringen mit −5 s oder am Positionsregler.
 - **Behoben:** Ein Loop bis ans Dateiende springt jetzt zurück, statt zu stoppen.

@@ -5,7 +5,7 @@ module.exports = async () => {
   const b = await launch(); const D = { width: 1280, height: 800 };
   // Rendert Töne offline mit der echten Klang-Engine: [Klang, MIDI, Start, Dauer, Lautstärke]
   const render = (pg, ev, len) => pg.evaluate(async ([ev, len]) => {
-    const c = new OfflineAudioContext(2, 48000 * len, 48000), old = Sound.ctx; Sound.ctx = c; Sound.hamOn = 0;
+    const c = new OfflineAudioContext(2, 48000 * len, 48000), old = Sound.ctx; Sound.ctx = c;
     for (const e of ev) await Sound.note(...e);
     const B = await c.startRendering(); Sound.ctx = old; const L = B.getChannelData(0), R = B.getChannelData(1);
     let pk = 0, sq = 0, df = 0; for (let i = 0; i < L.length; i++) { pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i])); sq += L[i] * L[i] + R[i] * R[i]; df += (L[i] - R[i]) ** 2; }
@@ -38,7 +38,7 @@ module.exports = async () => {
       const pg = await open(b, D, { hash: '#/song/seed-05' }); await pg.waitForFunction(() => typeof Keys !== 'undefined' && App.current());
       const set = l => pg.evaluate(l => { const s = App.current(), k = KbdSetup.get(s); k.setups[k.cur].zones = [KbdSetup.zone({ name:'Alles', lo:21, hi:108, layers:[l] })]; Sound.ac(); return KbdSetup.bar(s).includes('data-act="leslie"'); }, l);
       eq([await set('piano'), await set('hammondR')], [false, true]);
-      const r = await pg.evaluate(async () => { const o = []; const cc = v => Keys.onMsg([0xB0, 67, v]); Keys.on(57, 100); await new Promise(r => setTimeout(r, 100)); cc(127); o.push(Sound.leslieFast); cc(127); o.push(Sound.leslieFast); cc(0); o.push(Sound.leslieFast); cc(127); o.push(Sound.leslieFast); cc(0); Keys.off(57); await new Promise(r => setTimeout(r, 400)); o.push(Sound.hamOn); return o; });
+      const r = await pg.evaluate(async () => { const o = []; const cc = v => Keys.onMsg([0xB0, 67, v]); Keys.on(57, 100); await new Promise(r => setTimeout(r, 100)); cc(127); o.push(Sound.leslieFast); cc(127); o.push(Sound.leslieFast); cc(0); o.push(Sound.leslieFast); cc(127); o.push(Sound.leslieFast); cc(0); Keys.off(57); await new Promise(r => setTimeout(r, 400)); o.push(Object.values(Sound._ham).reduce((a, h) => a + h.on, 0)); return o; });
       eq(r, [true, true, true, false, 0], 'Pedal schaltet pro Tritt einmal, keine hängenden Töne');
       await pg.evaluate(() => Dialogs.kbdEdit(App.current())); await pg.click('#kbdForm [data-v=leslie]'); eq(await pg.textContent('#kbdForm [data-v=leslie]'), 'Leslie: schnell');
       eq(pg.errs, []); eq(pg.csp, []); await pg.context().close();

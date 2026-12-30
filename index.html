@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-Nm9O3ni5UXQFZIluJ1NB2FO3wNjba80wpKpJXn0UNd0='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-G200NJdEnYq/inrs/gOyjygpgwk5TmB1CpUNNDxOTSc='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#0B0D10">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -527,6 +527,8 @@ table.lex tr.lexk td{border-top:0;padding-top:0}
 .lrow .kbdsl{min-height:34px;margin-top:-4px}
 @media (max-width:420px){.kbdf-wide{grid-column:1/-1}.kbdgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kbdlts{margin-top:-4px}
+.skbd{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 0 4px}.skbd::-webkit-scrollbar{display:none}.skbd .kbdbar{flex:none;flex-wrap:nowrap;margin:0}.skbd .kbdname{white-space:nowrap}.skbd button{white-space:nowrap}
+@media(min-width:700px){.skbd{flex-wrap:wrap;overflow:visible}.skbd .kbdbar{flex:0 1 auto;flex-wrap:wrap}}
 .kbdlt{font-size:.85rem;min-height:40px;padding:0 10px;opacity:.55;border-radius:10px}
 .kbdlt.on{opacity:1;border-color:var(--accent)}
 #kbdForm .kbdline button,.kbdbar button{min-height:40px;padding:0 12px;font-size:.95rem;border-radius:10px}
@@ -701,7 +703,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.32.1';
+const APP_VERSION = '1.33.0';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -1539,6 +1541,9 @@ const AC = {
     return this._ctx;
   }
 };
+// Nach dem letzten Ton einer Quelle den Rest der Kette trennen (v1.33.0). Ohne das rechnet der Browser verklungene Töne weiter mit:
+// Die Last stieg mit jedem Ton, bis der Klang aussetzte.
+function offAfter(srcs, node) { let n = srcs.length; srcs.forEach(s => s.addEventListener('ended', () => { if (--n <= 0) { try { node.disconnect(); } catch (e) {} } }, { once:true })); }
 const Metro = {
   on:false, bpm:100, next:0, beat:0, timer:null,
   click(t, accent) {
@@ -1546,7 +1551,7 @@ const Metro = {
     const o = c.createOscillator(), g = c.createGain();
     o.frequency.value = accent ? 1568 : 1047;
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.45, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
-    o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.09);
+    o.connect(g).connect(c.destination); offAfter([o], g); o.start(t); o.stop(t + 0.09);
   },
   start(bpm) {
     this.stop(); const c = AC.get(); if (!c) return;
@@ -1956,6 +1961,7 @@ const HAM_AMP = {
   hammondR: { drive:2.4, tone:5000, bite:2.5, perc:0,   chor:.3 },
   hammondB: { drive:1.3, tone:6000, bite:1,   perc:0,   chor:.45 }
 };
+const KBD_BUF = { mittel:0.06, gross:0.12 };   // Audiopuffer in s; ohne Eintrag so kurz wie möglich
 const HAM_KEY = 0.16;   // Pegel je Taste vor der Vorstufe
 const isHam = i => Object.prototype.hasOwnProperty.call(HAM_AMP, i);
 // Pegelabgleich der Klänge untereinander in dB (v1.32.0, gemessen: gleiche Taste, gleicher Anschlag ≈ gleich laut)
@@ -1964,8 +1970,25 @@ const Sound = {
   ctx:null, smp:{ piano:new Map(), organ:new Map(), strings:new Map(), bassPluck:new Map(), bassRock:new Map(), bassPick:new Map() }, loading:new Map(), voices:[],
   inst() { const v = LS.get('instr'); return SND_INST[v] ? v : 'piano'; },
   setInst(v) { if (SND_INST[v]) LS.set('instr', v); },
-  ac() { if (!this.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { this.ctx = new C({ latencyHint:'interactive' }); } catch (e) { this.ctx = new C(); } } if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); return this.ctx; },
+  ac() { if (!this.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { this.ctx = new C({ latencyHint:KBD_BUF[LS.get('kbdBuf')] || 'interactive' }); } catch (e) { this.ctx = new C(); } this.ctx.onerror = () => this.restart('Fehler am Tonausgang'); } if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); return this.ctx; },
   // Latenz (v1.25.2): Samples vorab laden, damit ein Anschlag nicht auf den Download wartet
+  // Klang-Engine komplett neu aufbauen (v1.33.0), z. B. wenn Android den Tonausgang entzogen hat. Geladene Samples bleiben erhalten.
+  restarts:0, _last:0, _tries:0,
+  restart(why) {
+    if (!this.ctx || Date.now() - this._last < 2000) return; this._last = Date.now(); this.restarts++; if (why) console.warn('Klang neu gestartet:', why);
+    const old = this.ctx; Keys.panic(); this.voices = []; old.onerror = null; this.ctx = this._bus = this._les = this._ham = this._pw = this._pwCtx = this._click = null; this._watch = null;
+    try { const p = old.close(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+    this.ac(); Keys.warm(App.current()); if (Keys.access) Keys.attach();
+  },
+  // Jede Sekunde: Läuft die Uhr der Klang-Engine noch? Zweimal Stillstand = neu aufbauen
+  check() {
+    const c = this.ctx; if (!c || document.hidden) { this._watch = null; return; }
+    const w = this._watch, t = c.currentTime, bad = c.state !== 'running' || (w && w.c === c && t - w.t < 0.1);
+    if (c.state !== 'running' && c.state !== 'closed') c.resume().catch(() => {});
+    this._watch = { c, t, n:bad ? (w && w.c === c ? w.n : 0) + 1 : 0 }; if (!bad && w && w.c === c) this._tries = 0;
+    if (this._watch.n >= Math.min(60, 2 + 5 * this._tries)) { this._tries++; this.restart('Klang stand still (' + c.state + ')'); }   // hilft es nicht, werden die Versuche seltener
+  },
+  drops() { const p = this.ctx && this.ctx.playbackStats; return p && p.underrunEvents || 0; },
   ready(inst, m) { return this.smp[inst] ? this.smp[inst].has(this.smpFile(inst, m).url) : false; },
   preload(inst, lo, hi) {
     if (!this.ac() || !this.smp[inst]) return Promise.resolve();
@@ -2014,8 +2037,10 @@ const Sound = {
   },
   leslieLabel() { return 'Leslie: ' + (this.leslieFast ? 'schnell' : 'langsam'); },
   // Orgelverstärker je Klang: Scanner-Chorus → Röhren-Vorstufe → Leslie. Alle Töne laufen gemeinsam durch die Zerrung, wie beim Original.
-  hamAmp(inst) {
-    const c = this.ac(); if (!this._ham || this._hamCtx !== c) { this._ham = {}; this._hamCtx = c; } if (this._ham[inst]) return this._ham[inst];
+  // Jede Zone hat ihren eigenen Verstärker (v1.33.0): Sonst bestimmt der zuletzt gespielte Ton der einen Hand die Lautstärke der anderen.
+  hamAmp(inst, zone) {
+    const c = this.ac(), key = inst + '|' + (zone || ''); if (!this._ham || this._hamCtx !== c) { this._ham = {}; this._hamCtx = c; } if (this._ham[key]) return this._ham[key];
+    const old = Object.keys(this._ham); if (old.length >= 12) old.forEach(k => { const h = this._ham[k]; if (!h.on) { h.lfo.stop(); h.vol.disconnect(); delete this._ham[k]; } });
     const P = HAM_AMP[inst], inp = c.createGain(), pre = c.createGain(), ws = c.createWaveShaper(), post = c.createGain(), vol = c.createGain();
     const sd = c.createDelay(.01), slfo = c.createOscillator(), sg = c.createGain(), sw = c.createGain(), dry = c.createGain();   // Scanner: 6,9 Hz, ±0,35 ms
     sd.delayTime.value = .0009; slfo.type = 'triangle'; slfo.frequency.value = 6.9; sg.gain.value = .00035; slfo.connect(sg); sg.connect(sd.delayTime); slfo.start();
@@ -2026,9 +2051,8 @@ const Sound = {
     hp.type = 'highpass'; hp.frequency.value = 45; pk.type = 'peaking'; pk.frequency.value = 1800; pk.Q.value = .7; pk.gain.value = P.bite; lp.type = 'lowpass'; lp.frequency.value = P.tone; lp.Q.value = .6;
     post.gain.value = 1 / Math.tanh(P.drive * .62); vol.gain.value = .25;
     pre.connect(ws); ws.connect(hp); hp.connect(pk); pk.connect(lp); lp.connect(post); post.connect(vol); vol.connect(this.leslie().inp);
-    return this._ham[inst] = { inp, vol };
+    return this._ham[key] = { inp, vol, lfo:slfo, on:0, v:-1 };   // on = klingende Töne (Perkussion nur beim ersten, wie beim Original)
   },
-  hamOn:0,   // zurzeit klingende Orgeltöne (Perkussion nur beim ersten Ton, wie beim Original)
   // Sample-Datei je Instrument: Klavier im Terzraster C2–C7 (Ds/Fs-Namen), Orgel je Halbton A1–Eb6 (Be-Namen)
   smpFile(inst, m) {
     if (inst === 'piano') { const grid = []; for (let o = 2; o <= 6; o++) [['C', 0], ['Ds', 3], ['Fs', 6], ['A', 9]].forEach(([n, pc]) => grid.push([n + o, 12 * (o + 1) + pc])); grid.push(['C7', 96]);
@@ -2044,11 +2068,13 @@ const Sound = {
     return { b:await this.loading.get(f.url), base:f.base };
   },
   stop() { const c = this.ctx; if (!c) return; const t = c.currentTime; for (const g of this.voices) { try { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, 0.03); } catch (e) {} } this.voices = []; },
-  async note(inst, m, t0, dur, vol) {
+  // Ton erzeugen und nach dem Ausklingen vollständig aus der Klang-Engine nehmen. zone = eigener Orgelverstärker je Zone
+  async note(inst, m, t0, dur, vol, zone) { const g = await this.make(inst, m, t0, dur, vol, zone); if (g && g._srcs && !g._tidy) { g._tidy = true; offAfter(g._srcs, g); } return g; },
+  async make(inst, m, t0, dur, vol, zone) {
     const vol0 = vol; vol *= Math.pow(10, (INST_DB[inst] || 0) / 20);
-    const c = this.ac(), g = c.createGain(), end = t0 + dur, ham = isHam(inst) ? this.hamAmp(inst) : null; g.connect(ham ? ham.inp : this.bus()); this.voices.push(g);
+    const c = this.ac(), g = c.createGain(), end = t0 + dur, ham = isHam(inst) ? this.hamAmp(inst, zone) : null; g.connect(ham ? ham.inp : this.bus()); this.voices.push(g);
     if (inst === 'piano' || inst === 'organ' || SMP_GRID[inst]) {
-      let x; try { x = await this.buf(inst, m); } catch (e) { return this.note(SMP_FALLBACK[inst], m, t0, dur, vol0 * 0.8); }
+      let x; try { x = await this.buf(inst, m); } catch (e) { return this.make(SMP_FALLBACK[inst], m, t0, dur, vol0 * 0.8, zone); }
       const src = c.createBufferSource(); src.buffer = x.b; src.playbackRate.value = Math.pow(2, (m - x.base) / 12);
       const st = Math.max(t0, c.currentTime);
       if (inst === 'piano' || /^bass/.test(inst)) { g.gain.setValueAtTime(vol * (inst === 'bassRock' || inst === 'bassPick' ? 2 : 1.6), st); g.gain.setTargetAtTime(0, end, inst === 'piano' ? 0.25 : inst === 'bassPluck' ? 0.12 : 0.06); }
@@ -2078,13 +2104,13 @@ const Sound = {
       if (!amps.some(Boolean)) return; const key = draw + gi + fold;
       if (!this._pw[key]) this._pw[key] = c.createPeriodicWave(new Float32Array(amps.map((x, h) => h % 4 === 2 ? x : 0)), new Float32Array(amps.map((x, h) => h % 4 === 2 ? 0 : x)), { disableNormalization:true });
       const o = c.createOscillator(); o.setPeriodicWave(this._pw[key]); o.frequency.value = f1 * tune[gi]; o.connect(g); srcs.push(o); });
-    if (P.perc && !this.hamOn) { const pc = c.createOscillator(), pg = c.createGain(); pc.frequency.value = midiHz(m) * 3; pg.gain.setValueAtTime(P.perc * 1.6, t0); pg.gain.setTargetAtTime(0, t0, 0.09); pc.connect(pg); pg.connect(g); srcs.push(pc); }   // Perkussion 2⅔′, nur beim ersten Ton
+    if (P.perc && !ham.on) { const pc = c.createOscillator(), pg = c.createGain(); pc.frequency.value = midiHz(m) * 3; pg.gain.setValueAtTime(P.perc * 1.6, t0); pg.gain.setTargetAtTime(0, t0, 0.09); pc.connect(pg); pg.connect(g); srcs.push(pc); }   // Perkussion 2⅔′, nur beim ersten Ton
     if (!this._click || this._click.sampleRate !== c.sampleRate) { const n = Math.floor(c.sampleRate * 0.006), nb = this._click = c.createBuffer(1, n, c.sampleRate), nd = nb.getChannelData(0); let lp = 0, s = 4711; for (let i = 0; i < n; i++) { s = (s * 1664525 + 1013904223) >>> 0; lp += .45 * ((s / 4294967296 * 2 - 1) - lp); nd[i] = lp * (1 - i / n); } }
     const nz = c.createBufferSource(), ng = c.createGain(); nz.buffer = this._click; nz.playbackRate.value = .85 + (m % 7) * .05; ng.gain.value = .5; nz.connect(ng); ng.connect(g);   // Tastenklick
     // Die Lautstärke sitzt hinter der Zerrung: Der Regler macht leiser, ohne den Klangcharakter zu ändern
-    ham.vol.gain.setTargetAtTime(vol * 1.15, Math.max(t0 - .01, c.currentTime), .004);
+    if (ham.v !== vol) { ham.v = vol; ham.vol.gain.setTargetAtTime(vol * 1.15, Math.max(t0 - .01, c.currentTime), .004); }
     g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(HAM_KEY, t0 + 0.003); g.gain.setValueAtTime(HAM_KEY, end); g.gain.setTargetAtTime(0, end, 0.008);
-    srcs.forEach(x => { x.start(t0); x.stop(end + 0.3); }); nz.start(t0); g._tc = 0.008; g._srcs = [...srcs, nz]; this.hamOn++; srcs[0].onended = () => { this.hamOn = Math.max(0, this.hamOn - 1); }; return g;
+    srcs.forEach(x => { x.start(t0); x.stop(end + 0.3); }); nz.start(t0); g._tc = 0.008; g._srcs = [...srcs, nz]; ham.on++; srcs[0].onended = () => { ham.on = Math.max(0, ham.on - 1); }; return g;
   },
   // Synthese ohne Samples (v1.25.0): E-Piano, Wurlitzer, Synth-Bass, gezupfter Bass, Strings, Chor. Lizenzfrei und klein;
   // Klangfarbe nach Gehör anpassen (Parameter im Block SYNTH). Oszillatoren plus Tiefpass mit Hüllkurve.
@@ -2103,11 +2129,11 @@ const Sound = {
   },
   // Live-Ton (v1.24.0): hält, bis rel() ihn ausklingen lässt. Gibt ein Promise auf den Ausgang zurück; live gespielte Töne
   // zählen nicht zu Sound.stop() (Akkord-Vorhören), damit ein Akkord-Tippen den gespielten Ton nicht abwürgt.
-  live(inst, m, vol) {
+  live(inst, m, vol, zone) {
     if (!this.ctx) return Promise.resolve(null);
     // Noch nicht geladenes Sample: sofort einen Synth-Ersatz spielen statt auf den Download zu warten
     if ((inst === 'piano' || inst === 'organ' || SMP_GRID[inst]) && !this.ready(inst, m)) { this.buf(inst, m).catch(() => {}); inst = inst === 'piano' ? 'epiano' : SMP_FALLBACK[inst]; }
-    return this.note(inst, m, this.ctx.currentTime, 60, vol).then(g => { if (g) this.voices = this.voices.filter(x => x !== g); return g; });
+    return this.note(inst, m, this.ctx.currentTime, 60, vol, zone).then(g => { if (g) this.voices = this.voices.filter(x => x !== g); return g; });
   },
   rel(g) {
     const c = this.ctx; if (!c || !g) return; const t = c.currentTime;
@@ -2131,7 +2157,7 @@ const Sound = {
    Lautstärke und mehreren Klängen («Layer»), die gleichzeitig klingen. Überlappen sich Zonen, schichten sie sich.
    Eingang: MIDI über Web MIDI (Chrome auf Android und Desktop) oder die Tastatur (A–Ö) zum Testen. */
 const KEY_INST = { piano:'Klavier', epiano:'E-Piano', wurli:'Wurlitzer', organ:'Orgel (leise)', hammond:'Hammond', hammondJ:'Hammond Jazz', hammondR:'Hammond Rock', hammondB:'Hammond hell', bassRock:'E-Bass Rock', bassPick:'E-Bass Plektrum', bass:'Synth-Bass', bassPluck:'Kontrabass gezupft', strings:'Strings', choir:'Chor' };
-const KBD_MAX_SETUPS = 12, KBD_MAX_ZONES = 6, KBD_MAX_LAYERS = 4;
+const KBD_MAX_SETUPS = 12, KBD_MAX_ZONES = 6, KBD_MAX_LAYERS = 4, KBD_MAX_SUST = 40;
 const KBD_PC = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
 // «C3», «F#3», «Bb2» → MIDI-Nummer (21–108) oder null
 function parseNote(s) {
@@ -2192,6 +2218,14 @@ const KbdSetup = {
     return out;
   },
   step(song, d) { const k = this.get(song), n = k.setups.length; k.cur = (k.cur + d + n) % n; Store.touch(song); if (typeof Keys !== 'undefined') Keys.warm(song); },
+  // Setup wählen, bearbeiten, Klang & MIDI starten – im Auftritt und auf der Songseite (v1.33.0)
+  head(s, id = 'kbd') { return `<div class="kbdbar" role="group" aria-label="Keyboard-Setup">
+        <button data-act="kbdStep" data-d="-1" aria-label="Vorheriges Keyboard-Setup">‹</button>
+        <button data-act="kbdEdit" class="kbdname" title="Keyboard-Setup bearbeiten">${ICON.keys} ${esc(this.active(s).name)} <span class="small muted">${this.get(s).cur + 1}/${this.get(s).setups.length}</span></button>
+        <button data-act="kbdStep" data-d="1" aria-label="Nächstes Keyboard-Setup">›</button>
+        <button id="${id}OnBtn" data-act="kbdOn" class="kbdonb ${Sound.ctx ? 'on' : ''}" title="Klang starten und MIDI-Eingang verbinden; nochmals tippen startet den Klang neu">Klang &amp; MIDI</button>
+        <span id="${id}Last" class="kbdlast small muted">${esc(Keys.lastTxt)}</span>
+      </div>`; },
   // Leiste im Auftritt: je Klang einer Zone ein/aus (stumm), ohne Songwechsel
   bar(s) {
     const setup = this.active(s), org = setup.zones.some(z => z.on && z.layers.some(isHam)), btns = setup.zones.filter(z => z.on).flatMap(z => z.layers.map(k => {
@@ -2204,10 +2238,11 @@ const KbdSetup = {
 const Keys = {
   access: null, pedal: false, held: new Map(), sustained: [], status: 'nicht verbunden', lastTxt: '',
   // Samples des aktiven Setups vorab laden (v1.25.2)
-  warm(song) { if (!Sound.ctx || !song) return; KbdSetup.active(song).zones.forEach(z => { if (z.on) z.layers.forEach(i => { if (i === 'piano' || i === 'organ' || SMP_GRID[i]) Sound.preload(i, z.lo, z.hi); else if (isHam(i)) Sound.hamAmp(i); }); }); },
-  latency() { const c = Sound.ctx; if (!c) return ''; const ms = Math.round(((c.baseLatency || 0) + (c.outputLatency || 0)) * 1000); return ' · Audio-Latenz ca. ' + ms + ' ms'; },
+  warm(song) { if (!Sound.ctx || !song) return; KbdSetup.active(song).zones.forEach(z => { if (z.on) z.layers.forEach(i => { if (i === 'piano' || i === 'organ' || SMP_GRID[i]) Sound.preload(i, z.lo, z.hi); else if (isHam(i)) Sound.hamAmp(i, z.id); }); }); },
+  latency() { const c = Sound.ctx; if (!c) return ''; const ms = Math.round(((c.baseLatency || 0) + (c.outputLatency || 0)) * 1000); return ' · Audio-Latenz ca. ' + ms + ' ms' + (Sound.drops() ? ' · Aussetzer: ' + Sound.drops() : '') + (Sound.restarts ? ' · Neustarts: ' + Sound.restarts : ''); },
   async enable() {   // Button «Klang & MIDI»: Klang startet erst nach einer Tippgeste
-    Sound.ac(); this.warm(App.current());
+    if (Sound.ctx) Sound.restart(); else Sound.ac();   // nochmals tippen = Klang neu starten
+    this.warm(App.current()); if (!this.timer) this.timer = setInterval(() => { Sound.check(); if ($('#kbdMidi') && this.base) this.setStatus(this.base); }, 1000);
     if (!navigator.requestMIDIAccess) { this.setStatus('Web MIDI fehlt – Chrome auf Android oder Desktop nutzen'); return; }
     if (!this.access) {
       try { this.access = await navigator.requestMIDIAccess({ sysex:false }); this.access.onstatechange = () => this.attach(); }
@@ -2220,7 +2255,7 @@ const Keys = {
     ins.forEach(i => { i.onmidimessage = ev => this.onMsg(ev.data); });
     this.setStatus(ins.length ? ins.length + ' Eingang/Eingänge: ' + ins.map(i => i.name).join(', ') : 'Kein MIDI-Gerät erkannt');
   },
-  setStatus(t) { t += this.latency(); this.status = t; for (const el of [$('#kbdMidi'), $('#trMidi')]) if (el) el.textContent = t; const b = $('#kbdOnBtn'); if (b && Sound.ctx) b.classList.add('on'); },
+  setStatus(t) { this.base = t; t += this.latency(); this.status = t; for (const el of [$('#kbdMidi'), $('#trMidi')]) if (el && el.textContent !== t) el.textContent = t; if (Sound.ctx) $$('.kbdonb').forEach(b => b.classList.add('on')); },
   onMsg(d) {
     const cmd = d[0] & 0xF0, ch = (d[0] & 0x0F) + 1, song = App.current(), setup = song ? KbdSetup.active(song) : null;
     if (setup && setup.mch && ch !== setup.mch) return;          // MIDI-Kanal-Filter je Setup (v1.26.0)
@@ -2236,7 +2271,7 @@ const Keys = {
   program(p) {
     const song = App.current(); if (!song) return; const k = KbdSetup.get(song);
     if (p >= k.setups.length || p === k.cur) return;
-    k.cur = p; Store.touch(song); toast('Setup ' + (p + 1) + ': ' + k.setups[p].name);
+    k.cur = p; Store.touch(song); toast('Setup ' + (p + 1) + ': ' + k.setups[p].name); UI.kbd();
     if (App.stage) UI.stage();
   },
   on(n, vel) {
@@ -2246,12 +2281,14 @@ const Keys = {
     Sound.drawbars = song.sound && song.sound.drawbars;   // «Hammond» folgt den Registerzügen des Songs
     const vs = KbdSetup.voices(KbdSetup.active(song), n, vel);
     if (!this.held.has(n)) this.held.set(n, []);
-    vs.forEach(v => this.held.get(n).push(Sound.live(v.inst, v.m, 0.35 * v.vol)));
+    const zs = KbdSetup.active(song).zones;
+    vs.forEach(v => this.held.get(n).push(Sound.live(v.inst, v.m, 0.35 * v.vol, zs[v.zi].id)));
+    while (this.sustained.length > KBD_MAX_SUST) Sound.release(this.sustained.shift());   // Pedal lange getreten: älteste Töne loslassen
     this.show(n, vs.length);
   },
   show(n, count) {
     this.lastTxt = kbdName(n) + (count ? ' → ' + count + ' Klang/Klänge' : ' → keine Zone');
-    const el = $('#kbdLast'); if (el) el.textContent = this.lastTxt;
+    $$('.kbdlast').forEach(el => { el.textContent = this.lastTxt; });
   },
   off(n) {
     if (Trainer.el) Trainer.off(n);
@@ -2510,12 +2547,12 @@ const Drums = {
   out() { const c = this.ac(); if (!this._g || this._g.context !== c) { this._g = c.createGain(); this._g.connect(c.destination); } this._g.gain.value = this.vol; return this._g; },
   noise(c) { if (this._nb && this._nb.sampleRate === c.sampleRate) return this._nb; const b = c.createBuffer(1, c.sampleRate, c.sampleRate), d = b.getChannelData(0); let x = 1; for (let i = 0; i < d.length; i++) { x = (x * 16807) % 2147483647; d[i] = x / 1073741823.5 - 1; } return (this._nb = b); },
   kick(t, v) { const c = this.ac(), o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
-    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.35); o.connect(g).connect(this.out()); o.start(t); o.stop(t + 0.4); },
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.35); o.connect(g).connect(this.out()); offAfter([o], g); o.start(t); o.stop(t + 0.4); },
   snare(t, v) { const c = this.ac(), n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); n.buffer = this.noise(c); f.type = 'highpass'; f.frequency.value = 1400;
-    g.gain.setValueAtTime(v * 0.7, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18); n.connect(f).connect(g).connect(this.out()); n.start(t, Math.random() * 0.5); n.stop(t + 0.2);
-    const o = c.createOscillator(), og = c.createGain(); o.frequency.value = 190; og.gain.setValueAtTime(v * 0.5, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.08); o.connect(og).connect(this.out()); o.start(t); o.stop(t + 0.1); },
+    g.gain.setValueAtTime(v * 0.7, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18); n.connect(f).connect(g).connect(this.out()); offAfter([n], g); n.start(t, Math.random() * 0.5); n.stop(t + 0.2);
+    const o = c.createOscillator(), og = c.createGain(); o.frequency.value = 190; og.gain.setValueAtTime(v * 0.5, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.08); o.connect(og).connect(this.out()); offAfter([o], og); o.start(t); o.stop(t + 0.1); },
   hat(t, v, open) { const c = this.ac(), n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), len = open ? 0.25 : 0.045; n.buffer = this.noise(c); f.type = 'highpass'; f.frequency.value = 7500;
-    g.gain.setValueAtTime(v * 0.35, t); g.gain.exponentialRampToValueAtTime(0.001, t + len); n.connect(f).connect(g).connect(this.out()); n.start(t, Math.random() * 0.5); n.stop(t + len + 0.02); },
+    g.gain.setValueAtTime(v * 0.35, t); g.gain.exponentialRampToValueAtTime(0.001, t + len); n.connect(f).connect(g).connect(this.out()); offAfter([n], g); n.start(t, Math.random() * 0.5); n.stop(t + len + 0.02); },
   hit(p, i, t) { const k = p.k[i], sn = p.s[i], h = p.h[i];
     if (k === 'x') this.kick(t, 0.9);
     if (sn === 'x' || sn === 'S') this.snare(t, sn === 'S' ? 0.9 : 0.75); else if (sn === 'g') this.snare(t, 0.22);
@@ -2623,7 +2660,7 @@ const Bass = {
       f.type = 'lowpass'; f.frequency.value = 700;
       g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(0.5, st + 0.012);
       g.gain.setValueAtTime(0.5, st + du * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, st + du * 0.98);
-      o.connect(f).connect(g).connect(ctx.destination); o.start(st); o.stop(st + du);
+      o.connect(f).connect(g).connect(ctx.destination); offAfter([o], g); o.start(st); o.stop(st + du);
       this.oscNodes.push(o); end = Math.max(end, ev.start * secPerWhole + du);
     }
     this.startCursor();
@@ -3545,9 +3582,9 @@ const App = {
       case 'back': location.hash = this.lexFrom || '#/'; this.lexFrom = null; break;
       case 'lexicon': this.lexFrom = location.hash && location.hash !== '#/akkorde' ? location.hash : '#/'; location.hash = '#/akkorde'; break;
       case 'lexRoot': this.lexRoot = el.dataset.r; UI.lexicon(); break;
-      case 'kbdStep': if (song) { KbdSetup.step(song, Number(el.dataset.d)); if (this.stage) UI.stage(); } break;
+      case 'kbdStep': if (song) { KbdSetup.step(song, Number(el.dataset.d)); UI.kbd(); if (this.stage) UI.stage(); } break;
       case 'leslie': Sound.setLeslie(!Sound.leslieFast); break;
-      case 'kbdLoff': if (song) { const z = KbdSetup.active(song).zones.find(x => x.id === el.dataset.z), k = el.dataset.k; if (z && KEY_INST[k]) { z.loff = (z.loff || []).includes(k) ? z.loff.filter(x => x !== k) : [...(z.loff || []), k]; Store.touch(song); if (this.stage) UI.stage(); } } break;
+      case 'kbdLoff': if (song) { const z = KbdSetup.active(song).zones.find(x => x.id === el.dataset.z), k = el.dataset.k; if (z && KEY_INST[k]) { z.loff = (z.loff || []).includes(k) ? z.loff.filter(x => x !== k) : [...(z.loff || []), k]; Store.touch(song); UI.kbd(); if (this.stage) UI.stage(); } } break;
       case 'kbdEdit': if (song) Dialogs.kbdEdit(song); break;
       case 'kbdOn': Keys.enable(); break;
       case 'night': this.nightNext(); break;
@@ -3994,6 +4031,7 @@ const UI = {
         <button class="ghost" data-act="edit">Bearbeiten</button>
       </header>
       <div id="sNotice"></div>
+      <div id="sKbd" class="skbd"></div>
       <nav class="tabs" role="tablist">
         ${[['noten','Noten'],['blaetter','Blätter'],['audio','Audio'],['videos','Videos'],['info','Info']].map(([t,l]) => `<button role="tab" data-act="tab" data-tab="${t}">${l}</button>`).join('')}
       </nav>
@@ -4202,7 +4240,9 @@ const UI = {
     App.wakeUI();
     if (App.tab === 'videos') Suggest.run(s, false);
   },
+  kbd() { const el = $('#sKbd'), s = App.current(); if (el && s) el.innerHTML = KbdSetup.head(s, 'skbd') + KbdSetup.bar(s); },
   header() {
+    this.kbd();
     const s = App.current(); if (!s || !$('#sTitle')) return;
     $('#sTitle').textContent = s.title; $('#sSub').textContent = [s.artist, s.bpm ? s.bpm + ' BPM' : '', s.key ? 'Tonart ' + keyLabel(s) : ''].filter(Boolean).join(' · ');
     setHtml($('#sNotice'), (s.isDemo ? '<div class="notice">Demo: eigenes, generisches Übungsbeispiel – keinem echten Song zugeordnet.</div>' : '') +
@@ -4552,13 +4592,7 @@ const UI = {
       </div>
       <div class="ssub">${esc([s.artist, s.bpm ? s.bpm + ' BPM' : '', s.key ? 'Tonart ' + keyLabel(s) : '', s.transpose ? trLabel(s.transpose) : '', unchecked && !sh ? 'Akkorde ungeprüft' : ''].filter(Boolean).join(' · '))}</div>
       ${soundSummary(s) || s.sound.notes ? `<div class="ssound">${esc(soundSummary(s))}${s.sound.notes ? `<span>${esc(s.sound.notes)}</span>` : ''}</div>` : ''}
-      <div class="kbdbar" role="group" aria-label="Keyboard-Setup">
-        <button data-act="kbdStep" data-d="-1" aria-label="Vorheriges Keyboard-Setup">‹</button>
-        <button data-act="kbdEdit" class="kbdname" title="Keyboard-Setup bearbeiten">${ICON.keys} ${esc(KbdSetup.active(s).name)} <span class="small muted">${KbdSetup.get(s).cur + 1}/${KbdSetup.get(s).setups.length}</span></button>
-        <button data-act="kbdStep" data-d="1" aria-label="Nächstes Keyboard-Setup">›</button>
-        <button id="kbdOnBtn" data-act="kbdOn" class="${Sound.ctx ? 'on' : ''}" title="Klang starten und MIDI-Eingang verbinden">Klang &amp; MIDI</button>
-        <span id="kbdLast" class="small muted">${esc(Keys.lastTxt)}</span>
-      </div>
+      ${KbdSetup.head(s)}
       ${KbdSetup.bar(s)}
       ${s.countBy || s.ending ? `<div class="scount">${s.countBy ?`<span>Einzählen: <b>${esc(s.countBy)}</b></span>` : ''}${s.ending ? `<span>Schluss: <b>${esc(s.ending)}</b></span>` : ''}</div>` : ''}
       ${s.form.length ? `<div class="sform">${s.form.map(x => `<span class="fc2 d-${esc(x.dyn || 'x')}" title="${esc([x.dyn, x.role, x.note].filter(Boolean).join(' · '))}"><b>${esc(x.sect || '?')}</b>${x.bars ? `<i>${x.bars}</i>` : ''}${x.role ? `<em>${esc(x.role)}</em>` : ''}</span>`).join('<span class="farr">›</span>')}</div>` : ''}
@@ -4616,9 +4650,10 @@ const Dialogs = {
           <div class="kbdgrid kbdmix">
             <label class="kbdf kbdf-wide"><span>Gesamt</span><span class="kbdsl"><input type="range" min="0" max="1" step="0.05" id="kbdMaster" value="${s.master}" aria-label="Gesamtlautstärke des Setups"><output id="kbdMasterOut">${pct(s.master)}</output></span></label>
             <label class="kbdf"><span>MIDI-Kanal</span><select id="kbdMch" aria-label="MIDI-Kanal">${['Alle', ...Array.from({ length: 16 }, (_, i) => 'Kanal ' + (i + 1))].map((t, i) => `<option value="${i}" ${i === s.mch ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+            <label class="kbdf"><span>Audiopuffer</span><select id="kbdBuf" aria-label="Audiopuffer">${[['', 'kurz'], ['mittel', 'mittel'], ['gross', 'gross']].map(([v, l]) => `<option value="${v}" ${(LS.get('kbdBuf') || '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
             <label class="chk kbdf-chk"><input type="checkbox" id="kbdPedal" ${s.pedal !== false ? 'checked' : ''}>Sustain-Pedal</label>
           </div>
-          <div class="kbdline"><button type="button" data-v="sound" class="primary">Klang &amp; MIDI aktivieren</button><button type="button" data-v="leslie" class="${Sound.leslieFast ? 'on' : ''}" aria-pressed="${Sound.leslieFast}" title="Rotor der Hammond-Klänge langsam oder schnell">${Sound.leslieLabel()}</button><span class="small muted" id="kbdMidi">${esc(Keys.status)}</span></div>
+          <div class="kbdline"><button type="button" data-v="sound" class="primary">Klang &amp; MIDI starten / neu starten</button><button type="button" data-v="leslie" class="${Sound.leslieFast ? 'on' : ''}" aria-pressed="${Sound.leslieFast}" title="Rotor der Hammond-Klänge langsam oder schnell">${Sound.leslieLabel()}</button><span class="small muted" id="kbdMidi">${esc(Keys.status)}</span></div>
         </section>
         <section class="kbdsec"><h3>Zonen</h3>
         <div class="kzones">
@@ -4653,10 +4688,10 @@ const Dialogs = {
           </div>
           <div class="kbdline"><button type="button" data-v="tplSave">Aktuelles Setup als Vorlage speichern</button></div>
         </section>
-        <p class="small muted">Zonen mit überlappendem Bereich schichten sich. Gesamt wirkt auf alle Klänge des Setups, die Regler je Zone und je Klang bleiben erhalten. Ein Klang mit Häkchen gehört zur Zone; mit «Klänge ein/aus» im Auftritt stummschalten. Halbton verschiebt die Zone. Anschlag bestimmt, ab welcher Anschlagstärke die Zone spielt. Vorlagen gehören nicht zum Song. Leslie: Knopf, linkes Pedal oder Modulationsrad schaltet die Hammond-Klänge zwischen langsam und schnell.</p>
+        <p class="small muted">Zonen mit überlappendem Bereich schichten sich. Gesamt wirkt auf alle Klänge des Setups, die Regler je Zone und je Klang bleiben erhalten. Ein Klang mit Häkchen gehört zur Zone; mit «Klänge ein/aus» im Auftritt stummschalten. Halbton verschiebt die Zone. Anschlag bestimmt, ab welcher Anschlagstärke die Zone spielt. Vorlagen gehören nicht zum Song. Audiopuffer (gilt nur für dieses Gerät): bei Aussetzern grösser wählen, die Töne kommen dann etwas später. Leslie: Knopf, linkes Pedal oder Modulationsrad schaltet die Hammond-Klänge zwischen langsam und schnell.</p>
         <div class="actions"><button type="submit" class="primary">Fertig</button></div></form>`;
     };
-    const save = () => { Store.touch(song); Keys.warm(song); if (App.stage) UI.stage(); };
+    const save = () => { Store.touch(song); Keys.warm(song); UI.kbd(); if (App.stage) UI.stage(); };
     draw();
     d.onsubmit = e => { e.preventDefault(); d.close(); };
     d.addEventListener('close', () => { d.classList.remove('big'); d.onclick = d.onchange = d.oninput = d.onsubmit = null; if (App.stage) UI.stage(); }, { once:true });
@@ -4684,6 +4719,7 @@ const Dialogs = {
       if (t.id === 'kbdSetSel') { k.cur = +t.value; save(); draw(); return; }
       if (t.id === 'kbdSetName') { s.name = t.value.trim().slice(0, 40) || 'Setup'; save(); return; }
       if (t.id === 'kbdMaster') { s.master = +t.value; const o = $('#kbdMasterOut'); if (o) o.textContent = pct(s.master); save(); return; }
+      if (t.id === 'kbdBuf') { if (e.type === 'change') { LS.set('kbdBuf', t.value); Sound._last = 0; Sound.restart(); } return; }
       if (t.id === 'kbdMch') { s.mch = +t.value; save(); return; }
       if (t.id === 'kbdPedal') { s.pedal = t.checked; save(); return; }
       if (t.id === 'kbdTplSel') return;
