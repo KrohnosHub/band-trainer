@@ -120,6 +120,12 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.35.1 – Einzelne Töne nicht mehr lauter
+- **Behoben:** Nach einem Songwechsel wurden die Klänge nicht vorgeladen; der erste Anschlag jeder Taste spielte einen lauteren Ersatzklang. Jetzt wird beim Songwechsel vorgeladen (auch bei Oktavlage und Transposition), und der Ersatzklang ist gleich laut.
+- **Behoben:** Dieselbe Taste mehrmals mit getretenem Pedal stapelte die Töne.
+- **Behoben:** Unterschiedlich laute Aufnahmen: Kontrabass (bis 9 dB zwischen Nachbartasten), Orgel, Streicher und Klavier sind angeglichen.
+- Bass reagiert nur noch halb so stark auf den Anschlag (wie mit Kompressor). Hammond Jazz: Perkussion auf dem ersten Ton dezenter.
+
 ### v1.35.0 – Schlankeres Keyboard-Setup, mehr Platz für die Noten
 - **Keyboard-Setup als ein Knopf** in der Kopfzeile statt zwei Leisten: Name, klingende Instrumente und Statuspunkt (grün = Keyboard verbunden). Antippen öffnet Setups, Klänge, Leslie, «Klang & MIDI» und «Setup bearbeiten».
 - Der Knopf steht jetzt auch **über dem Notenblatt**. Setup- und Klangwechsel im Auftritt laden das Blatt nicht mehr neu; die Seite bleibt.

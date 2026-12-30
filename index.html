@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-Cy1dKBqNdtL2ErO6JCdPbAbdoF8NE0BTbi8j3T5nHW0='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-L1IomumCM6RS8j4aOBMxc847uu+HwQqzquuEbbE6aB4='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#0B0D10">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -728,7 +728,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.35.0';
+const APP_VERSION = '1.35.1';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -1981,11 +1981,12 @@ const SYNTH = {
 };
 SYNTH.stringsSyn = SYNTH.strings; SYNTH.bassPluckSyn = SYNTH.bassPluck;   // Ersatz, wenn das Sample noch nicht geladen ist (v1.25.2)
 // Sample-Gitter (v1.25.2): Dateien in samples/<name>/, Name = Tonname (# als s), Basis-MIDI-Note je Datei. CC0 (VSCO 2 CE), siehe LICENSE.txt im Ordner
+const FALLBACK_DB = { piano:0.5, organ:-0.5, strings:5, bassPluck:5, bassRock:-3, bassPick:-4 };   // Ersatzklang auf die Lautstärke des Originals bringen
 const EBASS_NOTES = Array.from({ length:17 }, (_, i) => 23 + 2 * i).map(m => [m, ['C','Cs','D','Ds','E','F','Fs','G','Gs','A','As','B'][m % 12] + (Math.floor(m / 12) - 1)]);   // H0–G3 in Ganztönen
-// strings/bassPluck: Die Dateinamen zählen eine Oktave tiefer, als die Aufnahmen klingen; massgebend ist die MIDI-Nummer (korrigiert in v1.32.0). norm = Pegel beim Laden angleichen
+// strings/bassPluck: Die Dateinamen zählen eine Oktave tiefer, als die Aufnahmen klingen; massgebend ist die MIDI-Nummer (korrigiert in v1.32.0)
 const SMP_GRID = {
-  strings:   { dir:'samples/strings',    notes:[[55,'G2'],[57,'A2'],[59,'B2'],[62,'D3'],[66,'Fs3'],[69,'A3'],[72,'C4'],[76,'E4'],[79,'G4'],[83,'B4'],[86,'D5']], norm:true },
-  bassPluck: { dir:'samples/bassPluck', notes:[[28,'E0'],[30,'Fs0'],[31,'G0'],[34,'As0'],[36,'C1'],[38,'D1'],[40,'E1'],[42,'Fs1'],[44,'Gs1'],[45,'A1'],[49,'Cs2'],[52,'E2'],[56,'Gs2'],[59,'B2']], norm:true },
+  strings:   { dir:'samples/strings',    notes:[[55,'G2'],[57,'A2'],[59,'B2'],[62,'D3'],[66,'Fs3'],[69,'A3'],[72,'C4'],[76,'E4'],[79,'G4'],[83,'B4'],[86,'D5']] },
+  bassPluck: { dir:'samples/bassPluck', notes:[[28,'E0'],[30,'Fs0'],[31,'G0'],[34,'As0'],[36,'C1'],[38,'D1'],[40,'E1'],[42,'Fs1'],[44,'Gs1'],[45,'A1'],[49,'Cs2'],[52,'E2'],[56,'Gs2'],[59,'B2']] },
   // v1.32.0: E-Bässe aus «Black And Blue Basses» (CC0, Karoryfer Samples), mit Verstärker-Charakter aufbereitet
   bassRock:  { dir:'samples/bassRock', notes:EBASS_NOTES },
   bassPick:  { dir:'samples/bassPick', notes:EBASS_NOTES }
@@ -1996,7 +1997,7 @@ const HAM_PRESET = { hammondJ:'806000000', hammondR:'888600000', hammondB:'88888
 // Orgel-Verstärker je Klang (v1.32.0): drive = Zerrung der Vorstufe, tone = Höhengrenze Hz, bite = Anhebung um 1,8 kHz in dB, perc = Perkussion, chor = Anteil Scanner-Chorus
 const HAM_AMP = {
   hammond:  { drive:1.1, tone:5200, bite:1,   perc:.35, chor:.45 },
-  hammondJ: { drive:.8,  tone:4600, bite:0,   perc:.55, chor:.5 },
+  hammondJ: { drive:.8,  tone:4600, bite:0,   perc:.35, chor:.5 },
   hammondR: { drive:2.4, tone:5000, bite:2.5, perc:0,   chor:.3 },
   hammondB: { drive:1.3, tone:6000, bite:1,   perc:0,   chor:.45 }
 };
@@ -2004,7 +2005,9 @@ const KBD_BUF = { mittel:0.06, gross:0.12 };   // Audiopuffer in s; ohne Eintrag
 const HAM_KEY = 0.16;   // Pegel je Taste vor der Vorstufe
 const isHam = i => Object.prototype.hasOwnProperty.call(HAM_AMP, i);
 // Pegelabgleich der Klänge untereinander in dB (v1.32.0, gemessen: gleiche Taste, gleicher Anschlag ≈ gleich laut)
-const INST_DB = { piano:7, epiano:-5, wurli:3, organ:-1.5, hammond:-3.5, hammondJ:-1, hammondR:-5, hammondB:-8, bassRock:2.5, bassPick:1.5, bass:5, bassPluck:6, strings:9, choir:-6 };
+// Ziel-Lautheit der Aufnahmen je Grundton in dB (v1.35.1). Ohne Ausgleich waren einzelne Tasten bis 9 dB lauter als ihre Nachbarn.
+const SMP_LEVEL = { piano: m => -20.5 - (m - 36) * .13, organ: () => -16.5, strings: () => -21, bassPluck: () => -21 };
+const INST_DB = { piano:7, epiano:-5, wurli:3, organ:-1.5, hammond:-3.5, hammondJ:-1, hammondR:-5, hammondB:-8, bassRock:2.5, bassPick:1.5, bass:5, bassPluck:6, strings:4, choir:-6 };
 const Sound = {
   ctx:null, smp:{ piano:new Map(), organ:new Map(), strings:new Map(), bassPluck:new Map(), bassRock:new Map(), bassPick:new Map() }, loading:new Map(), voices:[],
   inst() { const v = LS.get('instr'); return SND_INST[v] ? v : 'piano'; },
@@ -2092,6 +2095,16 @@ const Sound = {
     pre.connect(ws); ws.connect(hp); hp.connect(pk); pk.connect(lp); lp.connect(post); post.connect(vol); vol.connect(this.leslie().inp);
     return this._ham[key] = { inp, vol, lfo:slfo, on:0, v:-1 };   // on = klingende Töne (Perkussion nur beim ersten, wie beim Original)
   },
+  // Aufnahme auf eine Ziel-Lautheit bringen: gemessen über die ersten 0,85 s nach dem Einsatz, gehörgerecht gewichtet (K-Kurve)
+  level(b, target) {
+    const sr = b.sampleRate, n = b.length, chs = b.numberOfChannels; let pk = 0, on = 0, e = 0;
+    const d0 = b.getChannelData(0); for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(d0[i])); while (on < n && Math.abs(d0[on]) < pk * .03) on++;
+    const end = Math.min(n, on + Math.floor(sr * .85));
+    for (let ch = 0; ch < chs; ch++) { const d = b.getChannelData(ch); let x1 = 0, x2 = 0, y1 = 0, y2 = 0, u1 = 0, u2 = 0, v1 = 0, v2 = 0;
+      for (let i = 0; i < end; i++) { const x = d[i], y = 1.53512486 * x - 2.6916962 * x1 + 1.19839281 * x2 + 1.69065929 * y1 - .73248077 * y2, v = y - 2 * u1 + u2 + 1.99004745 * v1 - .99007225 * v2; x2 = x1; x1 = x; y2 = y1; y1 = y; u2 = u1; u1 = y; v2 = v1; v1 = v; if (i >= on) e += v * v; } }
+    const L = 10 * Math.log10(e / chs / Math.max(1, end - on) + 1e-12), k = Math.pow(10, Math.max(-20, Math.min(40, target - L)) / 20);
+    for (let ch = 0; ch < chs; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < n; i++) d[i] *= k; }
+  },
   // Sample-Datei je Instrument: Klavier im Terzraster C2–C7 (Ds/Fs-Namen), Orgel je Halbton A1–Eb6 (Be-Namen)
   smpFile(inst, m) {
     if (inst === 'piano') { const grid = []; for (let o = 2; o <= 6; o++) [['C', 0], ['Ds', 3], ['Fs', 6], ['A', 9]].forEach(([n, pc]) => grid.push([n + o, 12 * (o + 1) + pc])); grid.push(['C7', 96]);
@@ -2102,7 +2115,7 @@ const Sound = {
   async buf(inst, m) {
     const f = this.smpFile(inst, m), map = this.smp[inst]; if (map.has(f.url)) return { b:map.get(f.url), base:f.base };
     if (!this.loading.has(f.url)) this.loading.set(f.url, fetch(f.url).then(r => { if (!r.ok) throw new Error(f.url); return r.arrayBuffer(); }).then(ab => this.ac().decodeAudioData(ab)).then(b => {
-      if (SMP_GRID[inst] && SMP_GRID[inst].norm) { let pk = 1e-4; for (let ch = 0; ch < b.numberOfChannels; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < d.length; i++) pk = Math.max(pk, Math.abs(d[i])); } for (let ch = 0; ch < b.numberOfChannels; ch++) { const d = b.getChannelData(ch), k = .5 / pk; for (let i = 0; i < d.length; i++) d[i] *= k; } }
+      const L = SMP_LEVEL[inst]; if (L) this.level(b, L(f.base));   // Pegelunterschiede zwischen den Aufnahmen ausgleichen
       map.set(f.url, b); return b; }).finally(() => this.loading.delete(f.url)));
     return { b:await this.loading.get(f.url), base:f.base };
   },
@@ -2171,7 +2184,7 @@ const Sound = {
   live(inst, m, vol, zone) {
     if (!this.ctx) return Promise.resolve(null);
     // Noch nicht geladenes Sample: sofort einen Synth-Ersatz spielen statt auf den Download zu warten
-    if ((inst === 'piano' || inst === 'organ' || SMP_GRID[inst]) && !this.ready(inst, m)) { this.buf(inst, m).catch(() => {}); inst = inst === 'piano' ? 'epiano' : SMP_FALLBACK[inst]; }
+    if ((inst === 'piano' || inst === 'organ' || SMP_GRID[inst]) && !this.ready(inst, m)) { this.buf(inst, m).catch(() => {}); vol *= Math.pow(10, (FALLBACK_DB[inst] || 0) / 20); inst = inst === 'piano' ? 'epiano' : SMP_FALLBACK[inst]; }
     return this.note(inst, m, this.ctx.currentTime, 60, vol, zone).then(g => { if (g) this.voices = this.voices.filter(x => x !== g); return g; });
   },
   rel(g) {
@@ -2251,7 +2264,7 @@ const KbdSetup = {
       z.layers.forEach(inst => {
         if ((z.loff || []).includes(inst)) return;              // stumm geschaltete Klänge
         const lv = z.lv && z.lv[inst] != null ? z.lv[inst] : 1;  // Regler je Klang
-        out.push({ zi, inst, m, vol: (isHam(inst) ? 0.8 : vel / 127) * z.vol * lv * master });   // Orgel: Anschlagstärke ohne Einfluss auf die Lautstärke
+        out.push({ zi, inst, m, vol: (isHam(inst) ? 0.8 : /^bass/.test(inst) ? 0.887 * Math.sqrt(vel / 127) : vel / 127) * z.vol * lv * master });   // Orgel: Anschlag ohne Einfluss. Bass: halbe Dynamik wie mit Kompressor (gleich laut bei Anschlag 100)
       });
     });
     return out;
@@ -2290,7 +2303,7 @@ const KbdSetup = {
 const Keys = {
   access: null, pedal: false, held: new Map(), sustained: [], status: 'nicht verbunden', lastTxt: '',
   // Samples des aktiven Setups vorab laden (v1.25.2)
-  warm(song) { if (!Sound.ctx || !song) return; KbdSetup.active(song).zones.forEach(z => { if (z.on) z.layers.forEach(i => { if (i === 'piano' || i === 'organ' || SMP_GRID[i]) Sound.preload(i, z.lo, z.hi); else if (isHam(i)) Sound.hamAmp(i, z.id); }); }); },
+  warm(song) { if (!Sound.ctx || !song) return; KbdSetup.active(song).zones.forEach(z => { if (z.on) z.layers.forEach(i => { if (i === 'piano' || i === 'organ' || SMP_GRID[i]) Sound.preload(i, z.lo + 12 * z.oct + (z.tr || 0), z.hi + 12 * z.oct + (z.tr || 0)); else if (isHam(i)) Sound.hamAmp(i, z.id); }); }); },
   latency() { const c = Sound.ctx; if (!c) return ''; const ms = Math.round(((c.baseLatency || 0) + (c.outputLatency || 0)) * 1000); return ' · Audio-Latenz ca. ' + ms + ' ms' + (Sound.drops() ? ' · Aussetzer: ' + Sound.drops() : '') + (Sound.restarts ? ' · Neustarts: ' + Sound.restarts : ''); },
   async enable() {   // Button «Klang & MIDI»: Klang startet erst nach einer Tippgeste
     if (Sound.ctx) Sound.restart(); else Sound.ac();   // nochmals tippen = Klang neu starten
@@ -2332,12 +2345,14 @@ const Keys = {
     const song = App.current(); if (!song) return;
     Sound.drawbars = song.sound && song.sound.drawbars;   // «Hammond» folgt den Registerzügen des Songs
     const vs = KbdSetup.voices(KbdSetup.active(song), n, vel);
-    if (!this.held.has(n)) this.held.set(n, []);
+    this.damp(n); this.held.set(n, []);
     const zs = KbdSetup.active(song).zones;
-    vs.forEach(v => this.held.get(n).push(Sound.live(v.inst, v.m, 0.35 * v.vol, zs[v.zi].id)));
+    vs.forEach(v => { const p = Sound.live(v.inst, v.m, 0.35 * v.vol, zs[v.zi].id); p._n = n; this.held.get(n).push(p); });
     while (this.sustained.length > KBD_MAX_SUST) Sound.release(this.sustained.shift());   // Pedal lange getreten: älteste Töne loslassen
     this.show(n, vs.length);
   },
+  // Dieselbe Taste erneut angeschlagen (Pedal getreten oder doppelte MIDI-Meldung): alten Ton lösen, sonst stapeln sich die Töne und werden lauter
+  damp(n) { (this.held.get(n) || []).forEach(p => Sound.release(p)); this.sustained = this.sustained.filter(p => p._n !== n || (Sound.release(p), false)); },
   show(n, count) {
     this.lastTxt = kbdName(n) + (count ? ' → ' + count + ' Klang/Klänge' : ' → keine Zone');
     $$('.kbdlast').forEach(el => { el.textContent = this.lastTxt; });
@@ -3512,7 +3527,7 @@ const App = {
     document.body.classList.toggle('has-main', !!(this.stage || this.songId));
     if (!this.stage) this.wakeSync();
     UI.listItems();   // aktuellen Song in der Seitenleiste markieren
-    window.scrollTo(0, 0);
+    window.scrollTo(0, 0); Keys.warm(this.current());   // Klänge des neuen Songs vorladen, sonst spielt der erste Anschlag jeder Taste den Ersatzklang (v1.35.1)
   },
   // Nach einem Abgleich mit Drive: Anzeige auffrischen, ohne laufende Eingaben oder Wiedergabe zu stören
   refresh() {
