@@ -120,6 +120,10 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.37.0 – Bass-Klänge aufgeräumt
+- Entfernt: «E-Bass Plektrum», «Synth-Bass» und «Kontrabass gezupft». Es bleiben «E-Bass Rock» und «E-Bass Flatwound».
+- Bestehende Setups und Vorlagen werden automatisch umgestellt: Synth-Bass und Plektrum auf «E-Bass Rock», Kontrabass auf «E-Bass Flatwound». Lautstärke und Stummschaltung bleiben.
+
 ### v1.36.0 – Neuer Klang «E-Bass Flatwound»
 - E-Bass mit geschliffenen Saiten, warm und singend, aus «Swagbass» (CC0), aufbereitet und im Pegel an die übrigen Bässe angeglichen.
 

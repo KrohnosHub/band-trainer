@@ -17,14 +17,14 @@ module.exports = async () => {
         };
       });
       eq(r.n, [48, 54, 46, null, 60], 'Notennamen');
-      eq(r.k.setups[0].zones.map(z => [z.name, z.lo, z.hi, z.layers]), [['Links', 21, 47, ['bass']], ['Rechts', 48, 108, ['hammond']]], 'Übernahme Split C3');
+      eq(r.k.setups[0].zones.map(z => [z.name, z.lo, z.hi, z.layers]), [['Links', 21, 47, ['bassRock']], ['Rechts', 48, 108, ['hammond']]], 'Übernahme Split C3');
       eq(r.dirty.cur, 0, 'ungültiger Index → 0');
       const z = r.dirty.setups[0].zones[0];
       eq([z.lo, z.hi, z.oct, z.vol, z.layers], [40, 70, 0, 0.8, ['piano', 'organ']], 'Bereich getauscht, Oktave/Lautstärke/Layer bereinigt');
       eq(r.one.setups[0].zones, [], 'leeres Setup bleibt gültig');
       eq(r.nulls, [null, null, null], 'Müll wird verworfen');
       eq(r.hi.map(v => [v.zi, v.inst, v.m]), [[1, 'hammond', 60]], 'Rechts-Zone mit Hammond');
-      eq(r.lo.map(v => [v.zi, v.inst, v.m]), [[0, 'bass', 30]], 'Links-Zone mit Synth-Bass');
+      eq(r.lo.map(v => [v.zi, v.inst, v.m]), [[0, 'bassRock', 30]], 'Links-Zone mit Synth-Bass');
       eq(r.none, [], 'Taste außerhalb aller Zonen: kein Klang');
       eq(pg.errs, []); eq(pg.csp, []); await pg.context().close();
     });
@@ -69,14 +69,14 @@ module.exports = async () => {
           out[inst] = !!(g && g._srcs && g._srcs.length > 0);
           Sound.release(Promise.resolve(g));
         }
-        const setup = { zones: [KbdSetup.zone({ lo: 21, hi: 108, layers: ['strings', 'bass', 'hammondJ'] })] };
+        const setup = { zones: [KbdSetup.zone({ lo: 21, hi: 108, layers: ['strings', 'bassRock', 'hammondJ'] })] };
         out.layers = KbdSetup.voices(setup, 60, 100).map(v => v.inst);
         out.names = names;
         return out;
       });
-      eq(r.names, ['piano', 'epiano', 'wurli', 'organ', 'hammond', 'hammondJ', 'hammondR', 'hammondB', 'bassRock', 'bassPick', 'bassFlat', 'bass', 'bassPluck', 'strings', 'choir'], 'Klangliste');
+      eq(r.names, ['piano', 'epiano', 'wurli', 'organ', 'hammond', 'hammondJ', 'hammondR', 'hammondB', 'bassRock', 'bassFlat', 'strings', 'choir'], 'Klangliste');
       r.names.forEach(n => ok(r[n], 'Klang spielt: ' + n));
-      eq(r.layers, ['strings', 'bass', 'hammondJ'], 'Layer in der Reihenfolge der Zone');
+      eq(r.layers, ['strings', 'bassRock', 'hammondJ'], 'Layer in der Reihenfolge der Zone');
       eq(pg.errs, []); eq(pg.csp, []); await pg.context().close();
     });
     await test('MIDI-Nachrichten: Note an/aus, Sustain-Pedal hält, Panic stoppt alles (mit Audio-Kontext)', async () => {

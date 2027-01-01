@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-YnUY26ybytLwjTCjHCJ9on2WJmO7YeZdXx79mwtqiuk='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-cpRzdhDVV8GGRTAbpaJzBaZ6f3eLe+IFMlMkMFvAMYA='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#0B0D10">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -728,7 +728,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.36.0';
+const APP_VERSION = '1.37.0';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -1975,24 +1975,21 @@ const SYNTH = {
   epiano:    { atk:.004, pk:.8, dec:[.9,.3], rel:.15, lp:[6000,6000], parts:f => [['sine',f,1],['sine',2*f,.18],['triangle',4*f,.05]] },
   wurli:     { atk:.003, pk:.7, dec:[.35,.15], rel:.12, lp:[4000,3000], parts:f => [['triangle',f,.9],['sine',2*f,.2]] },
   bass:      { atk:.005, pk:.9, dec:[2.5,.7], rel:.08, lp:[2400,500], parts:f => [['sawtooth',f,.6],['sine',f/2,.6]] },
-  bassPluck: { atk:.003, pk:.9, dec:[.25,.1], rel:.1, lp:[1400,300], parts:f => [['sawtooth',f,.6],['sine',f/2,.5]] },
   strings:   { atk:.3, pk:.45, dec:null, rel:.3, lp:[2800,2800], parts:f => [['sawtooth',f*.994,.25],['sawtooth',f,.25],['sawtooth',f*1.006,.25]] },
   choir:     { atk:.45, pk:.5, dec:null, rel:.4, lp:[1300,1300], parts:f => [['sine',f,1],['sine',2*f,.4],['sine',3*f,.2]] }
 };
-SYNTH.stringsSyn = SYNTH.strings; SYNTH.bassPluckSyn = SYNTH.bassPluck;   // Ersatz, wenn das Sample noch nicht geladen ist (v1.25.2)
+SYNTH.stringsSyn = SYNTH.strings;   // Ersatz, wenn das Sample noch nicht geladen ist (v1.25.2)
 // Sample-Gitter (v1.25.2): Dateien in samples/<name>/, Name = Tonname (# als s), Basis-MIDI-Note je Datei. CC0 (VSCO 2 CE), siehe LICENSE.txt im Ordner
-const FALLBACK_DB = { piano:0.5, organ:-0.5, strings:5, bassPluck:5, bassRock:-3, bassPick:-4, bassFlat:-3 };   // Ersatzklang auf die Lautstärke des Originals bringen
+const FALLBACK_DB = { piano:0.5, organ:-0.5, strings:5, bassRock:-3, bassFlat:-3 };   // Ersatzklang auf die Lautstärke des Originals bringen
 const EBASS_NOTES = Array.from({ length:17 }, (_, i) => 23 + 2 * i).map(m => [m, ['C','Cs','D','Ds','E','F','Fs','G','Gs','A','As','B'][m % 12] + (Math.floor(m / 12) - 1)]);   // H0–G3 in Ganztönen
-// strings/bassPluck: Die Dateinamen zählen eine Oktave tiefer, als die Aufnahmen klingen; massgebend ist die MIDI-Nummer (korrigiert in v1.32.0)
+// strings: Die Dateinamen zählen eine Oktave tiefer, als die Aufnahmen klingen; massgebend ist die MIDI-Nummer (korrigiert in v1.32.0)
 const SMP_GRID = {
   strings:   { dir:'samples/strings',    notes:[[55,'G2'],[57,'A2'],[59,'B2'],[62,'D3'],[66,'Fs3'],[69,'A3'],[72,'C4'],[76,'E4'],[79,'G4'],[83,'B4'],[86,'D5']] },
-  bassPluck: { dir:'samples/bassPluck', notes:[[28,'E0'],[30,'Fs0'],[31,'G0'],[34,'As0'],[36,'C1'],[38,'D1'],[40,'E1'],[42,'Fs1'],[44,'Gs1'],[45,'A1'],[49,'Cs2'],[52,'E2'],[56,'Gs2'],[59,'B2']] },
   // v1.32.0: E-Bässe aus «Black And Blue Basses» (CC0, Karoryfer Samples), mit Verstärker-Charakter aufbereitet
   bassRock:  { dir:'samples/bassRock', notes:EBASS_NOTES },
-  bassPick:  { dir:'samples/bassPick', notes:EBASS_NOTES },
   bassFlat:  { dir:'samples/bassFlat', notes:[[21,'A0'],[24,'C1'],[27,'Ds1'],[30,'Fs1'],[33,'A1'],[36,'C2'],[38,'D2'],[42,'Fs2'],[45,'A2'],[48,'C3'],[51,'Ds3'],[54,'Fs3'],[57,'A3'],[60,'C4']] }   // «Swagbass» (CC0), v1.36.0
 };
-const SMP_FALLBACK = { piano:'hammond', organ:'hammond', strings:'stringsSyn', bassPluck:'bassPluckSyn', bassRock:'bass', bassPick:'bass', bassFlat:'bass' };
+const SMP_FALLBACK = { piano:'hammond', organ:'hammond', strings:'stringsSyn', bassRock:'bass', bassFlat:'bass' };
 // Hammond-Registrierungen als Startwerte (9 Zugriegel 0–8); «Hammond» selbst folgt dem Sound-Setup des Songs
 const HAM_PRESET = { hammondJ:'806000000', hammondR:'888600000', hammondB:'888888000' };
 // Orgel-Verstärker je Klang (v1.32.0): drive = Zerrung der Vorstufe, tone = Höhengrenze Hz, bite = Anhebung um 1,8 kHz in dB, perc = Perkussion, chor = Anteil Scanner-Chorus
@@ -2007,10 +2004,10 @@ const HAM_KEY = 0.16;   // Pegel je Taste vor der Vorstufe
 const isHam = i => Object.prototype.hasOwnProperty.call(HAM_AMP, i);
 // Pegelabgleich der Klänge untereinander in dB (v1.32.0, gemessen: gleiche Taste, gleicher Anschlag ≈ gleich laut)
 // Ziel-Lautheit der Aufnahmen je Grundton in dB (v1.35.1). Ohne Ausgleich waren einzelne Tasten bis 9 dB lauter als ihre Nachbarn.
-const SMP_LEVEL = { piano: m => -20.5 - (m - 36) * .13, organ: () => -16.5, strings: () => -21, bassPluck: () => -21 };
-const INST_DB = { piano:7, epiano:-5, wurli:3, organ:-1.5, hammond:-3.5, hammondJ:-1, hammondR:-5, hammondB:-8, bassRock:2.5, bassPick:1.5, bassFlat:6, bass:5, bassPluck:6, strings:4, choir:-6 };
+const SMP_LEVEL = { piano: m => -20.5 - (m - 36) * .13, organ: () => -16.5, strings: () => -21 };
+const INST_DB = { piano:7, epiano:-5, wurli:3, organ:-1.5, hammond:-3.5, hammondJ:-1, hammondR:-5, hammondB:-8, bassRock:2.5, bassFlat:6, bass:5, strings:4, choir:-6 };
 const Sound = {
-  ctx:null, smp:{ piano:new Map(), organ:new Map(), strings:new Map(), bassPluck:new Map(), bassRock:new Map(), bassPick:new Map(), bassFlat:new Map() }, loading:new Map(), voices:[],
+  ctx:null, smp:{ piano:new Map(), organ:new Map(), strings:new Map(), bassRock:new Map(), bassFlat:new Map() }, loading:new Map(), voices:[],
   inst() { const v = LS.get('instr'); return SND_INST[v] ? v : 'piano'; },
   setInst(v) { if (SND_INST[v]) LS.set('instr', v); },
   ac() { if (!this.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { this.ctx = new C({ latencyHint:KBD_BUF[LS.get('kbdBuf')] || 'interactive' }); } catch (e) { this.ctx = new C(); } this.ctx.onerror = () => this.restart('Fehler am Tonausgang'); } if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); return this.ctx; },
@@ -2130,7 +2127,7 @@ const Sound = {
       let x; try { x = await this.buf(inst, m); } catch (e) { return this.make(SMP_FALLBACK[inst], m, t0, dur, vol0 * 0.8, zone); }
       const src = c.createBufferSource(); src.buffer = x.b; src.playbackRate.value = Math.pow(2, (m - x.base) / 12);
       const st = Math.max(t0, c.currentTime);
-      if (inst === 'piano' || /^bass/.test(inst)) { g.gain.setValueAtTime(vol * (inst === 'bassRock' || inst === 'bassPick' ? 2 : 1.6), st); g.gain.setTargetAtTime(0, end, inst === 'piano' ? 0.25 : inst === 'bassPluck' ? 0.12 : 0.06); }
+      if (inst === 'piano' || /^bass/.test(inst)) { g.gain.setValueAtTime(vol * (inst === 'bassRock' ? 2 : 1.6), st); g.gain.setTargetAtTime(0, end, inst === 'piano' ? 0.25 : 0.06); }
       else if (inst === 'strings') { g.gain.setValueAtTime(0, st); g.gain.linearRampToValueAtTime(vol * 1.2, st + 0.12); g.gain.setValueAtTime(vol * 1.2, end); g.gain.setTargetAtTime(0, end, 0.15); }
       else { g.gain.setValueAtTime(0, st); g.gain.linearRampToValueAtTime(vol * 1.5, st + 0.06); g.gain.setValueAtTime(vol * 1.5, end); g.gain.setTargetAtTime(0, end, 0.12); }
       src.connect(g); src.start(st); src.stop(end + 1.5); g._srcs = [src]; return g;
@@ -2209,7 +2206,7 @@ const Sound = {
    Pro Song mehrere Setups (z. B. Strophe, Refrain, Solo). Ein Setup hat Zonen mit Tastenbereich (Von–Bis), Oktavlage,
    Lautstärke und mehreren Klängen («Layer»), die gleichzeitig klingen. Überlappen sich Zonen, schichten sie sich.
    Eingang: MIDI über Web MIDI (Chrome auf Android und Desktop) oder die Tastatur (A–Ö) zum Testen. */
-const KEY_INST = { piano:'Klavier', epiano:'E-Piano', wurli:'Wurlitzer', organ:'Orgel (leise)', hammond:'Hammond', hammondJ:'Hammond Jazz', hammondR:'Hammond Rock', hammondB:'Hammond hell', bassRock:'E-Bass Rock', bassPick:'E-Bass Plektrum', bassFlat:'E-Bass Flatwound', bass:'Synth-Bass', bassPluck:'Kontrabass gezupft', strings:'Strings', choir:'Chor' };
+const KEY_INST = { piano:'Klavier', epiano:'E-Piano', wurli:'Wurlitzer', organ:'Orgel (leise)', hammond:'Hammond', hammondJ:'Hammond Jazz', hammondR:'Hammond Rock', hammondB:'Hammond hell', bassRock:'E-Bass Rock', bassFlat:'E-Bass Flatwound', strings:'Strings', choir:'Chor' };
 const KBD_MAX_SETUPS = 12, KBD_MAX_ZONES = 6, KBD_MAX_LAYERS = 4, KBD_MAX_SUST = 40;
 const KBD_PC = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
 // «C3», «F#3», «Bb2» → MIDI-Nummer (21–108) oder null
@@ -2221,6 +2218,8 @@ function parseNote(s) {
 const kbdName = n => NOTE_NAMES[n % 12] + (Math.floor(n / 12) - 1);   // 60 → C4
 // Lautstärke je Klang einer Zone: nur Werte ungleich 1 werden gespeichert
 function lvOf(o, layers) { const out = {}; if (o && typeof o === 'object') for (const k of layers) { const v = o[k]; if (typeof v === 'number' && v >= 0 && v <= 1 && v !== 1) out[k] = v; } return out; }
+// v1.37.0 entfernte Bass-Klänge: bestehende Setups spielen mit dem nächstliegenden weiter
+const OLD_INST = { bass:'bassRock', bassPick:'bassRock', bassPluck:'bassFlat' };
 function cleanKbd(r) {
   if (!r || typeof r !== 'object' || !Array.isArray(r.setups)) return null;
   const note = v => Number.isInteger(v) && v >= 21 && v <= 108 ? v : null;
@@ -2231,12 +2230,13 @@ function cleanKbd(r) {
     id: id(x.id), name: String(x.name || 'Setup').slice(0, 40),
     master: lvl01(x.master) == null ? 1 : lvl01(x.master), mch: int(x.mch, 0, 16, 0), pedal: x.pedal !== false,
     zones: (Array.isArray(x.zones) ? x.zones : []).filter(z => z && typeof z === 'object').slice(0, KBD_MAX_ZONES).map(z => {
-      const layers = (Array.isArray(z.layers) ? z.layers : []).filter(k => Object.prototype.hasOwnProperty.call(KEY_INST, k));
+      const nu = k => Object.prototype.hasOwnProperty.call(OLD_INST, k) ? OLD_INST[k] : k, uniq = a => [...new Set((Array.isArray(a) ? a : []).map(nu))];
+      const layers = uniq(z.layers).filter(k => Object.prototype.hasOwnProperty.call(KEY_INST, k));
       let lo = note(z.lo), hi = note(z.hi); if (lo == null) lo = 21; if (hi == null) hi = 108; if (lo > hi) [lo, hi] = [hi, lo];
       return { id: id(z.id), name: String(z.name || 'Zone').slice(0, 30), on: !!z.on, lo, hi,
         oct: [-2, -1, 0, 1, 2].includes(z.oct) ? z.oct : 0, vol: lvl01(z.vol) == null ? 0.8 : lvl01(z.vol), tr: int(z.tr, -12, 12, 0),
         vlo: int(Math.min(int(z.vlo, 1, 127, 1), int(z.vhi, 1, 127, 127)), 1, 127, 1), vhi: int(Math.max(int(z.vlo, 1, 127, 1), int(z.vhi, 1, 127, 127)), 1, 127, 127),
-        layers: layers.slice(0, KBD_MAX_LAYERS), lv: lvOf(z.lv, layers), loff: (Array.isArray(z.loff) ? z.loff : []).filter(k => layers.includes(k)).slice(0, KBD_MAX_LAYERS) };
+        layers: layers.slice(0, KBD_MAX_LAYERS), lv: lvOf(z.lv && typeof z.lv === 'object' ? Object.fromEntries(Object.entries(z.lv).map(([k, v]) => [nu(k), v])) : z.lv, layers), loff: uniq(z.loff).filter(k => layers.includes(k)).slice(0, KBD_MAX_LAYERS) };
     }) }));
   if (!setups.length) return null;
   return { cur: Number.isInteger(r.cur) && r.cur >= 0 && r.cur < setups.length ? r.cur : 0, setups };
@@ -2246,7 +2246,7 @@ const KbdSetup = {
   setup(name, zones) { return { id: uid(), name, zones, master: 1, mch: 0, pedal: true }; },
   // Altes Sound-Feld (Split, Links, Rechts) als erstes Setup übernehmen, damit bestehende Songs ohne Handarbeit funktionieren
   fromSound(o = {}) {
-    const instFor = s => /hammond/i.test(s || '') ? 'hammond' : /orgel/i.test(s || '') ? 'organ' : /synth|moog/i.test(s || '') ? 'bass' : /bass/i.test(s || '') ? 'bassPluck' : /strings/i.test(s || '') ? 'strings' : /wurli/i.test(s || '') ? 'wurli' : /rhodes|e-piano/i.test(s || '') ? 'epiano' : 'piano';
+    const instFor = s => /hammond/i.test(s || '') ? 'hammond' : /orgel/i.test(s || '') ? 'organ' : /bass|moog/i.test(s || '') ? 'bassRock' : /strings/i.test(s || '') ? 'strings' : /wurli/i.test(s || '') ? 'wurli' : /rhodes|e-piano/i.test(s || '') ? 'epiano' : 'piano';
     const sp = parseNote(o.split), zones = [];
     if (sp && sp > 21 && sp < 108) zones.push(this.zone({ name:'Links', lo:21, hi:sp - 1, layers:[instFor(o.left)] }), this.zone({ name:'Rechts', lo:sp, hi:108, layers:[instFor(o.right)] }));
     else zones.push(this.zone({ name:'Rechts', lo:21, hi:108, layers:[instFor(o.right)] }));

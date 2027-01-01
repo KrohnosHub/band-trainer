@@ -7,7 +7,7 @@ module.exports = async () => {
     await test('Nachbartasten klingen bei gleichem Anschlag etwa gleich laut (Klavier, Orgel, Streicher, Bässe)', async () => {
       const pg = await open(b, { width: 1200, height: 800 });
       const r = await pg.evaluate(async () => { const out = {}, old = Sound.ctx;
-        for (const [i, lo, hi] of [['piano', 36, 84], ['organ', 36, 84], ['strings', 55, 84], ['bassPluck', 28, 55], ['bassRock', 28, 55], ['bassFlat', 28, 55]]) { let prev = null, mx = 0; for (let m = lo; m <= hi; m += 1) { const c = new OfflineAudioContext(1, 24000, 24000); Sound.ctx = c; const { b, base } = await Sound.buf(i, m); const s = c.createBufferSource(); s.buffer = b; s.playbackRate.value = Math.pow(2, (m - base) / 12); s.connect(c.destination); s.start(); const d = (await c.startRendering()).getChannelData(0); let e = 0; for (const x of d) e += x * x; const L = 10 * Math.log10(e / d.length + 1e-12); if (prev !== null) mx = Math.max(mx, Math.abs(L - prev)); prev = L; } out[i] = +mx.toFixed(1); }
+        for (const [i, lo, hi] of [['piano', 36, 84], ['organ', 36, 84], ['strings', 55, 84], ['bassRock', 28, 55], ['bassFlat', 28, 55]]) { let prev = null, mx = 0; for (let m = lo; m <= hi; m += 1) { const c = new OfflineAudioContext(1, 24000, 24000); Sound.ctx = c; const { b, base } = await Sound.buf(i, m); const s = c.createBufferSource(); s.buffer = b; s.playbackRate.value = Math.pow(2, (m - base) / 12); s.connect(c.destination); s.start(); const d = (await c.startRendering()).getChannelData(0); let e = 0; for (const x of d) e += x * x; const L = 10 * Math.log10(e / d.length + 1e-12); if (prev !== null) mx = Math.max(mx, Math.abs(L - prev)); prev = L; } out[i] = +mx.toFixed(1); }
         Sound.ctx = old; return out; });
       for (const [i, v] of Object.entries(r)) ok(v < 4.5, i + ': grösster Sprung ' + v + ' dB'); eq(pg.errs, []); await pg.context().close();
     });
@@ -25,6 +25,11 @@ module.exports = async () => {
       const pg = await open(b, { width: 1200, height: 800 });
       const r = await pg.evaluate(() => { const f = (i, v) => KbdSetup.voices(KbdSetup.setup('x', [KbdSetup.zone({ lo: 0, hi: 127, layers: [i] })]), 40, v)[0].vol, dB = i => 20 * Math.log10(f(i, 120) / f(i, 40)); return [dB('piano'), dB('bassRock'), dB('hammondR'), 20 * Math.log10(f('bassRock', 100) / f('piano', 100))].map(x => +x.toFixed(1)); });
       eq(r, [9.5, 4.8, 0, 0]); await pg.context().close();
+    });
+    await test('Entfernte Bass-Klänge: Setups werden umgestellt, Lautstärke und Stummschaltung bleiben (v1.37.0)', async () => {
+      const pg = await open(b, { width: 1200, height: 800 });
+      const r = await pg.evaluate(() => cleanKbd({ cur: 0, setups: [{ name: 'A', zones: [{ on: true, lo: 21, hi: 52, layers: ['piano', 'bass'], lv: { bass: .4 }, loff: ['bass'] }, { on: true, lo: 53, hi: 90, layers: ['bassPluck', 'bassPick', 'bass'] }] }] }).setups[0].zones.map(z => [z.layers, z.lv, z.loff]));
+      eq(r, [[['piano', 'bassRock'], { bassRock: .4 }, ['bassRock']], [['bassFlat', 'bassRock'], {}, []]]); await pg.context().close();
     });
   } finally { await b.close(); }
 };
