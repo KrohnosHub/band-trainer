@@ -120,6 +120,9 @@ Nicht automatisiert prüfbar (einmal von Hand auf den echten Geräten testen): e
 
 ## Änderungslog
 
+### v1.38.0 – Vier Jazz-Bass-Klänge zum Vergleichen
+- Fender Jazz Bass über Ampeg-Röhrenverstärker aus «Meta Electric Bass» (CC0): **Jazz Bass Finger**, **Vintage**, **Rock** und **Plektrum**. Im Pegel an die übrigen Bässe angeglichen.
+
 ### v1.37.0 – Bass-Klänge aufgeräumt
 - Entfernt: «E-Bass Plektrum», «Synth-Bass» und «Kontrabass gezupft». Es bleiben «E-Bass Rock» und «E-Bass Flatwound».
 - Bestehende Setups und Vorlagen werden automatisch umgestellt: Synth-Bass und Plektrum auf «E-Bass Rock», Kontrabass auf «E-Bass Flatwound». Lautstärke und Stummschaltung bleiben.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-cpRzdhDVV8GGRTAbpaJzBaZ6f3eLe+IFMlMkMFvAMYA='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com 'sha256-3u+NsNwuzmPpwTgnPLtAz+sheDW7obp4b3mIrB5mdyg=' 'sha256-mTiMPy2kz55dh7f+cavn4+1kT5cDksrkDNNEOL1aIck='; style-src 'self' 'unsafe-inline' https://apis.google.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://paulrosen.github.io https://accounts.spotify.com https://api.spotify.com blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://open.spotify.com https://docs.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" content="#0B0D10">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -728,7 +728,7 @@ for (const C of [Map, WeakMap]) {
    (localStorage + IndexedDB), Abgleich über Google Drive (Scope drive.file).
    Inhalte (Akkorde, Basslines, Audio, Links) trägst du selbst ein.
    ===================================================================== */
-const APP_VERSION = '1.37.0';
+const APP_VERSION = '1.38.0';
 const SCHEMA = 4;   // 4 (v1.3.0): eigene Listen (lists) + Favoriten (fav) statt fester Status Setlist/To Do
 const LS_KEY = 'bandtrainer.data.v1';
 const ABCJS_VERSION = '6.7.2';
@@ -1980,16 +1980,22 @@ const SYNTH = {
 };
 SYNTH.stringsSyn = SYNTH.strings;   // Ersatz, wenn das Sample noch nicht geladen ist (v1.25.2)
 // Sample-Gitter (v1.25.2): Dateien in samples/<name>/, Name = Tonname (# als s), Basis-MIDI-Note je Datei. CC0 (VSCO 2 CE), siehe LICENSE.txt im Ordner
-const FALLBACK_DB = { piano:0.5, organ:-0.5, strings:5, bassRock:-3, bassFlat:-3 };   // Ersatzklang auf die Lautstärke des Originals bringen
+const FALLBACK_DB = { piano:0.5, organ:-0.5, strings:5, bassRock:-3, bassFlat:-3, bassJF:-3, bassJV:-3, bassJR:-3, bassJP:-3 };   // Ersatzklang auf die Lautstärke des Originals bringen
+const JBASS_NOTES = [[28,'E1'],[30,'Fs1'],[32,'Gs1'],[34,'As1'],[36,'C2'],[38,'D2'],[40,'E2'],[42,'Fs2'],[44,'Gs2'],[46,'As2'],[48,'C3'],[50,'D3'],[52,'E3'],[54,'Fs3']];
 const EBASS_NOTES = Array.from({ length:17 }, (_, i) => 23 + 2 * i).map(m => [m, ['C','Cs','D','Ds','E','F','Fs','G','Gs','A','As','B'][m % 12] + (Math.floor(m / 12) - 1)]);   // H0–G3 in Ganztönen
 // strings: Die Dateinamen zählen eine Oktave tiefer, als die Aufnahmen klingen; massgebend ist die MIDI-Nummer (korrigiert in v1.32.0)
 const SMP_GRID = {
   strings:   { dir:'samples/strings',    notes:[[55,'G2'],[57,'A2'],[59,'B2'],[62,'D3'],[66,'Fs3'],[69,'A3'],[72,'C4'],[76,'E4'],[79,'G4'],[83,'B4'],[86,'D5']] },
   // v1.32.0: E-Bässe aus «Black And Blue Basses» (CC0, Karoryfer Samples), mit Verstärker-Charakter aufbereitet
   bassRock:  { dir:'samples/bassRock', notes:EBASS_NOTES },
-  bassFlat:  { dir:'samples/bassFlat', notes:[[21,'A0'],[24,'C1'],[27,'Ds1'],[30,'Fs1'],[33,'A1'],[36,'C2'],[38,'D2'],[42,'Fs2'],[45,'A2'],[48,'C3'],[51,'Ds3'],[54,'Fs3'],[57,'A3'],[60,'C4']] }   // «Swagbass» (CC0), v1.36.0
+  bassFlat:  { dir:'samples/bassFlat', notes:[[21,'A0'],[24,'C1'],[27,'Ds1'],[30,'Fs1'],[33,'A1'],[36,'C2'],[38,'D2'],[42,'Fs2'],[45,'A2'],[48,'C3'],[51,'Ds3'],[54,'Fs3'],[57,'A3'],[60,'C4']] },   // «Swagbass» (CC0), v1.36.0
+  // Fender Jazz Bass über Ampeg V4, «Meta Electric Bass» (CC0), v1.38.0
+  bassJF:    { dir:'samples/bassJF', notes:JBASS_NOTES },
+  bassJV:    { dir:'samples/bassJV', notes:JBASS_NOTES },
+  bassJR:    { dir:'samples/bassJR', notes:JBASS_NOTES },
+  bassJP:    { dir:'samples/bassJP', notes:JBASS_NOTES }
 };
-const SMP_FALLBACK = { piano:'hammond', organ:'hammond', strings:'stringsSyn', bassRock:'bass', bassFlat:'bass' };
+const SMP_FALLBACK = { piano:'hammond', organ:'hammond', strings:'stringsSyn', bassRock:'bass', bassFlat:'bass', bassJF:'bass', bassJV:'bass', bassJR:'bass', bassJP:'bass' };
 // Hammond-Registrierungen als Startwerte (9 Zugriegel 0–8); «Hammond» selbst folgt dem Sound-Setup des Songs
 const HAM_PRESET = { hammondJ:'806000000', hammondR:'888600000', hammondB:'888888000' };
 // Orgel-Verstärker je Klang (v1.32.0): drive = Zerrung der Vorstufe, tone = Höhengrenze Hz, bite = Anhebung um 1,8 kHz in dB, perc = Perkussion, chor = Anteil Scanner-Chorus
@@ -2005,9 +2011,9 @@ const isHam = i => Object.prototype.hasOwnProperty.call(HAM_AMP, i);
 // Pegelabgleich der Klänge untereinander in dB (v1.32.0, gemessen: gleiche Taste, gleicher Anschlag ≈ gleich laut)
 // Ziel-Lautheit der Aufnahmen je Grundton in dB (v1.35.1). Ohne Ausgleich waren einzelne Tasten bis 9 dB lauter als ihre Nachbarn.
 const SMP_LEVEL = { piano: m => -20.5 - (m - 36) * .13, organ: () => -16.5, strings: () => -21 };
-const INST_DB = { piano:7, epiano:-5, wurli:3, organ:-1.5, hammond:-3.5, hammondJ:-1, hammondR:-5, hammondB:-8, bassRock:2.5, bassFlat:6, bass:5, strings:4, choir:-6 };
+const INST_DB = { piano:7, epiano:-5, wurli:3, organ:-1.5, hammond:-3.5, hammondJ:-1, hammondR:-5, hammondB:-8, bassRock:2.5, bassFlat:6, bassJF:6.5, bassJV:6.5, bassJR:6.8, bassJP:6.5, bass:5, strings:4, choir:-6 };
 const Sound = {
-  ctx:null, smp:{ piano:new Map(), organ:new Map(), strings:new Map(), bassRock:new Map(), bassFlat:new Map() }, loading:new Map(), voices:[],
+  ctx:null, smp:{ piano:new Map(), organ:new Map(), strings:new Map(), bassRock:new Map(), bassFlat:new Map(), bassJF:new Map(), bassJV:new Map(), bassJR:new Map(), bassJP:new Map() }, loading:new Map(), voices:[],
   inst() { const v = LS.get('instr'); return SND_INST[v] ? v : 'piano'; },
   setInst(v) { if (SND_INST[v]) LS.set('instr', v); },
   ac() { if (!this.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { this.ctx = new C({ latencyHint:KBD_BUF[LS.get('kbdBuf')] || 'interactive' }); } catch (e) { this.ctx = new C(); } this.ctx.onerror = () => this.restart('Fehler am Tonausgang'); } if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); return this.ctx; },
@@ -2206,7 +2212,7 @@ const Sound = {
    Pro Song mehrere Setups (z. B. Strophe, Refrain, Solo). Ein Setup hat Zonen mit Tastenbereich (Von–Bis), Oktavlage,
    Lautstärke und mehreren Klängen («Layer»), die gleichzeitig klingen. Überlappen sich Zonen, schichten sie sich.
    Eingang: MIDI über Web MIDI (Chrome auf Android und Desktop) oder die Tastatur (A–Ö) zum Testen. */
-const KEY_INST = { piano:'Klavier', epiano:'E-Piano', wurli:'Wurlitzer', organ:'Orgel (leise)', hammond:'Hammond', hammondJ:'Hammond Jazz', hammondR:'Hammond Rock', hammondB:'Hammond hell', bassRock:'E-Bass Rock', bassFlat:'E-Bass Flatwound', strings:'Strings', choir:'Chor' };
+const KEY_INST = { piano:'Klavier', epiano:'E-Piano', wurli:'Wurlitzer', organ:'Orgel (leise)', hammond:'Hammond', hammondJ:'Hammond Jazz', hammondR:'Hammond Rock', hammondB:'Hammond hell', bassRock:'E-Bass Rock', bassFlat:'E-Bass Flatwound', bassJF:'Jazz Bass Finger', bassJV:'Jazz Bass Vintage', bassJR:'Jazz Bass Rock', bassJP:'Jazz Bass Plektrum', strings:'Strings', choir:'Chor' };
 const KBD_MAX_SETUPS = 12, KBD_MAX_ZONES = 6, KBD_MAX_LAYERS = 4, KBD_MAX_SUST = 40;
 const KBD_PC = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
 // «C3», «F#3», «Bb2» → MIDI-Nummer (21–108) oder null
@@ -4030,7 +4036,7 @@ const UI = {
         <button data-act="menu" title="Daten, Sicherungen, Google Drive, Spotify, Hinweise">${ICON.more} Mehr</button>
       </div>
       <div class="verline" id="sideVer" title="App-Version">Band-Trainer v${APP_VERSION}</div>
-      <div class="verline" title="Lizenzen der Klänge (Details in samples/*/LICENSE.txt)">Klänge: Klavier «Salamander Grand Piano V3» (CC BY 3.0, Alexander Holm); Orgel und Streicher/Bass «VSCO 2 CE» (CC0, Versilian Studios); E-Bässe «Black And Blue Basses» und «Swagbass» (CC0, Karoryfer Samples). Schriften: Inter, JetBrains Mono (SIL OFL 1.1, vendor/fonts/LICENSE.txt)</div>
+      <div class="verline" title="Lizenzen der Klänge (Details in samples/*/LICENSE.txt)">Klänge: Klavier «Salamander Grand Piano V3» (CC BY 3.0, Alexander Holm); Orgel und Streicher/Bass «VSCO 2 CE» (CC0, Versilian Studios); E-Bässe «Black And Blue Basses» und «Swagbass» (CC0, Karoryfer Samples), Jazz Bass «Meta Electric Bass» (CC0, Meta). Schriften: Inter, JetBrains Mono (SIL OFL 1.1, vendor/fonts/LICENSE.txt)</div>
       <input type="file" id="importFile" accept="application/json,.json" class="hidden">
       <input type="file" id="chordFile" accept="application/json,.json" class="hidden">`;
     this.counts(); this.listItems(); this.sync(); App.wakeUI();

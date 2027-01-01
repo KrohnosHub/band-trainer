@@ -16,7 +16,7 @@ module.exports = async () => {
   try {
     await test('Bässe und Streicher klingen auf der gespielten Tonhöhe und nicht leiser als nötig', async () => {
       const pg = await open(b, D);
-      for (const [i, m] of [['bassRock', 33], ['bassFlat', 33], ['strings', 69]]) {
+      for (const [i, m] of [['bassRock', 33], ['bassFlat', 33], ['bassJF', 33], ['bassJV', 33], ['bassJR', 33], ['bassJP', 33], ['strings', 69]]) {
         const r = await render(pg, [[i, m, 0, 2, .22]], 2);
         ok(r.h[1] + r.h[3] > 4 * r.h[0] && r.h[1] > r.h[2], i + ': Grundton stimmt ' + r.h.map(x => Math.round(x)));
         ok(r.rms > .02, i + ': hörbarer Pegel ' + r.rms.toFixed(3));
